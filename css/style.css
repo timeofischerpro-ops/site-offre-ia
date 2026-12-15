@@ -1326,3 +1326,15 @@ p {
     transform: none;
   }
 }
+
+/* Offre sur mesure : carte pleine largeur, hors grille standard */
+.service-card--wide {
+  grid-column: 1 / -1;
+  min-height: 0;
+  border-style: dashed;
+  border-color: rgba(139, 123, 255, 0.35);
+}
+
+.service-card--wide .service-desc {
+  max-width: 760px;
+}
