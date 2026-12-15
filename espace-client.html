@@ -25,8 +25,8 @@
     <div class="container">
 
       <div class="demo-banner" role="note">
-        <strong>Aperçu avec des données fictives.</strong>
-        La connexion client n'est pas encore active : aucune donnée réelle n'est affichée sur cette page.
+        <strong>Aperçu.</strong>
+        La connexion client n'est pas encore active : aucune donnée n'est affichée sur cette page.
       </div>
 
       <section class="dash-head">
@@ -39,23 +39,23 @@
       <section class="kpis" aria-label="Indicateurs du mois">
         <article class="kpi glass">
           <span class="kpi-label">Heures économisées ce mois</span>
-          <strong class="kpi-value">18 h</strong>
-          <span class="kpi-delta up">+3 h vs mois dernier</span>
+          <strong class="kpi-value">—</strong>
+          <span class="kpi-delta">Données disponibles après connexion</span>
         </article>
         <article class="kpi glass">
           <span class="kpi-label">Emails triés</span>
-          <strong class="kpi-value">412</strong>
-          <span class="kpi-delta">96 % classés sans intervention</span>
+          <strong class="kpi-value">—</strong>
+          <span class="kpi-delta">Données disponibles après connexion</span>
         </article>
         <article class="kpi glass">
           <span class="kpi-label">Factures saisies</span>
-          <strong class="kpi-value">37</strong>
-          <span class="kpi-delta">0 erreur de saisie signalée</span>
+          <strong class="kpi-value">—</strong>
+          <span class="kpi-delta">Données disponibles après connexion</span>
         </article>
         <article class="kpi glass">
           <span class="kpi-label">Relances envoyées</span>
-          <strong class="kpi-value">24</strong>
-          <span class="kpi-delta">3 impayés réglés</span>
+          <strong class="kpi-value">—</strong>
+          <span class="kpi-delta">Données disponibles après connexion</span>
         </article>
       </section>
 
@@ -64,33 +64,11 @@
         <!-- À valider -->
         <section class="panel glass span-2" aria-labelledby="t-validate">
           <div class="panel-head">
-            <h2 id="t-validate">À valider <span class="count">2</span></h2>
+            <h2 id="t-validate">À valider</h2>
             <p>Rien ne part sans votre accord sur les étapes sensibles.</p>
           </div>
 
-          <article class="todo">
-            <div>
-              <span class="tag">Réponse à un prospect</span>
-              <h3>Devis pour la refonte du site, M. Martin</h3>
-              <p>Brouillon rédigé à partir de votre demande du 12/12. Montant repris de votre grille.</p>
-            </div>
-            <div class="todo-actions">
-              <button class="btn btn-small" type="button" data-sim>Voir le brouillon</button>
-              <button class="btn btn-primary btn-small" type="button" data-sim>Approuver</button>
-            </div>
-          </article>
-
-          <article class="todo">
-            <div>
-              <span class="tag tag--warn">Relance client</span>
-              <h3>Facture 2026-031 : impayée depuis J+14</h3>
-              <p>Troisième relance prête. Elle sera envoyée après votre accord.</p>
-            </div>
-            <div class="todo-actions">
-              <button class="btn btn-small" type="button" data-sim>Modifier</button>
-              <button class="btn btn-primary btn-small" type="button" data-sim>Envoyer</button>
-            </div>
-          </article>
+          <p class="empty-state">Aucune validation en attente.</p>
           <p class="sim-note" hidden>Simulation : sur l'espace réel, cette action enverra la validation.</p>
         </section>
 
@@ -98,15 +76,15 @@
         <section class="panel glass" aria-labelledby="t-project">
           <div class="panel-head">
             <h2 id="t-project">Votre projet</h2>
-            <p>Étape 3 sur 5</p>
+            <p>Non démarré</p>
           </div>
-          <div class="progress" role="img" aria-label="Avancement : 60 %"><span style="width:60%"></span></div>
+          <div class="progress" role="img" aria-label="Avancement : non démarré"><span style="width:0%"></span></div>
           <ol class="stages">
-            <li class="done"><span>Cadrage</span><small>Échange du 3 décembre</small></li>
-            <li class="done"><span>Devis signé</span><small>Accepté le 5 décembre</small></li>
-            <li class="current"><span>Mise en place</span><small>Brique « Emails et leads » en test</small></li>
-            <li><span>Formation de l'équipe</span><small>Prévue la semaine prochaine</small></li>
-            <li><span>Suivi mensuel</span><small>Rapport chaque lundi</small></li>
+            <li><span>Cadrage</span><small>Échange de 30 minutes</small></li>
+            <li><span>Devis</span><small>Écrit, validé avant démarrage</small></li>
+            <li><span>Mise en place</span><small>Déploiement par étapes</small></li>
+            <li><span>Formation de l'équipe</span><small>Tests et prise en main</small></li>
+            <li><span>Suivi</span><small>Rapport hebdomadaire</small></li>
           </ol>
         </section>
 
@@ -114,7 +92,7 @@
         <section class="panel glass span-2" aria-labelledby="t-auto">
           <div class="panel-head">
             <h2 id="t-auto">Vos automatisations</h2>
-            <p>État en temps réel</p>
+            <p>Disponible après connexion</p>
           </div>
           <div class="table-wrap">
             <table class="auto-table">
@@ -122,30 +100,10 @@
                 <tr><th scope="col">Brique</th><th scope="col">État</th><th scope="col">Dernière action</th><th scope="col" class="num">Ce mois</th></tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>Emails et leads</td>
-                  <td><span class="status ok">Active</span></td>
-                  <td>il y a 4 min</td>
-                  <td class="num">412</td>
-                </tr>
-                <tr>
-                  <td>Facturation et compta</td>
-                  <td><span class="status ok">Active</span></td>
-                  <td>hier, 18:02</td>
-                  <td class="num">37</td>
-                </tr>
-                <tr>
-                  <td>Devis et ventes</td>
-                  <td><span class="status warn">Attention</span></td>
-                  <td>connexion Gmail à renouveler</td>
-                  <td class="num">24</td>
-                </tr>
-                <tr>
-                  <td>Pilotage et suivi</td>
-                  <td><span class="status ok">Active</span></td>
-                  <td>lundi, 08:00</td>
-                  <td class="num">4</td>
-                </tr>
+                <tr><td>Emails et leads</td><td><span class="status">À activer</span></td><td>—</td><td class="num">—</td></tr>
+                <tr><td>Facturation et compta</td><td><span class="status">À activer</span></td><td>—</td><td class="num">—</td></tr>
+                <tr><td>Devis et ventes</td><td><span class="status">À activer</span></td><td>—</td><td class="num">—</td></tr>
+                <tr><td>Pilotage et suivi</td><td><span class="status">À activer</span></td><td>—</td><td class="num">—</td></tr>
               </tbody>
             </table>
           </div>
@@ -155,10 +113,10 @@
         <section class="panel glass" aria-labelledby="t-chart">
           <div class="panel-head">
             <h2 id="t-chart">Emails triés par semaine</h2>
-            <p>Données fictives</p>
+            <p>Disponible après connexion</p>
           </div>
-          <div class="bars" id="bars" data-values="88,95,102,127"></div>
-          <div class="bars-labels"><span>S1</span><span>S2</span><span>S3</span><span>S4</span></div>
+          <div class="bars" id="bars" data-values=""></div>
+          
         </section>
 
         <!-- Documents -->
@@ -167,12 +125,7 @@
             <h2 id="t-docs">Documents</h2>
             <p>Devis, factures, comptes rendus</p>
           </div>
-          <ul class="docs">
-            <li><span>Devis signé, décembre 2026</span><button class="btn btn-small" type="button" data-sim>Télécharger</button></li>
-            <li><span>Facture 2026-030</span><button class="btn btn-small" type="button" data-sim>Télécharger</button></li>
-            <li><span>Compte rendu : réunion de cadrage</span><button class="btn btn-small" type="button" data-sim>Télécharger</button></li>
-            <li><span>Rapport hebdomadaire, semaine 50</span><button class="btn btn-small" type="button" data-sim>Télécharger</button></li>
-          </ul>
+          <p class="empty-state">Aucun document pour l'instant.</p>
         </section>
 
         <!-- Rentabilité -->
@@ -184,7 +137,7 @@
           <div class="roi">
             <form class="roi-form" id="roi-form" onsubmit="return false">
               <label>Heures économisées par mois
-                <input id="roi-hours" type="number" min="0" step="0.5" value="18">
+                <input id="roi-hours" type="number" min="0" step="0.5" placeholder="Ex. : vos heures">
               </label>
               <label>Votre coût horaire (€)
                 <input id="roi-rate" type="number" min="0" step="1" placeholder="Ex. : votre taux horaire">
@@ -212,8 +165,8 @@
             <p>Paiements et échéances</p>
           </div>
           <ul class="billing">
-            <li><span>Installation</span><span class="status ok">Réglée</span></li>
-            <li><span>Abonnement mensuel</span><span>Prochain prélèvement : 1er janv. 2027</span></li>
+            <li><span>Installation</span><span class="status">—</span></li>
+            <li><span>Abonnement mensuel</span><span>Prochain prélèvement : —</span></li>
           </ul>
           <div class="table-wrap">
             <table class="invoices">
@@ -221,13 +174,11 @@
                 <tr><th scope="col">Facture</th><th scope="col">Date</th><th scope="col">Statut</th></tr>
               </thead>
               <tbody>
-                <tr><td>2026-031</td><td>15 déc.</td><td><span class="status warn">En retard, relance J+14</span></td></tr>
-                <tr><td>2026-030</td><td>1er déc.</td><td><span class="status ok">Payée</span></td></tr>
-                <tr><td>2026-029</td><td>1er nov.</td><td><span class="status ok">Payée</span></td></tr>
+                <tr><td colspan=\"3\">Aucune facture pour l'instant</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="fine">Montants détaillés sur chaque facture (PDF).</p>
+          <p class="fine">Montants détaillés sur chaque facture (PDF), une fois les factures émises.</p>
         </section>
 
         <!-- Temps par brique -->
@@ -237,12 +188,12 @@
             <p>Heures économisées ce mois-ci</p>
           </div>
           <ul class="hbars">
-            <li><span>Emails et leads</span><div class="hbar"><i data-h="6"></i></div><b>6 h</b></li>
-            <li><span>Facturation et compta</span><div class="hbar"><i data-h="5"></i></div><b>5 h</b></li>
-            <li><span>Devis et ventes</span><div class="hbar"><i data-h="3"></i></div><b>3 h</b></li>
-            <li><span>Réunions et suivi client</span><div class="hbar"><i data-h="2"></i></div><b>2 h</b></li>
-            <li><span>Documents et onboarding</span><div class="hbar"><i data-h="1"></i></div><b>1 h</b></li>
-            <li><span>Pilotage et suivi</span><div class="hbar"><i data-h="1"></i></div><b>1 h</b></li>
+            <li><span>Emails et leads</span><div class="hbar"><i data-h="0"></i></div><b>—</b></li>
+            <li><span>Facturation et compta</span><div class="hbar"><i data-h="0"></i></div><b>—</b></li>
+            <li><span>Devis et ventes</span><div class="hbar"><i data-h="0"></i></div><b>—</b></li>
+            <li><span>Réunions et suivi client</span><div class="hbar"><i data-h="0"></i></div><b>—</b></li>
+            <li><span>Documents et onboarding</span><div class="hbar"><i data-h="0"></i></div><b>—</b></li>
+            <li><span>Pilotage et suivi</span><div class="hbar"><i data-h="0"></i></div><b>—</b></li>
           </ul>
         </section>
 
@@ -250,15 +201,9 @@
         <section class="panel glass span-2" aria-labelledby="t-activity">
           <div class="panel-head">
             <h2 id="t-activity">Activité récente</h2>
-            <p>Dernières 24 heures</p>
+            <p>Disponible après connexion</p>
           </div>
-          <ul class="timeline">
-            <li><time>08:00</time><span>Rapport hebdomadaire envoyé à l'équipe</span></li>
-            <li><time>09:14</time><span>12 emails entrants triés, 2 demandes qualifiées</span></li>
-            <li><time>10:02</time><span>Fiche CRM créée pour un nouveau prospect</span></li>
-            <li><time>14:30</time><span>Facture fournisseur saisie : 1 correction demandée</span></li>
-            <li><time>16:45</time><span>Relance J+7 envoyée à un client</span></li>
-          </ul>
+          <p class="empty-state">Aucune activité enregistrée pour l'instant.</p>
         </section>
 
         <!-- Support -->

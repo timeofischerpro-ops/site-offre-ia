@@ -3,7 +3,7 @@
 
   // Démo : affiche les barres et explique les boutons. Aucune donnée n'est envoyée.
   var bars = document.getElementById('bars');
-  if (bars) {
+  if (bars && bars.getAttribute('data-values')) {
     var values = (bars.getAttribute('data-values') || '').split(',').map(Number);
     var max = Math.max.apply(null, values);
     values.forEach(function (v) {
