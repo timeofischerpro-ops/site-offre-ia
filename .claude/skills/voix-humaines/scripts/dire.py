@@ -19,6 +19,9 @@ dialogue.json :
 - texte : forme PARLÉE (« J plus trois », pas « J+3 »). Le sous-titre écrit se gère à part.
 - intensite 0-1 : 0,2 posé / 0,5 naturel / 0,8 très expressif (règle l'expressivité et le rythme).
 - souffle : petite inspiration avant la réplique (début de tirade, surprise).
+- glossaire (racine, facultatif) : mots rares du sujet, orthographiés comme voulu (« devis, relances, mails, factures »).
+  Whisper les connaît alors et ne rejette plus à tort une bonne prise (sans glossaire « devis » devient « de vie »).
+  Ne pas y mettre les phrases du dialogue : la vérification n'aurait plus de sens.
 Sorties : <out>/ligne_XX_<qui>.wav (prise retenue, nettoyée, -18 LUFS), <out>/prises/ (toutes les prises),
 <out>/rapport.json (texte, transcription, similarité, durée, prise retenue).
 """
@@ -81,12 +84,13 @@ class Moteurs:
         chunks = list(pv.synthesize(texte, syn_config=cfg))
         a = np.concatenate([c.audio_float_array for c in chunks]); return a, chunks[0].sample_rate
 
-    def transcrire(self, a, sr, modele):
+    def transcrire(self, a, sr, modele, glossaire=None):
         if self.stt is None:
             from faster_whisper import WhisperModel
             self.stt = WhisperModel(modele, device='cpu', compute_type='int8')
         x = a if sr == 16000 else np.interp(np.arange(0, len(a), sr / 16000), np.arange(len(a)), a)
-        segs, _ = self.stt.transcribe(x.astype(np.float32), language='fr', beam_size=5)
+        segs, _ = self.stt.transcribe(x.astype(np.float32), language='fr', beam_size=5,
+                                      initial_prompt=glossaire or None)
         return ' '.join(s.text.strip() for s in segs)
 
 
@@ -137,7 +141,7 @@ def main():
             seed = 1000 * i + 17 * k + 3
             x, sr = (M.chatterbox if v['moteur'] == 'chatterbox' else M.piper_tts)(texte, v, inten, seed)
             brut = f'{a.out}/prises/l{i:02d}_p{k + 1}.wav'; ecrire(brut, x, sr)
-            tr = M.transcrire(x, sr, a.whisper); sim = similarite(texte, tr)
+            tr = M.transcrire(x, sr, a.whisper, D.get('glossaire')); sim = similarite(texte, tr)
             dur = len(x) / sr
             p = profil(charger(brut)) if dur > 0.6 else {}
             # pénalités : mots faux, durée anormale (hallucination / mots avalés), voix plate
