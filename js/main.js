@@ -12,6 +12,12 @@
     contactEmail: 'contact@exemple.fr'
   };
 
+  var root = document.documentElement;
+  root.classList.add('js');
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
   var euro = new Intl.NumberFormat('fr-FR', {
     style: 'currency',
     currency: 'EUR',
@@ -51,9 +57,9 @@
       empty.textContent = 'Aucune brique sélectionnée';
       recapList.appendChild(empty);
       recapTotal.textContent = '0 €';
-      var small = document.createElement('small');
-      small.textContent = '/mois';
-      recapTotal.appendChild(small);
+      var zero = document.createElement('small');
+      zero.textContent = '/mois';
+      recapTotal.appendChild(zero);
       return;
     }
 
@@ -104,14 +110,92 @@
   cards.forEach(function (card) {
     card.querySelector('.service-check').addEventListener('change', updateOffer);
 
-    // Reflet lumineux qui suit le pointeur (uniquement souris / stylet)
+    if (!finePointer || reduceMotion) return;
+
+    // Reflet lumineux + inclinaison 3D légère, suivent le pointeur
     card.addEventListener('pointermove', function (event) {
-      if (event.pointerType === 'touch') return;
       var rect = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (event.clientX - rect.left) + 'px');
-      card.style.setProperty('--my', (event.clientY - rect.top) + 'px');
+      var x = event.clientX - rect.left;
+      var y = event.clientY - rect.top;
+      card.style.setProperty('--mx', x + 'px');
+      card.style.setProperty('--my', y + 'px');
+      card.style.setProperty('--ry', ((x / rect.width) - 0.5) * 8 + 'deg');
+      card.style.setProperty('--rx', ((y / rect.height) - 0.5) * -8 + 'deg');
+    });
+
+    card.addEventListener('pointerleave', function () {
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--ry', '0deg');
     });
   });
+
+  /* ------------------------------------------------------------------
+     Effets : bouton magnétique, mot qui tourne dans le titre
+     ------------------------------------------------------------------ */
+  if (finePointer && !reduceMotion) {
+    document.querySelectorAll('[data-magnetic]').forEach(function (el) {
+      el.addEventListener('pointermove', function (event) {
+        var rect = el.getBoundingClientRect();
+        var x = event.clientX - (rect.left + rect.width / 2);
+        var y = event.clientY - (rect.top + rect.height / 2);
+        el.style.transform = 'translate(' + (x * 0.18) + 'px, ' + (y * 0.25) + 'px)';
+      });
+      el.addEventListener('pointerleave', function () {
+        el.style.transform = '';
+      });
+    });
+  }
+
+  var rotator = document.getElementById('rotator');
+  if (rotator && !reduceMotion) {
+    var words = ['tâches.', 'emails.', 'factures.', 'prospects.', 'relances.'];
+    rotator.textContent = '';
+    words.forEach(function (word, i) {
+      var span = document.createElement('span');
+      span.textContent = word;
+      if (i === 0) span.className = 'is-active';
+      else span.setAttribute('aria-hidden', 'true');
+      rotator.appendChild(span);
+    });
+    var current = 0;
+    window.setInterval(function () {
+      var items = rotator.children;
+      items[current].classList.remove('is-active');
+      current = (current + 1) % items.length;
+      items[current].classList.add('is-active');
+    }, 2600);
+  }
+
+  /* ------------------------------------------------------------------
+     Apparitions au défilement
+     ------------------------------------------------------------------ */
+  var revealItems = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+
+  // Léger décalage en cascade au sein d'une même grille
+  document.querySelectorAll('.service-grid, .steps').forEach(function (group) {
+    Array.prototype.forEach.call(group.querySelectorAll('.reveal'), function (el, i) {
+      el.style.setProperty('--d', (i * 90) + 'ms');
+    });
+  });
+
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    revealItems.forEach(function (el) {
+      el.classList.add('is-in');
+    });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    revealItems.forEach(function (el) {
+      io.observe(el);
+    });
+  }
 
   /* ------------------------------------------------------------------
      Formulaire de devis
