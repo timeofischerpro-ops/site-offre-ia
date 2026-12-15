@@ -1,0 +1,15 @@
+{
+  "name": "Votre Marque",
+  "short_name": "Votre Marque",
+  "lang": "fr",
+  "start_url": "/site-offre-ia/",
+  "scope": "/site-offre-ia/",
+  "display": "browser",
+  "background_color": "#f3f5f7",
+  "theme_color": "#f3f5f7",
+  "icons": [
+    { "src": "img/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

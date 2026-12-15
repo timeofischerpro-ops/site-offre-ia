@@ -4,7 +4,7 @@
   /* ------------------------------------------------------------------
      Configuration
      - endpoint : URL qui reçoit la demande en JSON (webhook Make, Formspree,
-                  Netlify Forms, etc.). Laisser vide = ouverture de la messagerie.
+                  etc.). Laisser vide = ouverture de la messagerie.
      - contactEmail : adresse de secours affichée et utilisée pour le mailto.
      ------------------------------------------------------------------ */
   var CONFIG = {
@@ -16,148 +16,212 @@
   root.classList.add('js');
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.service-card'));
-  var recapList = document.getElementById('recap-list');
-  var recapTotal = document.getElementById('recap-total');
-  var formSelection = document.getElementById('form-selection');
-  var offerField = document.getElementById('offre-field');
-  var form = document.getElementById('quote-form');
-  var status = document.getElementById('form-status');
-  var submitBtn = document.getElementById('submit-btn');
+  /* ------------------------------------------------------------------
+     En-tête : fond au défilement, menu mobile, lien de section actif
+     ------------------------------------------------------------------ */
+  var header = document.getElementById('site-header');
+  var toggle = header && header.querySelector('.menu-toggle');
+  var nav = document.getElementById('main-nav');
+
+  function onScroll() {
+    if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
+  }
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  function setMenu(open) {
+    if (!toggle) return;
+    header.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.querySelector('.sr-only').textContent = open ? 'Fermer le menu' : 'Ouvrir le menu';
+  }
+
+  if (toggle && nav) {
+    toggle.addEventListener('click', function () {
+      setMenu(!header.classList.contains('is-open'));
+    });
+    nav.addEventListener('click', function (event) {
+      if (event.target.closest('a')) setMenu(false);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && header.classList.contains('is-open')) {
+        setMenu(false);
+        toggle.focus();
+      }
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 900) setMenu(false);
+    });
+  }
+
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.main-nav a[href^="#"]'));
+  if (navLinks.length && 'IntersectionObserver' in window) {
+    var byId = {};
+    navLinks.forEach(function (link) {
+      byId[link.getAttribute('href').slice(1)] = link;
+    });
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var link = byId[entry.target.id];
+        if (!link) return;
+        if (entry.isIntersecting) {
+          navLinks.forEach(function (l) { l.classList.remove('is-current'); });
+          link.classList.add('is-current');
+        } else {
+          link.classList.remove('is-current');
+        }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    Object.keys(byId).forEach(function (id) {
+      var section = document.getElementById(id);
+      if (section) spy.observe(section);
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     Journal du matin : les tâches se font seules, la dernière attend
+     la validation du visiteur.
+     ------------------------------------------------------------------ */
+  var journal = document.getElementById('journal');
+  if (journal) {
+    var steps = Array.prototype.slice.call(journal.querySelectorAll('.j-item'));
+    var waitItem = journal.querySelector('.j-item--wait');
+    var waitText = journal.querySelector('.j-wait-text');
+    var validateBtn = journal.querySelector('.j-validate');
+    var timers = [];
+
+    var later = function (fn, ms) {
+      timers.push(window.setTimeout(fn, ms));
+    };
+
+    var resetJournal = function () {
+      timers.forEach(window.clearTimeout);
+      timers = [];
+      steps.forEach(function (item) {
+        item.classList.remove('is-running', 'is-done', 'is-waiting');
+        item.classList.add('is-hidden');
+      });
+      waitText.textContent = 'Attend votre validation';
+    };
+
+    var showFinal = function () {
+      steps.forEach(function (item) {
+        item.classList.remove('is-hidden', 'is-running');
+        if (item !== waitItem) item.classList.add('is-done');
+      });
+      waitItem.classList.add('is-waiting');
+    };
+
+    var play = function () {
+      resetJournal();
+      var t = 500;
+      steps.forEach(function (item) {
+        later(function () {
+          item.classList.remove('is-hidden');
+          item.classList.add('is-running');
+        }, t);
+        if (item === waitItem) {
+          later(function () {
+            item.classList.remove('is-running');
+            item.classList.add('is-waiting');
+          }, t + 1100);
+        } else {
+          later(function () {
+            item.classList.remove('is-running');
+            item.classList.add('is-done');
+          }, t + 1100);
+        }
+        t += 1500;
+      });
+    };
+
+    validateBtn.addEventListener('click', function () {
+      waitItem.classList.remove('is-waiting');
+      waitItem.classList.add('is-done');
+      waitText.textContent = 'Validée par vous, saisie enregistrée';
+      if (!reduceMotion) later(play, 6000);
+    });
+
+    if (reduceMotion) {
+      showFinal();
+    } else {
+      steps.forEach(function (item) { item.classList.add('is-hidden'); });
+      later(play, 300);
+    }
+  }
 
   /* ------------------------------------------------------------------
      Configurateur d'offre : briques sélectionnées, chiffrage sur devis
      ------------------------------------------------------------------ */
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.service'));
+  var recapList = document.getElementById('recap-list');
+  var recapTotal = document.getElementById('recap-total');
+  var recapCount = document.getElementById('recap-count');
+  var formSelection = document.getElementById('form-selection');
+  var offerField = document.getElementById('offre-field');
+
   function getSelection() {
-    var items = [];
-    cards.forEach(function (card) {
-      if (!card.querySelector('.service-check').checked) return;
-      items.push({
-        title: card.querySelector('.service-title').textContent.trim()
-      });
+    return cards.filter(function (card) {
+      return card.querySelector('.service-check').checked;
+    }).map(function (card) {
+      return card.querySelector('.service-title').textContent.trim();
     });
-    return items;
   }
 
-  function renderRecap(items) {
-    recapList.textContent = '';
-
-    if (!items.length) {
-      var empty = document.createElement('li');
-      empty.className = 'empty';
-      empty.textContent = 'Aucune brique sélectionnée';
-      recapList.appendChild(empty);
-    } else {
-      items.forEach(function (item) {
-        var li = document.createElement('li');
-        li.textContent = item.title;
-        recapList.appendChild(li);
-      });
-    }
-
-    recapTotal.textContent = 'Sur devis';
-  }
-
-  function updateOffer() {
+  function updateOffer(animate) {
+    if (!recapList) return;
     var items = getSelection();
 
     cards.forEach(function (card) {
       card.classList.toggle('is-selected', card.querySelector('.service-check').checked);
     });
 
-    renderRecap(items);
+    recapList.textContent = '';
+    if (!items.length) {
+      var empty = document.createElement('li');
+      empty.className = 'empty';
+      empty.textContent = "Aucune brique pour l'instant. Cochez celles qui vous intéressent.";
+      recapList.appendChild(empty);
+    } else {
+      items.forEach(function (title) {
+        var li = document.createElement('li');
+        li.textContent = title;
+        recapList.appendChild(li);
+      });
+    }
 
-    var summary = items.map(function (item) {
-      return item.title;
-    }).join(' ; ');
+    recapTotal.textContent = 'Sur devis';
+    recapCount.textContent = items.length + (items.length > 1 ? ' briques' : ' brique');
+    if (animate && !reduceMotion) {
+      recapCount.classList.remove('is-bump');
+      void recapCount.offsetWidth;
+      recapCount.classList.add('is-bump');
+    }
 
+    var summary = items.join(' ; ');
     if (items.length) {
       summary += ' — Chiffrage sur devis';
       formSelection.textContent = summary;
     } else {
-      summary = '';
       formSelection.textContent = 'Aucune. Vous pouvez aussi décrire votre besoin ci-dessus.';
     }
     offerField.value = summary;
   }
 
   cards.forEach(function (card) {
-    card.querySelector('.service-check').addEventListener('change', updateOffer);
-
-    if (!finePointer || reduceMotion) return;
-
-    // Reflet lumineux + inclinaison 3D légère, suivent le pointeur
-    card.addEventListener('pointermove', function (event) {
-      var rect = card.getBoundingClientRect();
-      var x = event.clientX - rect.left;
-      var y = event.clientY - rect.top;
-      card.style.setProperty('--mx', x + 'px');
-      card.style.setProperty('--my', y + 'px');
-      card.style.setProperty('--ry', ((x / rect.width) - 0.5) * 8 + 'deg');
-      card.style.setProperty('--rx', ((y / rect.height) - 0.5) * -8 + 'deg');
-    });
-
-    card.addEventListener('pointerleave', function () {
-      card.style.setProperty('--rx', '0deg');
-      card.style.setProperty('--ry', '0deg');
+    card.querySelector('.service-check').addEventListener('change', function () {
+      updateOffer(true);
     });
   });
 
   /* ------------------------------------------------------------------
-     Effets : bouton magnétique, mot qui tourne dans le titre
+     Animations déclenchées à l'arrivée à l'écran : tampon du devis,
+     ligne de la méthode.
      ------------------------------------------------------------------ */
-  if (finePointer && !reduceMotion) {
-    document.querySelectorAll('[data-magnetic]').forEach(function (el) {
-      el.addEventListener('pointermove', function (event) {
-        var rect = el.getBoundingClientRect();
-        var x = event.clientX - (rect.left + rect.width / 2);
-        var y = event.clientY - (rect.top + rect.height / 2);
-        el.style.transform = 'translate(' + (x * 0.18) + 'px, ' + (y * 0.25) + 'px)';
-      });
-      el.addEventListener('pointerleave', function () {
-        el.style.transform = '';
-      });
-    });
-  }
-
-  var rotator = document.getElementById('rotator');
-  if (rotator && !reduceMotion) {
-    var words = ["par l'IA.", 'en continu.', 'sur mesure.', 'pour vous.'];
-    rotator.textContent = '';
-    words.forEach(function (word, i) {
-      var span = document.createElement('span');
-      span.textContent = word;
-      if (i === 0) span.className = 'is-active';
-      else span.setAttribute('aria-hidden', 'true');
-      rotator.appendChild(span);
-    });
-    var current = 0;
-    window.setInterval(function () {
-      var items = rotator.children;
-      items[current].classList.remove('is-active');
-      current = (current + 1) % items.length;
-      items[current].classList.add('is-active');
-    }, 2600);
-  }
-
-  /* ------------------------------------------------------------------
-     Apparitions au défilement
-     ------------------------------------------------------------------ */
-  var revealItems = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
-
-  // Léger décalage en cascade au sein d'une même grille
-  document.querySelectorAll('.service-grid, .steps, .explain-grid').forEach(function (group) {
-    Array.prototype.forEach.call(group.querySelectorAll('.reveal'), function (el, i) {
-      el.style.setProperty('--d', (i * 90) + 'ms');
-    });
-  });
-
+  var inView = Array.prototype.slice.call(document.querySelectorAll('#quote-doc, #steps'));
   if (reduceMotion || !('IntersectionObserver' in window)) {
-    revealItems.forEach(function (el) {
-      el.classList.add('is-in');
-    });
+    inView.forEach(function (el) { el.classList.add('is-in'); });
   } else {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -166,16 +230,18 @@
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
-    revealItems.forEach(function (el) {
-      io.observe(el);
-    });
+    }, { threshold: 0.45 });
+    inView.forEach(function (el) { io.observe(el); });
   }
 
   /* ------------------------------------------------------------------
      Formulaire de devis
      ------------------------------------------------------------------ */
+  var form = document.getElementById('quote-form');
+  if (!form) return;
+  var status = document.getElementById('form-status');
+  var submitBtn = document.getElementById('submit-btn');
+
   function setStatus(message, type) {
     status.textContent = message;
     status.className = 'form-status' + (type ? ' is-' + type : '');
@@ -206,7 +272,7 @@
       '?subject=' + encodeURIComponent(subject) +
       '&body=' + encodeURIComponent(body);
 
-    setStatus('Votre messagerie s\'ouvre avec votre demande pré-remplie. Si rien ne se passe, écrivez-nous à ' + CONFIG.contactEmail + '.', 'success');
+    setStatus("Votre messagerie s'ouvre avec votre demande pré-remplie. Si rien ne se passe, écrivez à " + CONFIG.contactEmail + '.', 'success');
   }
 
   async function sendToEndpoint(data) {
@@ -247,10 +313,10 @@
       data[key] = typeof value === 'string' ? value.trim() : value;
     });
 
-    // Honeypot : un robot a rempli le champ caché, on fait comme si tout était OK.
+    // Champ piège : un robot l'a rempli, on simule un envoi réussi.
     if (data.website) {
       form.reset();
-      updateOffer();
+      updateOffer(false);
       setStatus('Merci, votre demande a bien été envoyée.', 'success');
       return;
     }
@@ -266,15 +332,15 @@
     try {
       await sendToEndpoint(data);
       form.reset();
-      updateOffer();
+      cards.forEach(function (card) { card.querySelector('.service-check').checked = false; });
+      updateOffer(false);
       setStatus('Merci, votre demande a bien été envoyée. Je reviens vers vous rapidement.', 'success');
     } catch (error) {
-      setStatus('L\'envoi a échoué. Réessayez ou écrivez-nous directement à ' + CONFIG.contactEmail + '.', 'error');
+      setStatus("L'envoi a échoué. Réessayez ou écrivez directement à " + CONFIG.contactEmail + '.', 'error');
     } finally {
       setBusy(false);
     }
   });
 
-  // Initialisation
-  updateOffer();
+  updateOffer(false);
 })();

@@ -4,19 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mentions légales | Votre Marque</title>
-  <meta name="robots" content="noindex">
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f3f5f7">
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-  <header class="global-nav legal-header">
-    <div class="nav-inner">
-      <a class="brand" href="index.html">Votre Marque</a>
-      <a class="back-link" href="index.html">← Retour à l'accueil</a>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="site-header site-header--solid">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>
+        Votre Marque
+      </a>
+      <a class="back-link" href="index.html">Retour à l'accueil</a>
     </div>
   </header>
 
-  <main class="legal">
+  <main class="legal" id="contenu">
     <div class="container narrow legal-card">
       <h1>Mentions légales</h1>
       <p class="updated">Dernière mise à jour : décembre 2026</p>
@@ -43,6 +51,7 @@
 
       <h2>4. Propriété intellectuelle</h2>
       <p>L'ensemble des contenus présents sur ce site (textes, visuels, structure, mise en forme) est protégé par le droit de la propriété intellectuelle. Toute reproduction, représentation, modification ou exploitation, totale ou partielle, sans autorisation écrite préalable de l'éditeur est interdite.</p>
+      <p>Police de caractères : Bricolage Grotesque, distribuée sous licence SIL Open Font License 1.1 (fichier <a href="fonts/OFL.txt">OFL.txt</a>).</p>
 
       <h2>5. Responsabilité</h2>
       <p>Les informations présentées sur ce site sont données à titre indicatif et peuvent évoluer. L'éditeur s'efforce de les maintenir exactes et à jour, sans pouvoir garantir l'absence d'erreur ou d'omission. Le configurateur d'offre n'affiche aucun tarif : chaque offre est chiffrée sur devis, établi après échange et seul faisant foi.</p>
@@ -65,12 +74,13 @@
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>© 2026 Votre Marque. Tous droits réservés.</p>
-      <nav aria-label="Liens légaux">
+  <footer class="site-footer site-footer--simple">
+    <div class="container footer-simple">
+      <p>© 2026 Votre Marque</p>
+      <nav aria-label="Informations légales">
         <a href="mentions-legales.html">Mentions légales</a>
         <a href="confidentialite.html">Confidentialité</a>
+        <a href="conditions-generales.html">Conditions générales</a>
         <a href="index.html#devis">Contact</a>
       </nav>
     </div>

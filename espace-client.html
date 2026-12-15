@@ -5,23 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Espace client (aperçu) | Votre Marque</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#07080d">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f3f5f7">
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
 </head>
 <body>
 
-  <div class="bg-fx" aria-hidden="true"><span class="glow glow-1"></span><span class="glow glow-2"></span></div>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
 
-  <header class="global-nav legal-header">
-    <div class="nav-inner">
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Votre Marque</a>
+  <header class="site-header site-header--solid">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>
+        Votre Marque
+      </a>
       <span class="who"><span class="avatar" aria-hidden="true">EX</span>Entreprise Exemple</span>
-      <a class="back-link" href="index.html">← Retour au site</a>
+      <a class="back-link" href="index.html">Retour au site</a>
     </div>
   </header>
 
-  <main class="dash">
+  <main class="dash" id="contenu">
     <div class="container">
 
       <div class="demo-banner" role="note">
@@ -30,29 +35,29 @@
       </div>
 
       <section class="dash-head">
-        <p class="eyebrow">Tableau de bord</p>
-        <h1>Bonjour, <span class="text-grad">Entreprise Exemple.</span></h1>
+        <p class="dash-kicker">Tableau de bord</p>
+        <h1>Bonjour, Entreprise Exemple.</h1>
         <p class="dash-sub">Voici ce que vos automatisations ont fait ce mois-ci et ce qui attend votre validation.</p>
       </section>
 
       <!-- Indicateurs -->
       <section class="kpis" aria-label="Indicateurs du mois">
-        <article class="kpi glass">
+        <article class="kpi">
           <span class="kpi-label">Heures économisées ce mois</span>
           <strong class="kpi-value">18 h</strong>
           <span class="kpi-delta up">+3 h vs mois dernier</span>
         </article>
-        <article class="kpi glass">
+        <article class="kpi">
           <span class="kpi-label">Emails triés</span>
           <strong class="kpi-value">412</strong>
           <span class="kpi-delta">96 % classés sans intervention</span>
         </article>
-        <article class="kpi glass">
+        <article class="kpi">
           <span class="kpi-label">Factures saisies</span>
           <strong class="kpi-value">37</strong>
           <span class="kpi-delta">0 erreur de saisie signalée</span>
         </article>
-        <article class="kpi glass">
+        <article class="kpi">
           <span class="kpi-label">Relances envoyées</span>
           <strong class="kpi-value">24</strong>
           <span class="kpi-delta">3 impayés réglés</span>
@@ -62,7 +67,7 @@
       <div class="dash-grid">
 
         <!-- À valider -->
-        <section class="panel glass span-2" aria-labelledby="t-validate">
+        <section class="panel span-2" aria-labelledby="t-validate">
           <div class="panel-head">
             <h2 id="t-validate">À valider <span class="count">2</span></h2>
             <p>Rien ne part sans votre accord sur les étapes sensibles.</p>
@@ -95,7 +100,7 @@
         </section>
 
         <!-- Projet -->
-        <section class="panel glass" aria-labelledby="t-project">
+        <section class="panel" aria-labelledby="t-project">
           <div class="panel-head">
             <h2 id="t-project">Votre projet</h2>
             <p>Étape 3 sur 5</p>
@@ -111,7 +116,7 @@
         </section>
 
         <!-- Automatisations -->
-        <section class="panel glass span-2" aria-labelledby="t-auto">
+        <section class="panel span-2" aria-labelledby="t-auto">
           <div class="panel-head">
             <h2 id="t-auto">Vos automatisations</h2>
             <p>État en temps réel</p>
@@ -152,7 +157,7 @@
         </section>
 
         <!-- Activité hebdo -->
-        <section class="panel glass" aria-labelledby="t-chart">
+        <section class="panel" aria-labelledby="t-chart">
           <div class="panel-head">
             <h2 id="t-chart">Emails triés par semaine</h2>
             <p>Données fictives</p>
@@ -162,7 +167,7 @@
         </section>
 
         <!-- Documents -->
-        <section class="panel glass" aria-labelledby="t-docs">
+        <section class="panel" aria-labelledby="t-docs">
           <div class="panel-head">
             <h2 id="t-docs">Documents</h2>
             <p>Devis, factures, comptes rendus</p>
@@ -176,7 +181,7 @@
         </section>
 
         <!-- Rentabilité -->
-        <section class="panel glass span-2" aria-labelledby="t-roi">
+        <section class="panel span-2" aria-labelledby="t-roi">
           <div class="panel-head">
             <h2 id="t-roi">Ce que les automatisations vous rapportent</h2>
             <p>Calcul à partir de vos propres chiffres</p>
@@ -206,7 +211,7 @@
         </section>
 
         <!-- Facturation -->
-        <section class="panel glass" aria-labelledby="t-bill">
+        <section class="panel" aria-labelledby="t-bill">
           <div class="panel-head">
             <h2 id="t-bill">Facturation</h2>
             <p>Paiements et échéances</p>
@@ -231,7 +236,7 @@
         </section>
 
         <!-- Temps par brique -->
-        <section class="panel glass span-2" aria-labelledby="t-time">
+        <section class="panel span-2" aria-labelledby="t-time">
           <div class="panel-head">
             <h2 id="t-time">Heures économisées par brique</h2>
             <p>Heures économisées ce mois-ci</p>
@@ -247,7 +252,7 @@
         </section>
 
         <!-- Activité -->
-        <section class="panel glass span-2" aria-labelledby="t-activity">
+        <section class="panel span-2" aria-labelledby="t-activity">
           <div class="panel-head">
             <h2 id="t-activity">Activité récente</h2>
             <p>Dernières 24 heures</p>
@@ -262,7 +267,7 @@
         </section>
 
         <!-- Support -->
-        <section class="panel glass" aria-labelledby="t-help">
+        <section class="panel" aria-labelledby="t-help">
           <div class="panel-head">
             <h2 id="t-help">Besoin d'aide ?</h2>
             <p>Réponse sous un jour ouvré</p>
@@ -275,12 +280,13 @@
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
+  <footer class="site-footer site-footer--simple">
+    <div class="container footer-simple">
       <p>© 2026 Votre Marque. Données de démonstration.</p>
-      <nav aria-label="Liens légaux">
+      <nav aria-label="Informations légales">
         <a href="mentions-legales.html">Mentions légales</a>
         <a href="confidentialite.html">Confidentialité</a>
+        <a href="conditions-generales.html">Conditions générales</a>
       </nav>
     </div>
   </footer>

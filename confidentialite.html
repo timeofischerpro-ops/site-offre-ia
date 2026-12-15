@@ -4,19 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Politique de confidentialité | Votre Marque</title>
-  <meta name="robots" content="noindex">
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f3f5f7">
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-  <header class="global-nav legal-header">
-    <div class="nav-inner">
-      <a class="brand" href="index.html">Votre Marque</a>
-      <a class="back-link" href="index.html">← Retour à l'accueil</a>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="site-header site-header--solid">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>
+        Votre Marque
+      </a>
+      <a class="back-link" href="index.html">Retour à l'accueil</a>
     </div>
   </header>
 
-  <main class="legal">
+  <main class="legal" id="contenu">
     <div class="container narrow legal-card">
       <h1>Politique de confidentialité</h1>
       <p class="updated">Dernière mise à jour : décembre 2026</p>
@@ -64,6 +72,8 @@
       <p>Vos données sont accessibles uniquement à la personne qui traite votre demande. Elles peuvent être transmises à nos sous-traitants techniques, strictement pour l'exécution du service : hébergeur du site, service de réception des formulaires, outils de messagerie. Ces prestataires sont liés par un contrat de sous-traitance et ne peuvent utiliser vos données pour leurs propres besoins. Vos données ne sont pas vendues et ne sont pas utilisées à des fins publicitaires.</p>
       <p>[À compléter avec la liste exacte des outils utilisés pour recevoir et traiter les demandes.]</p>
 
+      <p>Comme tout hébergeur, celui du site peut enregistrer des journaux techniques (adresse IP, date et page demandée) pour assurer la sécurité et le bon fonctionnement du service. Ces journaux ne sont pas utilisés pour mesurer l'audience.</p>
+
       <h2>5. Transferts hors Union européenne</h2>
       <p>Si un sous-traitant est situé hors de l'Union européenne, le transfert est encadré par les garanties prévues par le RGPD (clauses contractuelles types ou décision d'adéquation). Les informations à ce sujet sont disponibles sur demande.</p>
 
@@ -81,19 +91,20 @@
       <p>Le site est servi en HTTPS. L'accès aux demandes reçues est limité aux personnes qui en ont besoin. Des mesures techniques et organisationnelles raisonnables sont mises en œuvre pour protéger vos données contre la perte, l'accès non autorisé ou la divulgation.</p>
 
       <h2>9. Cookies et traceurs</h2>
-      <p>Ce site n'utilise aucun cookie, ni traceur de mesure d'audience ou de publicité. Aucune donnée n'est collectée par navigation. Les polices de caractères sont celles du système de votre appareil : aucune ressource externe n'est chargée.</p>
+      <p>Ce site n'utilise aucun cookie, ni traceur de mesure d'audience ou de publicité. Aucune donnée n'est collectée par navigation. La police de caractères est hébergée sur ce site : aucune ressource externe n'est chargée.</p>
 
       <h2>10. Mise à jour</h2>
       <p>Cette politique peut être modifiée pour rester conforme à la réglementation ou à l'évolution du site. La date de dernière mise à jour figure en haut de cette page.</p>
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>© 2026 Votre Marque. Tous droits réservés.</p>
-      <nav aria-label="Liens légaux">
+  <footer class="site-footer site-footer--simple">
+    <div class="container footer-simple">
+      <p>© 2026 Votre Marque</p>
+      <nav aria-label="Informations légales">
         <a href="mentions-legales.html">Mentions légales</a>
         <a href="confidentialite.html">Confidentialité</a>
+        <a href="conditions-generales.html">Conditions générales</a>
         <a href="index.html#devis">Contact</a>
       </nav>
     </div>
