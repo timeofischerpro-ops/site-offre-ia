@@ -27,7 +27,7 @@ python3 -m http.server 8000
    - `mentions-legales.html` : éditeur, SIREN/SIRET, hébergeur, directeur de publication, médiateur
    - `confidentialite.html` : responsable du traitement, liste des outils destinataires, email de contact
    - `js/main.js` : `CONFIG.contactEmail`
-2. **Ajuster les prix** : ils sont dans les `<option value="...">` du configurateur (valeur = prix en euros). Ce sont des exemples, à valider.
+2. **Ajuster les prix mensuels** : chaque brique a un prix fixe dans l'attribut `data-price` de sa carte (`index.html`, en euros par mois). Ce sont des exemples, à valider.
 3. **Relier le formulaire à un outil de réception** : renseigner `CONFIG.endpoint` dans `js/main.js` avec l'URL d'un webhook (Make, Formspree, Netlify Forms, Brevo…). Tant que `endpoint` est vide, le formulaire ouvre la messagerie avec la demande pré-remplie.
 4. **Vérifier les mentions légales** avec un professionnel du droit si besoin, puis publier sur un hébergement en HTTPS.
 

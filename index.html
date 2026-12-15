@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Automatisation IA pour PME | Votre Marque</title>
-  <meta name="description" content="Automatisations IA sur mesure pour PME et indépendants. Composez votre offre brique par brique et demandez un devis.">
+  <meta name="description" content="Automatisations IA sur mesure pour PME et indépendants. Composez votre offre brique par brique, au prix mensuel fixe, et demandez un devis.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body id="top">
 
   <header class="site-header">
-    <div class="container nav">
+    <div class="container nav glass-bar">
       <a class="brand" href="#top">Votre Marque</a>
       <nav aria-label="Navigation principale">
         <ul class="nav-links">
@@ -26,13 +26,28 @@
   <main>
 
     <section class="hero">
-      <div class="container">
+      <div class="container hero-inner">
         <p class="eyebrow">Automatisation IA pour PME et indépendants</p>
-        <h1>Automatisez vos tâches répétitives avec l'IA.</h1>
-        <p class="lead">Je conçois et mets en place des automatisations sur mesure, connectées à vos outils actuels. Vous composez votre offre brique par brique, je m'occupe du reste.</p>
+        <h1>Automatisez vos tâches.<br>Gardez votre temps.</h1>
+        <p class="lead">Des automatisations IA sur mesure, connectées à vos outils actuels. Vous composez votre offre brique par brique, au prix mensuel fixe, je m'occupe du reste.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#offre">Composer mon offre</a>
-          <a class="btn btn-ghost" href="#devis">Demander un devis</a>
+          <a class="btn btn-primary btn-lg" href="#offre">Composer mon offre</a>
+          <a class="btn btn-glass btn-lg" href="#devis">Demander un devis</a>
+        </div>
+
+        <div class="hero-stage" aria-hidden="true">
+          <div class="stage-card glass">
+            <span class="stage-dot"></span>
+            <span>Emails triés automatiquement</span>
+          </div>
+          <div class="stage-card glass">
+            <span class="stage-dot stage-dot--green"></span>
+            <span>Facture extraite et saisie</span>
+          </div>
+          <div class="stage-card glass">
+            <span class="stage-dot stage-dot--violet"></span>
+            <span>Prospect ajouté au CRM</span>
+          </div>
         </div>
       </div>
     </section>
@@ -41,138 +56,90 @@
       <div class="container">
         <header class="section-head">
           <p class="eyebrow">Votre offre</p>
-          <h2>Composez votre accompagnement</h2>
-          <p>Cochez les briques qui vous concernent et choisissez leur niveau. L'estimation se met à jour en direct. Le devis final est établi après un échange de cadrage.</p>
+          <h2>Composez votre accompagnement.</h2>
+          <p>Touchez les briques qui vous concernent. Chacune a un prix mensuel fixe, et l'estimation se met à jour en direct.</p>
         </header>
 
         <div class="offer-layout">
 
           <div class="service-grid">
 
-            <article class="service-card">
-              <div class="service-head">
-                <span class="service-index">01</span>
-              </div>
-              <label class="service-toggle">
-                <input type="checkbox" class="service-check">
-                <span class="service-title">Prospection &amp; leads</span>
-              </label>
-              <p class="service-desc">Recherche de prospects, enrichissement des fiches, séquences d'emails personnalisées et envoi automatique vers votre CRM.</p>
-              <label class="service-level-label">
-                <span>Niveau</span>
-                <select class="service-level">
-                  <option value="490" data-label="Essentiel">Essentiel — à partir de 490&nbsp;€</option>
-                  <option value="890" data-label="Standard">Standard — à partir de 890&nbsp;€</option>
-                  <option value="1490" data-label="Avancé">Avancé — à partir de 1&nbsp;490&nbsp;€</option>
-                </select>
-              </label>
-            </article>
+            <label class="service-card glass" data-price="290">
+              <input class="sr-only service-check" type="checkbox">
+              <span class="service-index">01</span>
+              <span class="service-title">Prospection &amp; leads</span>
+              <span class="service-desc">Recherche de prospects, enrichissement des fiches, séquences d'emails personnalisées et envoi automatique vers votre CRM.</span>
+              <span class="service-foot">
+                <span class="service-price">290&nbsp;€<small>/mois</small></span>
+                <span class="pill"><span class="pill-off">Ajouter</span><span class="pill-on">Ajouté</span></span>
+              </span>
+            </label>
 
-            <article class="service-card">
-              <div class="service-head">
-                <span class="service-index">02</span>
-              </div>
-              <label class="service-toggle">
-                <input type="checkbox" class="service-check">
-                <span class="service-title">Support &amp; messagerie</span>
-              </label>
-              <p class="service-desc">Tri automatique des emails et messages, réponses suggérées ou envoyées après validation, escalade vers un humain si besoin.</p>
-              <label class="service-level-label">
-                <span>Niveau</span>
-                <select class="service-level">
-                  <option value="490" data-label="Essentiel">Essentiel — à partir de 490&nbsp;€</option>
-                  <option value="890" data-label="Standard">Standard — à partir de 890&nbsp;€</option>
-                  <option value="1490" data-label="Avancé">Avancé — à partir de 1&nbsp;490&nbsp;€</option>
-                </select>
-              </label>
-            </article>
+            <label class="service-card glass" data-price="290">
+              <input class="sr-only service-check" type="checkbox">
+              <span class="service-index">02</span>
+              <span class="service-title">Support &amp; messagerie</span>
+              <span class="service-desc">Tri automatique des emails et messages, réponses suggérées ou envoyées après validation, escalade vers un humain si besoin.</span>
+              <span class="service-foot">
+                <span class="service-price">290&nbsp;€<small>/mois</small></span>
+                <span class="pill"><span class="pill-off">Ajouter</span><span class="pill-on">Ajouté</span></span>
+              </span>
+            </label>
 
-            <article class="service-card">
-              <div class="service-head">
-                <span class="service-index">03</span>
-              </div>
-              <label class="service-toggle">
-                <input type="checkbox" class="service-check">
-                <span class="service-title">Traitement de documents</span>
-              </label>
-              <p class="service-desc">Extraction des données de factures, devis ou formulaires, saisie dans vos outils et contrôle des erreurs.</p>
-              <label class="service-level-label">
-                <span>Niveau</span>
-                <select class="service-level">
-                  <option value="590" data-label="Essentiel">Essentiel — à partir de 590&nbsp;€</option>
-                  <option value="990" data-label="Standard">Standard — à partir de 990&nbsp;€</option>
-                  <option value="1690" data-label="Avancé">Avancé — à partir de 1&nbsp;690&nbsp;€</option>
-                </select>
-              </label>
-            </article>
+            <label class="service-card glass" data-price="340">
+              <input class="sr-only service-check" type="checkbox">
+              <span class="service-index">03</span>
+              <span class="service-title">Traitement de documents</span>
+              <span class="service-desc">Extraction des données de factures, devis ou formulaires, saisie dans vos outils et contrôle des erreurs.</span>
+              <span class="service-foot">
+                <span class="service-price">340&nbsp;€<small>/mois</small></span>
+                <span class="pill"><span class="pill-off">Ajouter</span><span class="pill-on">Ajouté</span></span>
+              </span>
+            </label>
 
-            <article class="service-card">
-              <div class="service-head">
-                <span class="service-index">04</span>
-              </div>
-              <label class="service-toggle">
-                <input type="checkbox" class="service-check">
-                <span class="service-title">Contenus &amp; communication</span>
-              </label>
-              <p class="service-desc">Brouillons de posts, newsletters ou fiches produit à partir de vos sources, relus et validés par vous avant publication.</p>
-              <label class="service-level-label">
-                <span>Niveau</span>
-                <select class="service-level">
-                  <option value="290" data-label="Essentiel">Essentiel — à partir de 290&nbsp;€</option>
-                  <option value="590" data-label="Standard">Standard — à partir de 590&nbsp;€</option>
-                  <option value="990" data-label="Avancé">Avancé — à partir de 990&nbsp;€</option>
-                </select>
-              </label>
-            </article>
+            <label class="service-card glass" data-price="190">
+              <input class="sr-only service-check" type="checkbox">
+              <span class="service-index">04</span>
+              <span class="service-title">Contenus &amp; communication</span>
+              <span class="service-desc">Brouillons de posts, newsletters ou fiches produit à partir de vos sources, relus et validés par vous avant publication.</span>
+              <span class="service-foot">
+                <span class="service-price">190&nbsp;€<small>/mois</small></span>
+                <span class="pill"><span class="pill-off">Ajouter</span><span class="pill-on">Ajouté</span></span>
+              </span>
+            </label>
 
-            <article class="service-card">
-              <div class="service-head">
-                <span class="service-index">05</span>
-              </div>
-              <label class="service-toggle">
-                <input type="checkbox" class="service-check">
-                <span class="service-title">Assistant IA interne</span>
-              </label>
-              <p class="service-desc">Un assistant qui répond à vos équipes à partir de vos procédures, de votre catalogue et de vos FAQ, en s'appuyant uniquement sur vos documents.</p>
-              <label class="service-level-label">
-                <span>Niveau</span>
-                <select class="service-level">
-                  <option value="790" data-label="Essentiel">Essentiel — à partir de 790&nbsp;€</option>
-                  <option value="1290" data-label="Standard">Standard — à partir de 1&nbsp;290&nbsp;€</option>
-                  <option value="2490" data-label="Avancé">Avancé — à partir de 2&nbsp;490&nbsp;€</option>
-                </select>
-              </label>
-            </article>
+            <label class="service-card glass" data-price="390">
+              <input class="sr-only service-check" type="checkbox">
+              <span class="service-index">05</span>
+              <span class="service-title">Assistant IA interne</span>
+              <span class="service-desc">Un assistant qui répond à vos équipes à partir de vos procédures, de votre catalogue et de vos FAQ, en s'appuyant uniquement sur vos documents.</span>
+              <span class="service-foot">
+                <span class="service-price">390&nbsp;€<small>/mois</small></span>
+                <span class="pill"><span class="pill-off">Ajouter</span><span class="pill-on">Ajouté</span></span>
+              </span>
+            </label>
 
-            <article class="service-card">
-              <div class="service-head">
-                <span class="service-index">06</span>
-              </div>
-              <label class="service-toggle">
-                <input type="checkbox" class="service-check">
-                <span class="service-title">Connexion &amp; workflows</span>
-              </label>
-              <p class="service-desc">Relier vos outils (CRM, email, agenda, tableur, boutique) avec Make ou n8n, avec supervision et alertes en cas d'erreur.</p>
-              <label class="service-level-label">
-                <span>Niveau</span>
-                <select class="service-level">
-                  <option value="390" data-label="Essentiel">Essentiel — à partir de 390&nbsp;€</option>
-                  <option value="790" data-label="Standard">Standard — à partir de 790&nbsp;€</option>
-                  <option value="1390" data-label="Avancé">Avancé — à partir de 1&nbsp;390&nbsp;€</option>
-                </select>
-              </label>
-            </article>
+            <label class="service-card glass" data-price="240">
+              <input class="sr-only service-check" type="checkbox">
+              <span class="service-index">06</span>
+              <span class="service-title">Connexion &amp; workflows</span>
+              <span class="service-desc">Relier vos outils (CRM, email, agenda, tableur, boutique) avec Make ou n8n, avec supervision et alertes en cas d'erreur.</span>
+              <span class="service-foot">
+                <span class="service-price">240&nbsp;€<small>/mois</small></span>
+                <span class="pill"><span class="pill-off">Ajouter</span><span class="pill-on">Ajouté</span></span>
+              </span>
+            </label>
 
           </div>
 
-          <aside class="recap" aria-labelledby="recap-title">
+          <aside class="recap glass-strong" aria-labelledby="recap-title">
             <h3 id="recap-title">Votre sélection</h3>
             <ul class="recap-list" id="recap-list">
               <li class="empty">Aucune brique sélectionnée</li>
             </ul>
             <div class="recap-total">
-              <span>Total indicatif</span>
-              <strong id="recap-total">0&nbsp;€</strong>
+              <span>Total mensuel</span>
+              <strong id="recap-total">0&nbsp;€<small>/mois</small></strong>
             </div>
             <p class="fine">Estimation indicative. Le devis définitif est établi après un échange de cadrage.</p>
             <a class="btn btn-primary btn-block" href="#devis">Demander un devis avec cette sélection</a>
@@ -182,25 +149,25 @@
       </div>
     </section>
 
-    <section class="section section-soft" id="process">
+    <section class="section" id="process">
       <div class="container">
         <header class="section-head">
           <p class="eyebrow">Méthode</p>
-          <h2>Trois étapes, sans surprise</h2>
+          <h2>Trois étapes, sans surprise.</h2>
         </header>
         <ol class="steps">
-          <li class="step">
-            <span class="step-num">Étape 1</span>
+          <li class="step glass">
+            <span class="step-num">01</span>
             <h3>Échange de cadrage</h3>
             <p>30 minutes en visio pour identifier les tâches les plus chronophages et les outils déjà utilisés.</p>
           </li>
-          <li class="step">
-            <span class="step-num">Étape 2</span>
+          <li class="step glass">
+            <span class="step-num">02</span>
             <h3>Proposition et devis</h3>
-            <p>Périmètre, délais et prix fermes par écrit. Vous validez avant tout démarrage.</p>
+            <p>Périmètre, délais et prix mensuels fermes par écrit. Vous validez avant tout démarrage.</p>
           </li>
-          <li class="step">
-            <span class="step-num">Étape 3</span>
+          <li class="step glass">
+            <span class="step-num">03</span>
             <h3>Mise en place et formation</h3>
             <p>Déploiement par étapes, tests avec vous, puis formation de votre équipe à l'utilisation.</p>
           </li>
@@ -212,9 +179,9 @@
       <div class="container">
         <header class="section-head">
           <p class="eyebrow">Questions fréquentes</p>
-          <h2>Vos objections, nos réponses</h2>
+          <h2>Vos objections, nos réponses.</h2>
         </header>
-        <div class="faq">
+        <div class="faq glass">
           <details>
             <summary>Faut-il être technique ?</summary>
             <p>Non. Je mets en place et documente l'ensemble. Vous gardez vos outils habituels et recevez une prise en main adaptée à votre équipe.</p>
@@ -229,21 +196,21 @@
           </details>
           <details>
             <summary>Puis-je commencer petit ?</summary>
-            <p>Oui. Une seule brique au niveau Essentiel permet de tester la valeur avant d'élargir l'offre.</p>
+            <p>Oui. Une seule brique permet de tester la valeur avant d'élargir l'offre.</p>
           </details>
         </div>
       </div>
     </section>
 
-    <section class="section section-soft" id="devis">
+    <section class="section" id="devis">
       <div class="container narrow">
-        <header class="section-head">
+        <header class="section-head section-head--center">
           <p class="eyebrow">Demande de devis</p>
-          <h2>Parlons de votre besoin</h2>
+          <h2>Parlons de votre besoin.</h2>
           <p>Décrivez votre situation en quelques lignes. Je reviens vers vous après lecture de votre demande.</p>
         </header>
 
-        <form class="quote-form" id="quote-form" action="mailto:contact@exemple.fr" method="post" enctype="text/plain">
+        <form class="quote-form glass-strong" id="quote-form" action="mailto:contact@exemple.fr" method="post" enctype="text/plain">
 
           <div class="field-row">
             <div class="field">
@@ -274,12 +241,12 @@
 
           <div class="field-row">
             <div class="field">
-              <label for="budget">Budget indicatif</label>
+              <label for="budget">Budget mensuel indicatif</label>
               <select id="budget" name="budget">
                 <option>Pas encore défini</option>
-                <option>Moins de 1&nbsp;000 €</option>
-                <option>1&nbsp;000 € à 3&nbsp;000 €</option>
-                <option>Plus de 3&nbsp;000 €</option>
+                <option>Moins de 300 € / mois</option>
+                <option>300 € à 600 € / mois</option>
+                <option>Plus de 600 € / mois</option>
               </select>
             </div>
             <div class="field">
@@ -310,7 +277,7 @@
             </label>
           </div>
 
-          <button class="btn btn-primary" type="submit" id="submit-btn">Envoyer ma demande</button>
+          <button class="btn btn-primary btn-lg" type="submit" id="submit-btn">Envoyer ma demande</button>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
           <p class="fine">* Champs obligatoires. Vos données ne servent qu'à répondre à votre demande et ne sont jamais revendues.</p>
         </form>

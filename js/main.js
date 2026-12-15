@@ -28,19 +28,15 @@
   var submitBtn = document.getElementById('submit-btn');
 
   /* ------------------------------------------------------------------
-     Configurateur d'offre
+     Configurateur d'offre : un prix mensuel fixe par bloc
      ------------------------------------------------------------------ */
   function getSelection() {
     var items = [];
     cards.forEach(function (card) {
-      var check = card.querySelector('.service-check');
-      if (!check.checked) return;
-      var select = card.querySelector('.service-level');
-      var option = select.options[select.selectedIndex];
+      if (!card.querySelector('.service-check').checked) return;
       items.push({
         title: card.querySelector('.service-title').textContent.trim(),
-        level: option.getAttribute('data-label'),
-        price: Number(select.value)
+        price: Number(card.getAttribute('data-price'))
       });
     });
     return items;
@@ -55,6 +51,9 @@
       empty.textContent = 'Aucune brique sélectionnée';
       recapList.appendChild(empty);
       recapTotal.textContent = '0 €';
+      var small = document.createElement('small');
+      small.textContent = '/mois';
+      recapTotal.appendChild(small);
       return;
     }
 
@@ -62,19 +61,18 @@
       var li = document.createElement('li');
       var name = document.createElement('span');
       name.textContent = item.title;
-      var level = document.createElement('span');
-      level.className = 'level';
-      level.textContent = item.level;
-      name.appendChild(level);
       var price = document.createElement('span');
       price.className = 'price';
-      price.textContent = 'dès ' + euro.format(item.price);
+      price.textContent = euro.format(item.price) + '/mois';
       li.appendChild(name);
       li.appendChild(price);
       recapList.appendChild(li);
     });
 
-    recapTotal.textContent = 'dès ' + euro.format(total);
+    recapTotal.textContent = euro.format(total);
+    var unit = document.createElement('small');
+    unit.textContent = '/mois';
+    recapTotal.appendChild(unit);
   }
 
   function updateOffer() {
@@ -90,13 +88,14 @@
     renderRecap(items, total);
 
     var summary = items.map(function (item) {
-      return item.title + ' (' + item.level + ', dès ' + euro.format(item.price) + ')';
+      return item.title + ' (' + euro.format(item.price) + '/mois)';
     }).join(' ; ');
 
     if (items.length) {
-      summary += ' — Total indicatif dès ' + euro.format(total);
+      summary += ' — Total mensuel indicatif : ' + euro.format(total) + '/mois';
       formSelection.textContent = summary;
     } else {
+      summary = '';
       formSelection.textContent = 'Aucune. Vous pouvez aussi décrire votre besoin ci-dessus.';
     }
     offerField.value = summary;
@@ -104,7 +103,14 @@
 
   cards.forEach(function (card) {
     card.querySelector('.service-check').addEventListener('change', updateOffer);
-    card.querySelector('.service-level').addEventListener('change', updateOffer);
+
+    // Reflet lumineux qui suit le pointeur (uniquement souris / stylet)
+    card.addEventListener('pointermove', function (event) {
+      if (event.pointerType === 'touch') return;
+      var rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (event.clientX - rect.left) + 'px');
+      card.style.setProperty('--my', (event.clientY - rect.top) + 'px');
+    });
   });
 
   /* ------------------------------------------------------------------
