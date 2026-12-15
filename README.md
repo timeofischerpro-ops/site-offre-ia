@@ -1,11 +1,11 @@
 # site-offre-ia
 
-Site vitrine de mon offre d'automatisation IA. HTML/CSS/JS statique, sans framework, sans cookie, sans ressource externe (police auto-hébergée).
+Site vitrine de mon offre d'automatisation IA. HTML/CSS/JS statique, sans framework, sans cookie, sans ressource externe (polices auto-hébergées).
 
 ## Structure
 
 ```
-index.html                 Accueil : démo animée, avant/après, configurateur (7 briques), prix, méthode, garde-fous, FAQ, devis
+index.html                 Accueil : console animée, grille bento, configurateur (7 briques), prix, méthode, garde-fous, FAQ, devis
 espace-client.html         Maquette de l'espace client (données fictives, noindex)
 mentions-legales.html      Mentions légales
 confidentialite.html       Politique de confidentialité (RGPD)
@@ -15,7 +15,7 @@ css/style.css              Styles du site
 css/dashboard.css          Styles de l'espace client
 js/main.js                 Menu, démo animée, configurateur, formulaire
 js/dashboard.js            Graphiques et calculateur de l'espace client
-fonts/                     Bricolage Grotesque (licence OFL)
+fonts/                     Funnel Display et Funnel Sans (licence OFL)
 img/                       Favicon, icônes, image de partage (og-image.png)
 site.webmanifest, robots.txt, sitemap.xml
 ```
@@ -44,6 +44,6 @@ python3 -m http.server 8000
 - Mentions légales (LCEN) et politique de confidentialité (RGPD, art. 13).
 - Case de consentement non cochée par défaut et obligatoire pour envoyer la demande.
 - Champ anti-spam invisible (honeypot), sans captcha tiers.
-- Aucun cookie, aucun script tiers, police hébergée sur le site : pas de bandeau cookies nécessaire tant que ça reste vrai. Si vous ajoutez Google Analytics, Meta Pixel ou une police web externe, il faudra un bandeau et une mise à jour de la politique.
+- Aucun cookie, aucun script tiers, polices hébergées sur le site : pas de bandeau cookies nécessaire tant que ça reste vrai. Si vous ajoutez Google Analytics, Meta Pixel ou une police web externe, il faudra un bandeau et une mise à jour de la politique.
 - Conditions générales de prestation communicables aux clients professionnels (art. L. 441-1 du Code de commerce).
 - Pages légales en `noindex`.
