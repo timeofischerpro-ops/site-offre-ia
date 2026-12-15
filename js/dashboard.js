@@ -17,7 +17,7 @@
     });
   }
 
-  // Temps gagné par brique : barres proportionnelles (max = 6 h)
+  // Heures économisées par brique : barres proportionnelles (max = 6 h)
   Array.prototype.forEach.call(document.querySelectorAll('.hbar i'), function (i) {
     var h = Number(i.getAttribute('data-h'));
     window.setTimeout(function () {
