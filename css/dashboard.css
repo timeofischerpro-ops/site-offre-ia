@@ -64,7 +64,7 @@
 /* Indicateurs */
 .kpis {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 20px;
 }
@@ -99,7 +99,7 @@
 /* Grille */
 .dash-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -108,6 +108,7 @@
 }
 
 .panel {
+  min-width: 0;
   padding: 26px;
 }
 
@@ -422,11 +423,11 @@
 /* Responsive */
 @media (max-width: 1040px) {
   .kpis {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .dash-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .span-2 {
@@ -457,7 +458,7 @@
 /* Rentabilité */
 .roi {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
   margin-bottom: 20px;
@@ -603,11 +604,11 @@
 
 @media (max-width: 720px) {
   .roi {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .roi-form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hbars li {

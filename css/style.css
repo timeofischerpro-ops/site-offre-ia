@@ -1268,7 +1268,14 @@ p {
 
   .dock {
     display: flex;
-    gap: 2px;
+    gap: 0;
+    max-width: calc(100% - 20px);
+  }
+
+  .dock a {
+    padding: 10px 9px;
+    font-size: 0.8rem;
+    white-space: nowrap;
   }
 
   .service-grid {
