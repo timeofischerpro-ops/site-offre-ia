@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /espace-client.html
+Disallow: /mentions-legales.html
+Disallow: /confidentialite.html
+
+Sitemap: https://timeofischerpro-ops.github.io/site-offre-ia/sitemap.xml
