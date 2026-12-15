@@ -60,6 +60,7 @@ Contrôler : `ffprobe` (1080×1920, h264 + aac, bonne durée), 2 ou 3 images ext
 - `references/direction-artistique.md` : zones sûres, rythme, style low-poly, lumière, jeu des personnages, caméra, palettes. Le lire avant d'écrire une nouvelle scène.
 - `references/depannage.md` : erreurs fréquentes (import map, Playwright ESM, image noire, couleurs ternes, lenteur, échappement ffmpeg).
 - `assets/exemple-automatisation/` : timeline réelle de 46 s, avec 10 scènes et 6 blocs d'offre, à imiter pour une vidéo longue.
+- `assets/exemple-dialogue/` : dialogue à deux voix de 63 s (plans coupés, gros plans, bouche synchronisée sur la voix, bloom, grain), à imiter quand la référence est un sketch entre deux personnages.
 
 ## Prérequis
 

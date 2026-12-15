@@ -12,6 +12,12 @@ if [ "$CMD" = nouveau ]; then
   [ -e "$P/main.js" ] && { echo "$P contient déjà un projet (main.js) : rien copié"; exit 1; }
   mkdir -p "$P" && cp -r "$SKILL_DIR/assets/template/." "$P/" && echo "Projet créé : $P (modifier main.js et index.html)"; exit 0
 fi
+# chemins audio/sortie rendus absolus AVANT de changer de dossier
+if [ "$CMD" = monter ]; then
+  A3="${3:?audio ou -}"; O4="${4:?sortie.mp4}"
+  [ "$A3" = "-" ] || A3="$(cd "$(dirname "$A3")" && pwd)/$(basename "$A3")"
+  O4="$(mkdir -p "$(dirname "$O4")" && cd "$(dirname "$O4")" && pwd)/$(basename "$O4")"
+fi
 P="$(cd "$P" && pwd)"; cd "$P"
 [ -f node_modules/three/build/three.module.js ] || { [ -f package.json ] || npm init -y >/dev/null; npm install --silent three@0.160.0; }
 
@@ -27,13 +33,13 @@ case "$CMD" in
   apercu) serve; node "$SKILL_DIR/scripts/record.cjs" "$URL" preview "${3:-}" "$P" ;;
   images) serve; node "$SKILL_DIR/scripts/record.cjs" "$URL" full "" "$P" ;;
   monter)
-    AUDIO="${3:?audio ou -}"; OUT="${4:?sortie.mp4}"; FPS=$(cat frames/fps.txt 2>/dev/null || echo 30)
+    AUDIO="$A3"; OUT="$O4"; FPS=$(cat frames/fps.txt 2>/dev/null || echo 30)
     N=$(ls frames/*.jpg | wc -l); DUR=$(python3 -c "print($N/$FPS)")
     if [ "$AUDIO" = "-" ]; then
-      ffmpeg -y -loglevel error -framerate "$FPS" -i frames/f%05d.jpg -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -movflags +faststart "$OUT"
+      ffmpeg -y -loglevel error -framerate "$FPS" -i frames/f%05d.jpg -c:v libx264 -preset medium -crf 22 -pix_fmt yuv420p -movflags +faststart "$OUT"
     else
       ffmpeg -y -loglevel error -framerate "$FPS" -i frames/f%05d.jpg -i "$AUDIO" -map 0:v -map 1:a \
-        -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -t "$DUR" -movflags +faststart "$OUT"
+        -c:v libx264 -preset medium -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -t "$DUR" -movflags +faststart "$OUT"
     fi
     ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of compact "$OUT" ;;
   *) echo "Commande inconnue : $CMD"; exit 1 ;;
