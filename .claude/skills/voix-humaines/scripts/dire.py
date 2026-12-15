@@ -22,6 +22,8 @@ dialogue.json :
   chuchote = voix sans vibration des cordes (bruit filtré par la voix), 10 dB plus bas ; doux = 4 dB plus bas, plus posé ;
   fort = plus de présence (médiums), +3 dB ; crie = +5 dB, très expressif. Le gain relatif est appliqué par assembler.py.
   Un bon dialogue alterne : jamais deux répliques de suite au même ton, une réplique forte après une douce, un chuchoté pour un aparté.
+- desespere : voix basse et fatiguée, phrases qui retombent (intensité -0.1, -3 dB). Pour un personnage à bout.
+- calme : voix posée et rassurante, débit lent, sans emphase (intensité -0.2, -1 dB). Pour un personnage qui guide.
 - souffle : petite inspiration avant la réplique (début de tirade, surprise).
 - glossaire (racine, facultatif) : mots rares du sujet, orthographiés comme voulu (« devis, relances, mails, factures »).
   Whisper les connaît alors et ne rejette plus à tort une bonne prise (sans glossaire « devis » devient « de vie »).
@@ -41,7 +43,8 @@ NOMBRES = {'0': 'zero', '1': 'un', '2': 'deux', '3': 'trois', '4': 'quatre', '5'
 
 
 # ton → (décalage d'intensité à la génération, gain relatif dB appliqué au montage)
-TONS = {'chuchote': (-0.25, -10.0), 'doux': (-0.15, -4.0), 'normal': (0.0, 0.0), 'fort': (0.25, 3.0), 'crie': (0.4, 5.0)}
+TONS = {'chuchote': (-0.25, -10.0), 'doux': (-0.15, -4.0), 'normal': (0.0, 0.0), 'fort': (0.25, 3.0), 'crie': (0.4, 5.0),
+         'desespere': (-0.1, -3.0), 'calme': (-0.2, -1.0)}
 
 
 def normal(s):
