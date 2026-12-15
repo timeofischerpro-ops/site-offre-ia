@@ -124,7 +124,7 @@
 
   var rotator = document.getElementById('rotator');
   if (rotator && !reduceMotion) {
-    var words = ['tâches.', 'emails.', 'factures.', 'prospects.', 'relances.'];
+    var words = ["par l'IA.", 'en continu.', 'sur mesure.', 'pour vous.'];
     rotator.textContent = '';
     words.forEach(function (word, i) {
       var span = document.createElement('span');
@@ -148,7 +148,7 @@
   var revealItems = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
 
   // Léger décalage en cascade au sein d'une même grille
-  document.querySelectorAll('.service-grid, .steps').forEach(function (group) {
+  document.querySelectorAll('.service-grid, .steps, .explain-grid').forEach(function (group) {
     Array.prototype.forEach.call(group.querySelectorAll('.reveal'), function (el, i) {
       el.style.setProperty('--d', (i * 90) + 'ms');
     });
