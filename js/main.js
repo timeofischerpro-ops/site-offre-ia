@@ -24,8 +24,19 @@
   var toggle = header && header.querySelector('.menu-toggle');
   var nav = document.getElementById('main-nav');
 
+  var darkZones = Array.prototype.slice.call(document.querySelectorAll('.hero, .section--night, .site-footer--night'));
+
   function onScroll() {
-    if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
+    if (!header) return;
+    var y = window.scrollY;
+    var mid = header.offsetHeight / 2;
+    var overDark = darkZones.some(function (zone) {
+      var r = zone.getBoundingClientRect();
+      return r.top <= mid && r.bottom >= mid;
+    });
+    header.classList.toggle('is-scrolled', y > 8);
+    header.classList.toggle('is-top', y <= 8);
+    header.classList.toggle('is-dark', overDark);
   }
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -80,76 +91,138 @@
   }
 
   /* ------------------------------------------------------------------
-     Journal du matin : les tâches se font seules, la dernière attend
-     la validation du visiteur.
+     Console de démonstration : les tâches se font seules, la dernière
+     attend la validation du visiteur.
      ------------------------------------------------------------------ */
-  var journal = document.getElementById('journal');
-  if (journal) {
-    var steps = Array.prototype.slice.call(journal.querySelectorAll('.j-item'));
-    var waitItem = journal.querySelector('.j-item--wait');
-    var waitText = journal.querySelector('.j-wait-text');
-    var validateBtn = journal.querySelector('.j-validate');
+  var consoleEl = document.getElementById('console');
+  if (consoleEl) {
+    var steps = Array.prototype.slice.call(consoleEl.querySelectorAll('.j-item'));
+    var waitItem = consoleEl.querySelector('.j-item--wait');
+    var waitText = consoleEl.querySelector('.j-wait-text');
+    var approve = document.getElementById('approve');
+    var validateBtns = Array.prototype.slice.call(consoleEl.querySelectorAll('.j-validate'));
     var timers = [];
 
     var later = function (fn, ms) {
       timers.push(window.setTimeout(fn, ms));
     };
 
-    var resetJournal = function () {
+    var setWaiting = function () {
+      waitItem.classList.remove('is-running');
+      waitItem.classList.add('is-waiting');
+      approve.classList.add('is-waiting');
+    };
+
+    var resetConsole = function () {
       timers.forEach(window.clearTimeout);
       timers = [];
       steps.forEach(function (item) {
         item.classList.remove('is-running', 'is-done', 'is-waiting');
         item.classList.add('is-hidden');
       });
+      approve.classList.remove('is-waiting', 'is-approved');
       waitText.textContent = 'Attend votre validation';
     };
 
-    var showFinal = function () {
-      steps.forEach(function (item) {
-        item.classList.remove('is-hidden', 'is-running');
-        if (item !== waitItem) item.classList.add('is-done');
-      });
-      waitItem.classList.add('is-waiting');
-    };
-
     var play = function () {
-      resetJournal();
-      var t = 500;
+      resetConsole();
+      var t = 400;
       steps.forEach(function (item) {
         later(function () {
           item.classList.remove('is-hidden');
           item.classList.add('is-running');
         }, t);
-        if (item === waitItem) {
-          later(function () {
-            item.classList.remove('is-running');
-            item.classList.add('is-waiting');
-          }, t + 1100);
-        } else {
-          later(function () {
-            item.classList.remove('is-running');
-            item.classList.add('is-done');
-          }, t + 1100);
-        }
-        t += 1500;
+        later(item === waitItem ? setWaiting : function () {
+          item.classList.remove('is-running');
+          item.classList.add('is-done');
+        }, t + 1000);
+        t += 1300;
       });
     };
 
-    validateBtn.addEventListener('click', function () {
-      waitItem.classList.remove('is-waiting');
-      waitItem.classList.add('is-done');
-      waitText.textContent = 'Validée par vous, saisie enregistrée';
-      if (!reduceMotion) later(play, 6000);
+    validateBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!waitItem.classList.contains('is-waiting')) return;
+        waitItem.classList.remove('is-waiting');
+        waitItem.classList.add('is-done');
+        approve.classList.remove('is-waiting');
+        approve.classList.add('is-approved');
+        waitText.textContent = 'Validée par vous, saisie enregistrée';
+        if (!reduceMotion) later(play, 6000);
+      });
     });
 
     if (reduceMotion) {
-      showFinal();
+      steps.forEach(function (item) {
+        if (item !== waitItem) item.classList.add('is-done');
+      });
+      setWaiting();
     } else {
       steps.forEach(function (item) { item.classList.add('is-hidden'); });
-      later(play, 300);
+      later(play, 900);
     }
   }
+
+  /* ------------------------------------------------------------------
+     Défilement : la console se redresse, la méthode se remplit.
+     ------------------------------------------------------------------ */
+  var stepsList = document.getElementById('steps');
+  var stepItems = stepsList ? Array.prototype.slice.call(stepsList.querySelectorAll('.step')) : [];
+  var ticking = false;
+
+  function clamp(v, min, max) {
+    return Math.min(max, Math.max(min, v));
+  }
+
+  function onFrame() {
+    ticking = false;
+    var vh = window.innerHeight;
+
+    if (consoleEl && !reduceMotion) {
+      var p = clamp(window.scrollY / (vh * 0.55), 0, 1);
+      consoleEl.style.setProperty('--tilt', (16 * (1 - p)).toFixed(2) + 'deg');
+      consoleEl.style.setProperty('--sc', (0.93 + 0.07 * p).toFixed(3));
+    }
+
+    if (stepsList) {
+      var rect = stepsList.getBoundingClientRect();
+      var line = vh * 0.62;
+      var progress = clamp((line - rect.top) / rect.height, 0, 1);
+      stepsList.style.setProperty('--progress', reduceMotion ? 1 : progress.toFixed(3));
+      var last = stepItems[stepItems.length - 1];
+      if (last) {
+        var numHalf = last.querySelector('.step-num').offsetHeight / 2;
+        stepsList.style.setProperty('--line-end', (stepsList.offsetHeight - last.offsetTop - numHalf) + 'px');
+      }
+      stepItems.forEach(function (step) {
+        var top = step.getBoundingClientRect().top;
+        step.classList.toggle('is-active', reduceMotion || top + 28 < line);
+      });
+    }
+  }
+
+  function requestFrame() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(onFrame);
+    }
+  }
+
+  window.addEventListener('scroll', requestFrame, { passive: true });
+  window.addEventListener('resize', requestFrame);
+  onFrame();
+
+  /* ------------------------------------------------------------------
+     Bento : lumière qui suit le pointeur, vignettes animées à l'écran
+     ------------------------------------------------------------------ */
+  var tiles = Array.prototype.slice.call(document.querySelectorAll('.tile'));
+  tiles.forEach(function (tile) {
+    tile.addEventListener('pointermove', function (event) {
+      var r = tile.getBoundingClientRect();
+      tile.style.setProperty('--mx', (event.clientX - r.left) + 'px');
+      tile.style.setProperty('--my', (event.clientY - r.top) + 'px');
+    });
+  });
 
   /* ------------------------------------------------------------------
      Configurateur d'offre : briques sélectionnées, chiffrage sur devis
@@ -217,20 +290,22 @@
 
   /* ------------------------------------------------------------------
      Animations déclenchées à l'arrivée à l'écran : tampon du devis,
-     ligne de la méthode.
+     vignettes du bento (en pause hors de l'écran).
      ------------------------------------------------------------------ */
-  var inView = Array.prototype.slice.call(document.querySelectorAll('#quote-doc, #steps'));
+  var inView = Array.prototype.slice.call(document.querySelectorAll('#quote-doc, .tile'));
   if (reduceMotion || !('IntersectionObserver' in window)) {
     inView.forEach(function (el) { el.classList.add('is-in'); });
   } else {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
+        if (entry.target.classList.contains('tile')) {
+          entry.target.classList.toggle('is-in', entry.isIntersecting);
+        } else if (entry.isIntersecting) {
           entry.target.classList.add('is-in');
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.45 });
+    }, { threshold: 0.35 });
     inView.forEach(function (el) { io.observe(el); });
   }
 
