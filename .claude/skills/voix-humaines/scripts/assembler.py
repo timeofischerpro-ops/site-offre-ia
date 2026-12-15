@@ -5,7 +5,7 @@ Usage : assembler.py dialogue.json vo/ --out dialogue.wav [--timeline timeline.j
 Pauses : 0,15-0,3 s entre deux personnages, 0,1-0,2 s quand le même personnage enchaîne, +0,4 s avant une réplique
 « chute » (champ "pause_avant" dans dialogue.json pour forcer une valeur). Chevauchement possible : "chevauche": 0.1.
 Sortie : dialogue.wav (mono 48 kHz, fond de pièce très bas pour éviter le silence numérique) et timeline.json
-([{i, qui, debut, fin, texte, fichier}], durée totale) utilisable pour caler animations, sous-titres et bruitages.
+([{i, qui, ton, debut, fin, texte, fichier}], durée totale) utilisable pour caler animations, sous-titres et bruitages.
 """
 import argparse, json, os, subprocess, wave
 import numpy as np
@@ -32,14 +32,18 @@ def main():
         if i not in rap: raise SystemExit(f'Réplique {i} absente du rapport : relancer dire.py')
         x, sr = lire(rap[i]['fichier'])
         if sr != SR: x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x).astype(np.float32)
-        if prev is not None:
+        if prev is not None:   # un aparté chuchoté ou une réplique qui suit un cri respire un peu plus
             pause = L.get('pause_avant')
             if pause is None:
                 pause = rng.uniform(0.15, 0.3) if prev != L['qui'] else rng.uniform(0.1, 0.2)
                 if L.get('chute'): pause += 0.4
+                if rap[i].get('ton') == 'chuchote': pause += 0.15
             t += pause - float(L.get('chevauche', 0))
+        g = 10 ** (float(L.get('gain_db', rap[i].get('gain_db', 0.0))) / 20)   # ton : chuchoté plus bas, crié plus haut
+        x = x * g
+        if g > 1: x = np.tanh(x * 1.2) / 1.2                                   # limiteur doux : pas de saturation dure
         clips.append((t, x))
-        tl.append({'i': i - 1, 'qui': L['qui'], 'debut': round(t, 3), 'fin': round(t + len(x) / SR, 3), 'texte': L['texte'], 'fichier': rap[i]['fichier']})
+        tl.append({'i': i - 1, 'qui': L['qui'], 'ton': rap[i].get('ton', 'normal'), 'debut': round(t, 3), 'fin': round(t + len(x) / SR, 3), 'texte': L['texte'], 'fichier': rap[i]['fichier']})
         t += len(x) / SR; prev = L['qui']
     total = t + a.fin
     out = np.zeros(int(total * SR), dtype=np.float32)

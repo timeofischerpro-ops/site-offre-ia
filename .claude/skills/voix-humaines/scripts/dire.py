@@ -18,6 +18,10 @@ dialogue.json :
 }
 - texte : forme PARLÉE (« J plus trois », pas « J+3 »). Le sous-titre écrit se gère à part.
 - intensite 0-1 : 0,2 posé / 0,5 naturel / 0,8 très expressif (règle l'expressivité et le rythme).
+- ton (facultatif) : "chuchote" / "doux" / "normal" / "fort" / "crie". Règle l'énergie de la prise (expressivité) ET le rendu :
+  chuchote = voix sans vibration des cordes (bruit filtré par la voix), 10 dB plus bas ; doux = 4 dB plus bas, plus posé ;
+  fort = plus de présence (médiums), +3 dB ; crie = +5 dB, très expressif. Le gain relatif est appliqué par assembler.py.
+  Un bon dialogue alterne : jamais deux répliques de suite au même ton, une réplique forte après une douce, un chuchoté pour un aparté.
 - souffle : petite inspiration avant la réplique (début de tirade, surprise).
 - glossaire (racine, facultatif) : mots rares du sujet, orthographiés comme voulu (« devis, relances, mails, factures »).
   Whisper les connaît alors et ne rejette plus à tort une bonne prise (sans glossaire « devis » devient « de vie »).
@@ -34,6 +38,10 @@ from profil_voix import profil, charger  # noqa: E402
 PIPER_DIR = os.environ.get('PIPER_DIR', os.path.expanduser('~/.cache/piper'))
 NOMBRES = {'0': 'zero', '1': 'un', '2': 'deux', '3': 'trois', '4': 'quatre', '5': 'cinq', '6': 'six', '7': 'sept', '8': 'huit',
            '9': 'neuf', '10': 'dix', '12': 'douze', '14': 'quatorze', '15': 'quinze', '20': 'vingt', '30': 'trente'}
+
+
+# ton → (décalage d'intensité à la génération, gain relatif dB appliqué au montage)
+TONS = {'chuchote': (-0.25, -10.0), 'doux': (-0.15, -4.0), 'normal': (0.0, 0.0), 'fort': (0.25, 3.0), 'crie': (0.4, 5.0)}
 
 
 def normal(s):
@@ -105,6 +113,47 @@ def souffle(sr, dur=0.32, seed=0):
     return np.concatenate([b, np.zeros(int(0.06 * sr))])
 
 
+def chuchoter(x, sr, mix_sec=0.10):
+    """Chuchotement : on garde l'enveloppe spectrale (voyelles, consonnes) mais on jette la hauteur.
+    STFT à phase aléatoire (plus de vibration des cordes vocales) + un peu de signal d'origine pour les consonnes."""
+    n = 768; hop = n // 4; win = np.hanning(n).astype(np.float32)
+    pad = np.concatenate([np.zeros(n, np.float32), x.astype(np.float32), np.zeros(n, np.float32)])
+    nf = 1 + (len(pad) - n) // hop
+    idx = np.arange(n)[None, :] + hop * np.arange(nf)[:, None]
+    S = np.abs(np.fft.rfft(pad[idx] * win, axis=1))
+    k = np.ones(5) / 5                                         # lisse les harmoniques : on garde les formants
+    S = np.apply_along_axis(lambda r: np.convolve(r, k, mode='same'), 1, S)
+    rng = np.random.default_rng(11)
+    F = S * np.exp(1j * rng.uniform(0, 2 * np.pi, S.shape))
+    fr = np.fft.irfft(F, n, axis=1) * win
+    out = np.zeros(len(pad), np.float32); nrm = np.zeros(len(pad), np.float32)
+    for j in range(nf):
+        out[j * hop:j * hop + n] += fr[j]; nrm[j * hop:j * hop + n] += win ** 2
+    y = (out / np.maximum(nrm, 1e-6))[n:n + len(x)]
+    # souffle : plus d'aigus (le chuchotement est « chuinté »)
+    f = np.fft.rfft(y); fq = np.fft.rfftfreq(len(y), 1 / sr)
+    f *= 1 + 0.9 * np.clip((fq - 1500) / 3000, 0, 1) - 0.8 * (fq < 200)
+    y = np.fft.irfft(f, len(y))
+    y = y + mix_sec * x                                         # un fond de voix pour garder les consonnes nettes
+    return y * (np.sqrt(np.mean(x ** 2)) / (np.sqrt(np.mean(y ** 2)) + 1e-9))
+
+
+def habiller(path, ton):
+    """Applique le rendu du ton sur la réplique nettoyée (voix déjà à -18 LUFS)."""
+    if ton == 'chuchote':
+        with wave.open(path) as w:
+            sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32767
+        y = chuchoter(x, sr)
+        ecrire(path + '.w.wav', np.clip(y, -1, 1), sr)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path + '.w.wav', '-af', 'highpass=f=150,loudnorm=I=-18:TP=-2:LRA=9', '-ar', '48000', '-ac', '1', path], check=True)
+        os.remove(path + '.w.wav')
+    elif ton in ('fort', 'crie'):
+        g = 3 if ton == 'fort' else 4.5                         # présence : une voix poussée a plus de médiums, moins de graves
+        af = f'highpass=f=110,equalizer=f=2800:width_type=q:w=1.0:g={g},equalizer=f=180:width_type=q:w=1.0:g=-2,loudnorm=I=-18:TP=-2:LRA=9'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-af', af, '-ar', '48000', '-ac', '1', path + '.t.wav'], check=True)
+        os.replace(path + '.t.wav', path)
+
+
 def ecrire(path, a, sr):
     a = np.clip(a, -1, 1)
     with wave.open(path, 'wb') as w:
@@ -134,7 +183,9 @@ def main():
     M = Moteurs()
     for i, L in enumerate(D['lignes'], 1):
         if garder and i not in garder: continue
-        v = V[L['qui']]; inten = float(L.get('intensite', 0.5)); texte = L['texte']
+        v = V[L['qui']]; texte = L['texte']
+        ton = L.get('ton', 'normal'); d_int, gain_db = TONS[ton]
+        inten = min(1.0, max(0.05, float(L.get('intensite', 0.5)) + d_int))
         attendu = syllabes(texte) / 5.5
         prises = []
         for k in range(a.prises):
@@ -161,11 +212,12 @@ def main():
             nettoyer(tmp, out); os.remove(tmp)
         else:
             nettoyer(best['fichier'], out)
+        habiller(out, ton)
         dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out], capture_output=True, text=True).stdout)
         alerte = best['similarite'] < a.seuil
         rapport[i] = {'ligne': i, 'qui': L['qui'], 'texte': texte, 'retenue': best['prise'], 'similarite': best['similarite'],
-                      'transcription': best['transcription'], 'duree': round(dur, 2), 'fichier': out, 'prises': prises, 'a_reprendre': alerte}
-        print(f'l{i:02d} {L["qui"]} → prise {best["prise"]} ({best["similarite"]:.2f}, {dur:.2f}s){"  ⚠ À REPRENDRE" if alerte else ""}', flush=True)
+                      'transcription': best['transcription'], 'duree': round(dur, 2), 'fichier': out, 'ton': ton, 'gain_db': gain_db, 'prises': prises, 'a_reprendre': alerte}
+        print(f'l{i:02d} {L["qui"]} [{ton}] → prise {best["prise"]} ({best["similarite"]:.2f}, {dur:.2f}s){"  ⚠ À REPRENDRE" if alerte else ""}', flush=True)
         json.dump([rapport[k] for k in sorted(rapport)], open(rap_path, 'w'), ensure_ascii=False, indent=1)
     bad = [r['ligne'] for r in rapport.values() if r['a_reprendre']]
     print('Répliques à reprendre (réécrire ou --prises 5) :', bad if bad else 'aucune')
