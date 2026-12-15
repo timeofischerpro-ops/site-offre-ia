@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>L'IA fait le répétitif, vous gardez la main</title>
+<style>
+@font-face{font-family:"BG";src:url("fonts/bricolage-grotesque.woff2") format("woff2");font-weight:200 800;font-display:block;}
+html,body{margin:0;padding:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;font-family:"BG",sans-serif;color:#1d1a24}
+#stage canvas{position:absolute;left:0;top:0}
+.ui{position:absolute;opacity:0;box-sizing:border-box}
+.card{background:#fbf7f0;border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.45);padding:40px 44px}
+.card h2{margin:0 0 22px;font-size:50px;font-weight:800;letter-spacing:-.5px}
+.row{display:flex;align-items:center;gap:22px;font-size:38px;font-weight:600;padding:16px 0;border-bottom:3px solid #ece4d6;color:#2b2636}
+.row:last-child{border-bottom:none}
+.box{width:44px;height:44px;border-radius:10px;border:4px solid #5B4A7A;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:34px;color:#FF5A1F;font-weight:800}
+.pill{position:absolute;opacity:0;background:#1d1a24;color:#fff;border-radius:60px;padding:22px 40px;font-size:42px;font-weight:700;box-shadow:0 14px 40px rgba(0,0,0,.4);white-space:nowrap}
+.pill.ok{background:#2e9d6a}
+.pill.hot{background:#FF5A1F}
+.bin{position:absolute;opacity:0;width:320px;height:150px;border-radius:24px;background:#fbf7f0;box-shadow:0 18px 40px rgba(0,0,0,.4);font-size:40px;font-weight:800;display:flex;align-items:center;justify-content:center;border-top:14px solid}
+.env{position:absolute;opacity:0;width:130px;height:86px;background:#fff;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.env:before{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(to bottom right,transparent 49%,#d9d2c4 50%) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent 49%,#d9d2c4 50%) right/50% 100% no-repeat;}
+.bar{position:absolute;bottom:0;width:86px;border-radius:14px 14px 0 0;background:#5B4A7A;height:0}
+#btn{position:absolute;opacity:0;left:270px;top:330px;width:540px;height:160px;border-radius:40px;background:#FF5A1F;color:#fff;font-size:76px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(255,90,31,.6),0 24px 50px rgba(0,0,0,.45)}
+#ring{position:absolute;opacity:0;left:770px;top:470px;width:260px;height:260px;margin:0;border-radius:50%;border:8px solid #C9FFE0;box-sizing:border-box}
+#end{position:absolute;opacity:0;left:0;right:0;top:250px;text-align:center;color:#fff;font-size:128px;font-weight:800;line-height:1.05;letter-spacing:-2px;text-shadow:0 8px 30px rgba(0,0,0,.7);padding:0 70px}
+#sub{position:absolute;left:60px;right:60px;top:1470px;text-align:center;color:#fff;font-size:64px;font-weight:800;line-height:1.28;text-shadow:0 6px 26px rgba(0,0,0,.85);letter-spacing:-.5px}
+#sub span{opacity:0;display:inline-block;margin:0 9px 0 0}
+#sub span.on{opacity:1}
+#sub span.k{color:#FF7A3D}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- S1 : boîte de réception -->
+  <div id="inbox" class="ui card" style="left:120px;top:300px;width:840px;">
+    <h2>Boîte de réception</h2>
+    <div class="row">Demande de devis</div>
+    <div class="row">Relance facture en attente</div>
+    <div class="row">Question sur une prestation</div>
+    <div class="row">Rappel de réunion</div>
+    <div class="row">Devis sans réponse</div>
+  </div>
+
+  <!-- S3 : devis envoyé + frise de relances -->
+  <div id="card-devis" class="ui card" style="left:120px;top:300px;width:840px;">
+    <h2>Devis envoyé</h2>
+    <div class="row"><span class="box">✓</span>Devis transmis au client</div>
+    <div class="row"><span class="box">✓</span>Relances programmées</div>
+  </div>
+  <div id="frise" class="ui" style="left:120px;top:600px;width:840px;height:120px;">
+    <div style="position:absolute;left:60px;right:60px;top:56px;height:8px;background:#ffffff55;border-radius:8px"></div>
+    <div id="p3" class="pill" style="left:60px;top:0px">J+3</div>
+    <div id="p7" class="pill" style="left:370px;top:0px">J+7</div>
+    <div id="p14" class="pill" style="left:650px;top:0px">J+14</div>
+  </div>
+
+  <!-- S4 : tri des emails -->
+  <div id="bin1" class="bin" style="left:70px;top:330px;border-top-color:#FF5A1F">Devis</div>
+  <div id="bin2" class="bin" style="left:380px;top:330px;border-top-color:#3A6FD8">Question</div>
+  <div id="bin3" class="bin" style="left:690px;top:330px;border-top-color:#8E6BD0">Autre</div>
+  <div id="env1" class="env"></div>
+  <div id="env2" class="env"></div>
+  <div id="env3" class="env"></div>
+  <div id="draft" class="ui card" style="left:150px;top:210px;width:780px;">
+    <h2>Brouillon de réponse</h2>
+    <div class="row"><span class="box">✓</span>Demande qualifiée</div>
+    <div class="row"><span class="box">✓</span>Réponse prête à valider</div>
+  </div>
+
+  <!-- S5 : facture puis registre -->
+  <div id="invoice" class="ui card" style="left:240px;top:300px;width:600px;">
+    <h2>Facture fournisseur</h2>
+    <div class="row">Montant, date, fournisseur</div>
+    <div class="row">Lignes détectées</div>
+  </div>
+  <div id="registre" class="ui card" style="left:150px;top:230px;width:780px;">
+    <h2>Registre comptable</h2>
+    <div id="r1" class="row" style="opacity:0"><span class="box">✓</span>Facture pré-saisie</div>
+    <div id="r2" class="row" style="opacity:0"><span class="box">✓</span>Export mensuel prêt</div>
+    <div id="r3" class="row" style="opacity:0"><span class="box">✓</span>Justificatifs classés</div>
+  </div>
+  <div id="imp" class="pill hot" style="left:300px;top:660px">Impayé détecté</div>
+  <div id="rel" class="pill ok" style="left:300px;top:660px">Relance envoyée</div>
+
+  <!-- S6 : compte rendu -->
+  <div id="note" class="ui card" style="left:150px;top:230px;width:780px;">
+    <h2>Compte rendu de réunion</h2>
+    <div class="row"><span id="c1" class="box"></span>Envoyer le devis révisé</div>
+    <div class="row"><span id="c2" class="box"></span>Planifier la visite</div>
+    <div class="row"><span id="c3" class="box"></span>Préparer la facture d'acompte</div>
+  </div>
+  <div id="mail" class="env"></div>
+
+  <!-- S7 : dossier client -->
+  <div id="folder" class="ui card" style="left:150px;top:230px;width:780px;">
+    <h2>Dossier client créé</h2>
+    <div id="d1" class="row" style="opacity:0"><span class="box">✓</span>Justificatifs classés</div>
+    <div id="d2" class="row" style="opacity:0"><span class="box">✓</span>Contrat dans le dossier</div>
+    <div id="d3" class="row" style="opacity:0"><span class="box">✓</span>Lettre types disponibles</div>
+  </div>
+  <div id="welcome" class="pill ok" style="left:250px;top:660px">Mail de bienvenue envoyé</div>
+
+  <!-- S8 : rapport -->
+  <div id="report" class="ui card" style="left:130px;top:230px;width:820px;height:470px;">
+    <h2>Rapport de la semaine</h2>
+    <div style="position:absolute;left:44px;right:44px;bottom:44px;height:260px;">
+      <div class="bar" style="left:0px"></div>
+      <div class="bar" style="left:120px"></div>
+      <div class="bar" style="left:240px"></div>
+      <div class="bar" style="left:360px"></div>
+      <div class="bar" style="left:480px;background:#FF5A1F"></div>
+      <div class="bar" style="left:600px"></div>
+    </div>
+  </div>
+  <div id="alert" class="pill hot" style="left:200px;top:720px">Alerte : indicateur en baisse</div>
+
+  <!-- S9 : validation -->
+  <div id="btn">Valider</div>
+  <div id="valide" class="pill ok" style="left:330px;top:530px">Validé par vous</div>
+  <div id="ring"></div>
+
+  <!-- S10 : fin -->
+  <div id="end">Vous gardez la main.</div>
+
+  <!-- sous-titres -->
+  <div id="sub"></div>
+</div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
