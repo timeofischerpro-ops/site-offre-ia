@@ -175,6 +175,77 @@
           </ul>
         </section>
 
+        <!-- Rentabilité -->
+        <section class="panel glass span-2" aria-labelledby="t-roi">
+          <div class="panel-head">
+            <h2 id="t-roi">Ce que les automatisations vous rapportent</h2>
+            <p>Calcul à partir de vos propres chiffres</p>
+          </div>
+          <div class="roi">
+            <form class="roi-form" id="roi-form" onsubmit="return false">
+              <label>Heures gagnées par mois
+                <input id="roi-hours" type="number" min="0" step="0.5" value="18">
+              </label>
+              <label>Votre coût horaire (€)
+                <input id="roi-rate" type="number" min="0" step="1" placeholder="Ex. : votre taux horaire">
+              </label>
+              <label>Abonnement mensuel (€)
+                <input id="roi-sub" type="number" min="0" step="1" placeholder="Montant de votre devis">
+              </label>
+              <label>Installation (€)
+                <input id="roi-install" type="number" min="0" step="1" placeholder="Montant de votre devis">
+              </label>
+            </form>
+            <dl class="roi-results" aria-live="polite">
+              <div><dt>Valeur du temps gagné par mois</dt><dd id="out-value">—</dd></div>
+              <div><dt>Gain net par mois, après abonnement</dt><dd id="out-net">—</dd></div>
+              <div><dt>Retour sur l'installation</dt><dd id="out-payback">—</dd></div>
+            </dl>
+          </div>
+          <p class="fine">Estimation à partir de vos chiffres. Les heures gagnées sont mesurées par les automatisations ; vos coûts restent les vôtres.</p>
+        </section>
+
+        <!-- Facturation -->
+        <section class="panel glass" aria-labelledby="t-bill">
+          <div class="panel-head">
+            <h2 id="t-bill">Facturation</h2>
+            <p>Paiements et échéances</p>
+          </div>
+          <ul class="billing">
+            <li><span>Installation</span><span class="status ok">Réglée</span></li>
+            <li><span>Abonnement mensuel</span><span>Prochain prélèvement : 1er janv. 2027</span></li>
+          </ul>
+          <div class="table-wrap">
+            <table class="invoices">
+              <thead>
+                <tr><th scope="col">Facture</th><th scope="col">Date</th><th scope="col">Statut</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>2026-031</td><td>15 déc.</td><td><span class="status warn">En retard, relance J+14</span></td></tr>
+                <tr><td>2026-030</td><td>1er déc.</td><td><span class="status ok">Payée</span></td></tr>
+                <tr><td>2026-029</td><td>1er nov.</td><td><span class="status ok">Payée</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fine">Montants détaillés sur chaque facture (PDF).</p>
+        </section>
+
+        <!-- Temps par brique -->
+        <section class="panel glass span-2" aria-labelledby="t-time">
+          <div class="panel-head">
+            <h2 id="t-time">Temps gagné par brique</h2>
+            <p>Heures économisées ce mois-ci</p>
+          </div>
+          <ul class="hbars">
+            <li><span>Emails et leads</span><div class="hbar"><i data-h="6"></i></div><b>6 h</b></li>
+            <li><span>Facturation et compta</span><div class="hbar"><i data-h="5"></i></div><b>5 h</b></li>
+            <li><span>Devis et ventes</span><div class="hbar"><i data-h="3"></i></div><b>3 h</b></li>
+            <li><span>Réunions et suivi client</span><div class="hbar"><i data-h="2"></i></div><b>2 h</b></li>
+            <li><span>Documents et onboarding</span><div class="hbar"><i data-h="1"></i></div><b>1 h</b></li>
+            <li><span>Pilotage et suivi</span><div class="hbar"><i data-h="1"></i></div><b>1 h</b></li>
+          </ul>
+        </section>
+
         <!-- Activité -->
         <section class="panel glass span-2" aria-labelledby="t-activity">
           <div class="panel-head">
