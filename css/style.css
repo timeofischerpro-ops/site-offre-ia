@@ -1551,19 +1551,25 @@ svg {
   stroke-linejoin: round;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-  stroke-dasharray: 420;
-  stroke-dashoffset: 420;
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 1600;
   animation: draw 6s var(--ease) infinite;
 }
 
 .alert-dot {
-  fill: #f59e0b;
+  fill: none;
+  stroke: #f59e0b;
+  stroke-width: 10;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
   animation: pop 6s var(--ease) infinite;
 }
 
 @keyframes draw {
-  0% { stroke-dashoffset: 420; }
-  50%, 90% { stroke-dashoffset: 0; }
+  0% { stroke-dashoffset: 1600; opacity: 1; }
+  50%, 90% { stroke-dashoffset: 0; opacity: 1; }
   100% { stroke-dashoffset: 0; opacity: 0; }
 }
 
@@ -2162,7 +2168,7 @@ svg {
 }
 
 .js .step > div {
-  opacity: 0.4;
+  opacity: 0.68;
   transition: opacity 0.5s var(--ease);
 }
 
@@ -2590,18 +2596,91 @@ svg {
   max-width: 72ch;
 }
 
-.services-options {
-  margin: 8px 0 0;
-  padding-left: 1.2em;
-  font-size: 0.95rem;
+.services-note.included-note {
+  margin: 28px 0 0;
+  max-width: 80ch;
+  color: var(--ink);
 }
 
-.services-options li + li {
+/* ---------- Tarifs : offres commerciales ---------- */
+.offer-note {
+  margin: 0 0 8px;
+}
+
+.offer-note ul {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.offer-note li::marker {
+  color: var(--green);
+}
+
+.offer-note li + li {
   margin-top: 4px;
 }
 
-.services-options-title {
-  margin: 16px 0 0;
+/* ---------- Récapitulatif : message d'offre ---------- */
+.recap-offer {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px dashed rgba(52, 211, 153, 0.35);
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  color: var(--night-text);
+}
+
+.recap-offer.is-on {
+  border-style: solid;
+  border-color: var(--emerald);
+  background: rgba(16, 185, 129, 0.12);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ---------- Formulaire : champs facultatifs repliés ---------- */
+.form-more {
+  margin: 4px 0 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+}
+
+.form-more summary {
+  position: relative;
+  padding: 14px 44px 14px 16px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.form-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.form-more summary::before,
+.form-more summary::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+  transition: transform 0.3s var(--ease);
+}
+
+.form-more summary::after {
+  transform: rotate(90deg);
+}
+
+.form-more[open] summary::after {
+  transform: rotate(0deg);
+}
+
+.form-more-body {
+  padding: 0 16px 6px;
 }
 
 .footer-contact {

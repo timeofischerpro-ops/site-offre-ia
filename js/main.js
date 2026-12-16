@@ -255,6 +255,8 @@
   var recapCount = document.getElementById('recap-count');
   var formSelection = document.getElementById('form-selection');
   var offerField = document.getElementById('offre-field');
+  var recapOffer = document.getElementById('recap-offer');
+  var NB = '\u00a0';
 
   function getSelection() {
     return cards.filter(function (card) {
@@ -294,9 +296,23 @@
       recapCount.classList.add('is-bump');
     }
 
+    /* Offre commerciale : 10 % sur l'installation si les 4 blocs sont pris */
+    var blocs = items.filter(function (t) { return t !== 'Offre sur mesure'; }).length;
+    var fullOffer = blocs === 4;
+    if (recapOffer) {
+      if (fullOffer) {
+        recapOffer.textContent = 'Offre commerciale appliquée' + NB + ': 10' + NB + "% de remise sur l'installation.";
+      } else if (blocs > 0) {
+        var reste = 4 - blocs;
+        recapOffer.textContent = 'Avec les 4 blocs' + NB + ': 10' + NB + "% de remise sur l'installation (encore " + reste + (reste > 1 ? ' blocs' : ' bloc') + ').';
+      }
+      recapOffer.hidden = blocs === 0;
+      recapOffer.classList.toggle('is-on', fullOffer);
+    }
+
     var summary = items.join(' ; ');
     if (items.length) {
-      summary += ' — Chiffrage sur devis';
+      summary += fullOffer ? ' — Offre 4 blocs' + NB + ': 10' + NB + "% de remise sur l'installation" : ' — Chiffrage sur devis';
       formSelection.textContent = summary;
     } else {
       formSelection.textContent = 'Aucun. Vous pouvez aussi décrire votre besoin ci-dessus.';
