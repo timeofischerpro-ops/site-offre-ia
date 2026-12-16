@@ -424,7 +424,7 @@
     if (data.website) {
       form.reset();
       updateOffer(false);
-      setStatus('Merci, votre demande a bien été envoyée.', 'success');
+      setStatus('Merci, votre demande est bien reçue. Je vous réponds sous 24 h ouvrées.', 'success');
       return;
     }
 
@@ -441,7 +441,7 @@
       form.reset();
       cards.forEach(function (card) { card.querySelector('.service-check').checked = false; });
       updateOffer(false);
-      setStatus('Merci, votre demande a bien été envoyée. Je reviens vers vous rapidement.', 'success');
+      setStatus('Merci, votre demande est bien reçue. Je vous réponds sous 24 h ouvrées.', 'success');
     } catch (error) {
       setStatus("L'envoi a échoué. Réessayez ou écrivez directement à " + CONFIG.contactEmail + '.', 'error');
     } finally {
