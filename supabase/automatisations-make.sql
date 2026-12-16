@@ -6,6 +6,18 @@
 -- est_admin() (SECURITY INVOKER) sont créées dans les migrations « admin_lecture_globale »
 -- et « offres_devis_dossiers_heures ».
 
+-- Migrations suivantes, appliquées sur le même projet (leur code complet est dans l'historique
+-- des migrations Supabase ; elles ne contiennent aucun secret) :
+--  * modeles_clients_documents_schema : identité et signature du client (adresse, siren, iban, mention TVA,
+--    délai de paiement, emails de contact et du comptable), devis en « brouillon », factures client/fournisseur,
+--    table emails_urgents.
+--  * documents_outils_et_devis : fonctions de mise en forme (h, eur, date_fr, mail_client, mail_interne) et de
+--    devis (creer_devis_brouillon, liste_devis_a_relancer, devis_signe, marquer_documents_envoyes).
+--  * documents_dossiers_factures_rapports : dossiers, pièces manquantes, factures, impayés, export mensuel,
+--    point du matin, rapport hebdomadaire.
+--  * fonctions_webhook_texte / fonctions_webhook_ia_brut : fonctions wh_* appelées par les webhooks Make.
+-- Toutes ces fonctions sont réservées au rôle service_role (clé secrète, côté Make uniquement).
+
 alter table public.devis add column if not exists email_destinataire text;
 alter table public.automatisations add constraint automatisations_client_nom_key unique (client_id, nom);
 alter table public.devis add constraint devis_client_numero_key unique (client_id, numero);

@@ -15,7 +15,7 @@
   var fmtDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
   var fmtMoment = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   var AUTO = { actif: ['ok', 'Active'], pause: ['', 'En pause'], erreur: ['warn', 'Attention'] };
-  var FACT = { payee: ['ok', 'Payée'], en_attente: ['', 'En attente'], retard: ['warn', 'En retard'] };
+  var FACT = { brouillon: ['', 'Brouillon'], payee: ['ok', 'Payée'], en_attente: ['', 'En attente'], retard: ['warn', 'En retard'] };
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -124,7 +124,7 @@
       db.from('emails_tries').select('semaine_debut,nombre').eq('client_id', id).order('semaine_debut', { ascending: false }).limit(8),
       db.from('automatisations').select('nom,statut,dernier_passage,derniere_erreur').eq('client_id', id).order('nom'),
       db.from('documents').select('nom,date_doc,url').eq('client_id', id).order('date_doc', { ascending: false }).limit(20),
-      db.from('factures').select('numero,montant_ttc,statut,date_emission').eq('client_id', id).order('date_emission', { ascending: false }).limit(50),
+      db.from('factures').select('numero,type,montant_ttc,statut,date_emission').eq('client_id', id).order('date_emission', { ascending: false }).limit(50),
       db.from('activite').select('date_evt,texte').eq('client_id', id).order('date_evt', { ascending: false }).limit(10),
       db.from('devis').select('numero,destinataire,montant_ttc,statut,date_envoi,nb_relances,derniere_relance').eq('client_id', id).order('date_envoi', { ascending: false }).limit(20),
       db.from('dossiers_clients').select('nom,statut,derniere_action,prochaine_etape').eq('client_id', id).order('date_action', { ascending: false }).limit(20),
@@ -149,7 +149,7 @@
     });
   }
 
-  var DEVIS = { envoye: ['', 'Envoyé'], signe: ['ok', 'Signé'], refuse: ['warn', 'Refusé'], en_attente: ['', 'En attente'] };
+  var DEVIS = { brouillon: ['', 'Brouillon'], envoye: ['', 'Envoyé'], signe: ['ok', 'Signé'], refuse: ['warn', 'Refusé'], en_attente: ['', 'En attente'] };
   var DOSSIER = { ouvert: ['', 'Ouvert'], en_cours: ['', 'En cours'], clos: ['ok', 'Clos'] };
   var BLOCS = [['emails', 'Emails et demandes'], ['devis', 'Devis et relances'], ['dossiers', 'Suivi et dossiers clients'], ['facturation', 'Facturation en brouillon'], ['matin', 'Point du matin']];
 
@@ -294,7 +294,7 @@
     if (!rows.length) return emptyItem(ul, 'Aucune facture pour le moment.');
     rows.forEach(function (f) {
       var li = el('li', null);
-      li.appendChild(el('span', null, 'Facture ' + f.numero + ' · ' + fmtDay.format(new Date(f.date_emission))));
+      li.appendChild(el('span', null, (f.type === 'fournisseur' ? 'Facture fournisseur ' : 'Facture ') + f.numero + ' · ' + fmtDay.format(new Date(f.date_emission))));
       li.appendChild(el('span', null, fmtEur.format(Number(f.montant_ttc))));
       li.appendChild(status(FACT[f.statut] || ['', f.statut]));
       ul.appendChild(li);

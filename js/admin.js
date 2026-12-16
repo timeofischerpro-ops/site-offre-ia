@@ -6,6 +6,8 @@
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmanB2Y29udmh3cmNyYnZmY2ZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDM2NDIsImV4cCI6MjExMzAxOTY0Mn0.3kOsMnbYO01WZGfuEMCkdDkhtIvq_tH6N42q-Jb6nx8';
 
   var QUATRE_JOURS = 4 * 24 * 3600 * 1000;
+  // Seul le point du matin passe chaque jour ouvré. Les autres automatisations réagissent à des événements (mail, devis, facture) : pas de passage ne veut pas dire panne.
+  var A_SURVEILLER = ['Point du matin'];
   var $ = function (id) { return document.getElementById(id); };
   var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   var fmtEur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
@@ -13,8 +15,8 @@
   var fmtMoment = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   var AUTO = { actif: ['ok', 'Active'], pause: ['', 'En pause'], erreur: ['warn', 'Attention'] };
-  var FACT = { payee: ['ok', 'Payée'], en_attente: ['', 'En attente'], retard: ['warn', 'En retard'] };
-  var DEVIS = { envoye: ['', 'Envoyé'], signe: ['ok', 'Signé'], refuse: ['warn', 'Refusé'], en_attente: ['', 'En attente'] };
+  var FACT = { brouillon: ['', 'Brouillon'], payee: ['ok', 'Payée'], en_attente: ['', 'En attente'], retard: ['warn', 'En retard'] };
+  var DEVIS = { brouillon: ['', 'Brouillon'], envoye: ['', 'Envoyé'], signe: ['ok', 'Signé'], refuse: ['warn', 'Refusé'], en_attente: ['', 'En attente'] };
   var DOSSIER = { ouvert: ['', 'Ouvert'], en_cours: ['', 'En cours'], clos: ['ok', 'Clos'] };
   var BLOCS = [['emails', 'Emails et demandes'], ['devis', 'Devis et relances'], ['dossiers', 'Suivi et dossiers clients'], ['facturation', 'Facturation en brouillon'], ['matin', 'Point du matin']];
 
@@ -35,7 +37,7 @@
     var erreurs = autos.filter(function (a) { return a.statut === 'erreur'; });
     if (erreurs.length) return { alerte: true, raison: erreurs.length + ' automatisation(s) en erreur' };
     var anciennes = autos.filter(function (a) {
-      return a.statut === 'actif' && (!a.dernier_passage || Date.now() - new Date(a.dernier_passage).getTime() > QUATRE_JOURS);
+      return a.statut === 'actif' && A_SURVEILLER.indexOf(a.nom) !== -1 && (!a.dernier_passage || Date.now() - new Date(a.dernier_passage).getTime() > QUATRE_JOURS);
     });
     if (anciennes.length) return { alerte: true, raison: anciennes.length + ' sans passage depuis 4 jours' };
     return { alerte: false, raison: 'Tout tourne normalement' };
@@ -76,7 +78,7 @@
   function loadClients() {
     Promise.all([
       db.from('clients').select('id,nom_entreprise').order('nom_entreprise'),
-      db.from('automatisations').select('client_id,statut,dernier_passage')
+      db.from('automatisations').select('client_id,nom,statut,dernier_passage')
     ]).then(function (r) {
       if (r[0].error || r[1].error) return fail('Impossible de charger les clients.');
       var clients = r[0].data || [];
@@ -138,7 +140,7 @@
       db.from('dossiers_clients').select('nom,statut,derniere_action,prochaine_etape').eq('client_id', id).order('date_action', { ascending: false }).limit(20),
       db.from('heures_bloc').select('bloc,heures,mois').eq('client_id', id).eq('mois', mois),
       db.from('point_du_matin').select('date_envoi,elements_a_valider').eq('client_id', id).order('date_envoi', { ascending: false }).limit(7),
-      db.from('factures').select('numero,montant_ttc,statut,date_emission').eq('client_id', id).order('date_emission', { ascending: false }).limit(20),
+      db.from('factures').select('numero,type,montant_ttc,statut,date_emission').eq('client_id', id).order('date_emission', { ascending: false }).limit(20),
       db.from('documents').select('nom,date_doc,url').eq('client_id', id).order('date_doc', { ascending: false }).limit(20),
       db.from('activite').select('date_evt,texte').eq('client_id', id).order('date_evt', { ascending: false }).limit(10)
     ]).then(function (r) {
@@ -215,7 +217,7 @@
       if (!d[6].length) empty(ul, 'Aucune facture.');
       d[6].forEach(function (f) {
         var li = el('li');
-        li.appendChild(el('span', null, 'Facture ' + f.numero + ' · ' + fmtDay.format(new Date(f.date_emission))));
+        li.appendChild(el('span', null, (f.type === 'fournisseur' ? 'Facture fournisseur ' : 'Facture ') + f.numero + ' · ' + fmtDay.format(new Date(f.date_emission))));
         li.appendChild(el('span', null, fmtEur.format(Number(f.montant_ttc))));
         li.appendChild(badge(FACT[f.statut] || ['', f.statut]));
         ul.appendChild(li);
