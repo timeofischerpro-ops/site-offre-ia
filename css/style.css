@@ -2287,30 +2287,14 @@ svg {
 
 .next-steps {
   margin: 36px 0;
-  counter-reset: next;
+  padding: 0;
+  list-style: none;
 }
 
 .next-steps li {
-  position: relative;
-  padding: 16px 0 16px 48px;
+  padding: 16px 0;
   border-top: 1px solid var(--night-line);
   color: #e2e8f0;
-  counter-increment: next;
-}
-
-.next-steps li::before {
-  content: counter(next);
-  position: absolute;
-  left: 0;
-  top: 14px;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 50%;
-  font-size: 0.85rem;
-  font-weight: 700;
 }
 
 .devis-mail {
