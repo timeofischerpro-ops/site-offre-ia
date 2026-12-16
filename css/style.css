@@ -3476,3 +3476,6 @@ svg {
 .lu-approuve { border: 1px solid rgba(0, 0, 0, 0.18); border-radius: 12px; padding: 16px 20px; margin: 0 0 28px; }
 .lu-approuve p { margin: 0; }
 .legal-doc { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(0, 0, 0, 0.12); }
+
+/* Logo : le f du header est le f de l'icône (SVG en ligne, couleur du texte). */
+.wm-f{display:inline-block;height:0.83em;width:auto;aspect-ratio:464/578;vertical-align:-0.06em;margin-right:0.01em}
