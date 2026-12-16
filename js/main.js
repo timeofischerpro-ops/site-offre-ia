@@ -331,12 +331,21 @@
     var subject = 'Demande de devis' + (data.entreprise ? ' - ' + data.entreprise : '');
     var body = [
       'Nom : ' + (data.nom || ''),
+      'Fonction : ' + (data.fonction || '-'),
       'Email : ' + (data.email || ''),
-      'Entreprise : ' + (data.entreprise || '-'),
       'Téléphone : ' + (data.telephone || '-'),
-      'Budget : ' + (data.budget || ''),
-      'Délai : ' + (data.delai || ''),
       '',
+      'Entreprise : ' + (data.entreprise || ''),
+      'Ville : ' + (data.ville || ''),
+      'Activité : ' + (data.activite || ''),
+      'Équipe : ' + (data.taille || '-'),
+      'Messagerie : ' + (data.messagerie || '-'),
+      'Autres outils : ' + (data.logiciels || '-'),
+      '',
+      'Priorité : ' + (data.priorite || '-'),
+      'Devis par semaine : ' + (data.volume || '-'),
+      'Délai : ' + (data.delai || ''),
+      'Premier échange : ' + (data.contact_prefere || ''),
       'Briques sélectionnées : ' + (data.offre || 'aucune'),
       '',
       'Besoin :',
@@ -350,17 +359,27 @@
     setStatus("Votre messagerie s'ouvre avec votre demande pré-remplie. Si rien ne se passe, écrivez à " + CONFIG.contactEmail + '.', 'success');
   }
 
+  // Les noms de champs correspondent aux colonnes du fichier prospects.
   async function sendToEndpoint(data) {
     var payload = {
       nom: data.nom,
+      fonction: data.fonction || '',
       email: data.email,
-      entreprise: data.entreprise || '',
       telephone: data.telephone || '',
+      entreprise: data.entreprise,
+      ville: data.ville,
+      cible: data.activite,
+      taille: data.taille || '',
+      messagerie: data.messagerie || '',
+      logiciels: data.logiciels || '',
       besoin: data.besoin,
-      budget: data.budget,
+      priorite: data.priorite || '',
+      volume_devis: data.volume || '',
       delai: data.delai,
+      premier_echange: data.contact_prefere || '',
       offre: data.offre || '',
-      source: 'site-vitrine',
+      canal: 'Site web',
+      statut: 'Nouveau',
       date: new Date().toISOString()
     };
 
