@@ -17,6 +17,6 @@ Si la fusion fast-forward n'est pas possible, ne pas forcer : signaler le confli
 ## Règles de contenu
 
 - Ne jamais afficher de tarif, de montant ou de prix fictif sur le site public. Les montants viennent des devis.
-- Les placeholders (« Votre Marque », `contact@exemple.fr`, champs entre crochets des mentions légales) ne sont remplacés qu'à la demande explicite du propriétaire.
+- Les placeholders (`contact@exemple.fr`, champs entre crochets des mentions légales) ne sont remplacés qu'à la demande explicite du propriétaire.
 - Les textes des offres doivent rester identiques à ceux fournis par le propriétaire.
 - L'espace client (`espace-client.html`) reste une maquette à données fictives tant qu'aucun service de connexion n'est en place. Ne pas la présenter comme un espace réel.

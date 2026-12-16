@@ -30,7 +30,7 @@ python3 -m http.server 8000
 
 ## À faire avant mise en ligne
 
-1. **Remplacer les placeholders** (`Votre Marque`, `contact@exemple.fr`, blocs entre crochets `[ ... ]`) dans :
+1. **Remplacer les placeholders** (blocs entre crochets `[ ... ]`) dans :
    - `index.html` : nom de marque, email de secours du formulaire (`action="mailto:..."`)
    - `mentions-legales.html` : éditeur, SIREN/SIRET, hébergeur (GitHub Pages : GitHub, Inc.), directeur de publication, médiateur
    - `confidentialite.html` : responsable du traitement, liste des outils destinataires, email de contact
