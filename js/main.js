@@ -8,7 +8,7 @@
      - contactEmail : adresse de secours affichée et utilisée pour le mailto.
      ------------------------------------------------------------------ */
   var CONFIG = {
-    endpoint: 'https://hook.eu1.make.com/t52oef91f1ogouveum6l6q3s44egywn5',
+    endpoint: '',
     contactEmail: 'contact@exemple.fr'
   };
 
