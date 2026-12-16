@@ -3,8 +3,8 @@
 
   // Renseigner ces deux valeurs une fois le projet Supabase créé (région UE).
   // La clé « anon » est publique : elle ne donne accès qu'aux lignes autorisées par les règles de sécurité (supabase/schema.sql).
-  var SUPABASE_URL = '';
-  var SUPABASE_ANON_KEY = '';
+  var SUPABASE_URL = 'https://bfjpvconvhwrcrbvfcfn.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmanB2Y29udmh3cmNyYnZmY2ZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDM2NDIsImV4cCI6MjExMzAxOTY0Mn0.3kOsMnbYO01WZGfuEMCkdDkhtIvq_tH6N42q-Jb6nx8';
 
   // Tant que ces valeurs sont vides, la page reste l'aperçu avec données fictives.
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !window.supabase) return;
