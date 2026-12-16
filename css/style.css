@@ -3160,3 +3160,9 @@ svg {
     stroke-dashoffset: 0;
   }
 }
+
+
+/* Documents légaux */
+.lu-approuve { border: 1px solid rgba(0, 0, 0, 0.18); border-radius: 12px; padding: 16px 20px; margin: 0 0 28px; }
+.lu-approuve p { margin: 0; }
+.legal-doc { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(0, 0, 0, 0.12); }
