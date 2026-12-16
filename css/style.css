@@ -2555,6 +2555,29 @@ svg {
   max-width: 72ch;
 }
 
+.services-options {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+  font-size: 0.95rem;
+}
+
+.services-options li + li {
+  margin-top: 4px;
+}
+
+.services-options-title {
+  margin: 16px 0 0;
+}
+
+.footer-contact {
+  margin-top: 18px;
+  line-height: 1.8;
+}
+
+.footer-contact a {
+  font-weight: 600;
+}
+
 /* ---------- Pied de page ---------- */
 .site-footer {
   padding: 72px 0 36px;
