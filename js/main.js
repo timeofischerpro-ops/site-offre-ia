@@ -9,7 +9,7 @@
      ------------------------------------------------------------------ */
   var CONFIG = {
     endpoint: '',
-    contactEmail: 'contact@exemple.fr'
+    contactEmail: 'timeo.fischer.pro@gmail.com'
   };
 
   var root = document.documentElement;
