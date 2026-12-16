@@ -30,7 +30,7 @@
       <section class="login" id="login" aria-labelledby="t-login" hidden>
         <div class="login-card">
           <h1 id="t-login">Vue admin</h1>
-          <p>Réservé à l'éditeur.</p>
+          <p>Réservé à l'éditeur. Connectez-vous avec votre compte administrateur.</p>
           <form id="login-form" novalidate>
             <label>Email
               <input type="email" name="email" autocomplete="username" required>
@@ -48,44 +48,102 @@
 
       <section class="dash-head" id="admin-head" hidden>
         <p class="dash-kicker">Vue admin</p>
-        <h1>Clients et automatisations</h1>
-        <p class="dash-sub">Vérifiez ici que les automatisations tournent et que les données s'affichent bien chez chaque client.</p>
+        <h1>Vos clients</h1>
+        <p class="dash-sub">Une ligne par client. Un client est <strong>à vérifier</strong> si une automatisation est en erreur, si elle n'a pas tourné depuis 2 jours, ou si aucune automatisation n'est enregistrée.</p>
       </section>
 
-      <div class="dash-grid" id="admin-grid" hidden>
+      <div id="admin-grid" hidden>
 
-        <section class="panel span-2" aria-labelledby="t-clients">
-          <div class="panel-head">
-            <h2 id="t-clients">Clients</h2>
-            <p id="clients-count"></p>
-          </div>
-          <div class="table-wrap">
-            <table class="auto-table">
-              <thead>
-                <tr><th scope="col">Entreprise</th><th scope="col">Automatisations</th><th scope="col">Dernier passage</th><th scope="col" class="num"> </th></tr>
-              </thead>
-              <tbody id="clients-body"></tbody>
-            </table>
-          </div>
+        <section class="kpis" aria-label="Bilan">
+          <article class="kpi">
+            <span class="kpi-label">Clients</span>
+            <strong class="kpi-value" id="b-clients">—</strong>
+            <span class="kpi-delta">Comptes actifs</span>
+          </article>
+          <article class="kpi">
+            <span class="kpi-label">À vérifier</span>
+            <strong class="kpi-value" id="b-alertes">—</strong>
+            <span class="kpi-delta" id="b-alertes-d"></span>
+          </article>
+          <article class="kpi">
+            <span class="kpi-label">Automatisations</span>
+            <strong class="kpi-value" id="b-autos">—</strong>
+            <span class="kpi-delta" id="b-autos-d"></span>
+          </article>
+          <article class="kpi">
+            <span class="kpi-label">Dernier passage</span>
+            <strong class="kpi-value kpi-value--small" id="b-dernier">—</strong>
+            <span class="kpi-delta">Toutes entreprises</span>
+          </article>
         </section>
 
-        <section class="panel span-2" id="detail" aria-labelledby="t-detail" hidden>
-          <div class="panel-head">
-            <h2 id="t-detail">Dossier</h2>
-            <p id="detail-sub"></p>
-          </div>
-          <h3 class="detail-h">Automatisations</h3>
-          <ul class="billing" id="d-auto"></ul>
-          <h3 class="detail-h">Emails triés par semaine</h3>
-          <ul class="billing" id="d-emails"></ul>
-          <h3 class="detail-h">Factures</h3>
-          <ul class="billing" id="d-bill"></ul>
-          <h3 class="detail-h">Documents</h3>
-          <ul class="docs" id="d-docs"></ul>
-          <h3 class="detail-h">Activité récente</h3>
-          <ul class="timeline" id="d-activity"></ul>
-        </section>
+        <div class="dash-grid">
 
+          <section class="panel span-2" aria-labelledby="t-clients">
+            <div class="panel-head">
+              <h2 id="t-clients">Clients</h2>
+              <p>Cliquez sur « Ouvrir » pour voir leur tableau de bord</p>
+            </div>
+            <div class="table-wrap">
+              <table class="auto-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Entreprise</th>
+                    <th scope="col">État</th>
+                    <th scope="col">Pourquoi</th>
+                    <th scope="col">Dernier passage</th>
+                    <th scope="col"><span class="sr-only">Action</span></th>
+                  </tr>
+                </thead>
+                <tbody id="clients-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel span-2" id="detail" aria-labelledby="t-detail" hidden>
+            <div class="panel-head">
+              <h2 id="t-detail">Dossier</h2>
+              <p>Lecture seule : ce que voit le client</p>
+            </div>
+
+            <h3 class="detail-h">1. Automatisations</h3>
+            <p class="detail-note">État de chaque automatisation. « Attention » = erreur à corriger.</p>
+            <ul class="billing" id="d-auto"></ul>
+
+            <h3 class="detail-h">2. Emails triés</h3>
+            <p class="detail-note">Nombre d'emails triés, semaine par semaine.</p>
+            <ul class="billing" id="d-emails"></ul>
+
+            <h3 class="detail-h">3. Devis et relances</h3>
+            <p class="detail-note">Devis envoyés et relances faites.</p>
+            <ul class="billing" id="d-devis"></ul>
+
+            <h3 class="detail-h">4. Dossiers clients</h3>
+            <p class="detail-note">Dossiers suivis et prochaines étapes.</p>
+            <ul class="billing" id="d-dossiers"></ul>
+
+            <h3 class="detail-h">5. Heures économisées ce mois</h3>
+            <p class="detail-note">Par bloc d'automatisation.</p>
+            <ul class="hbars" id="d-heures"></ul>
+
+            <h3 class="detail-h">6. Point du matin</h3>
+            <p class="detail-note">Derniers envois et éléments à valider.</p>
+            <ul class="timeline" id="d-matin"></ul>
+
+            <h3 class="detail-h">7. Factures</h3>
+            <p class="detail-note">Factures saisies par les automatisations.</p>
+            <ul class="billing" id="d-bill"></ul>
+
+            <h3 class="detail-h">8. Documents</h3>
+            <p class="detail-note">Documents mis à disposition du client.</p>
+            <ul class="docs" id="d-docs"></ul>
+
+            <h3 class="detail-h">9. Activité récente</h3>
+            <p class="detail-note">Dernières actions des automatisations.</p>
+            <ul class="timeline" id="d-activity"></ul>
+          </section>
+
+        </div>
       </div>
     </div>
   </main>

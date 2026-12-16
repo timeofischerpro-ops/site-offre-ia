@@ -1,17 +1,22 @@
 (function () {
   'use strict';
 
-  // Mêmes valeurs publiques que js/espace-client.js (clé anon : les règles de sécurité limitent l'accès).
+  // Mêmes valeurs publiques que js/espace-client.js. Les règles de sécurité limitent l'accès à l'administrateur.
   var SUPABASE_URL = 'https://bfjpvconvhwrcrbvfcfn.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmanB2Y29udmh3cmNyYnZmY2ZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDM2NDIsImV4cCI6MjExMzAxOTY0Mn0.3kOsMnbYO01WZGfuEMCkdDkhtIvq_tH6N42q-Jb6nx8';
 
+  var DEUX_JOURS = 2 * 24 * 3600 * 1000;
   var $ = function (id) { return document.getElementById(id); };
   var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   var fmtEur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
   var fmtDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
   var fmtMoment = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
   var AUTO = { actif: ['ok', 'Active'], pause: ['', 'En pause'], erreur: ['warn', 'Attention'] };
   var FACT = { payee: ['ok', 'Payée'], en_attente: ['', 'En attente'], retard: ['warn', 'En retard'] };
+  var DEVIS = { envoye: ['', 'Envoyé'], signe: ['ok', 'Signé'], refuse: ['warn', 'Refusé'], en_attente: ['', 'En attente'] };
+  var DOSSIER = { ouvert: ['', 'Ouvert'], en_cours: ['', 'En cours'], clos: ['ok', 'Clos'] };
+  var BLOCS = [['emails', 'Emails et demandes'], ['devis', 'Devis et relances'], ['dossiers', 'Suivi et dossiers clients'], ['facturation', 'Facturation en brouillon'], ['matin', 'Point du matin']];
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -19,11 +24,22 @@
     if (text !== undefined && text !== null) n.textContent = text;
     return n;
   }
+  function badge(list) { return el('span', 'status ' + list[0], list[1]); }
   function empty(ul, text) { ul.appendChild(el('li', null, text)); }
   function fail(msg) { var e = $('admin-error'); e.textContent = msg; e.hidden = false; }
-  function badge(list) { return el('span', 'status ' + list[0], list[1]); }
+  function moment(iso) { return iso ? fmtMoment.format(new Date(iso)) : 'Jamais'; }
 
-  Array.prototype.forEach.call(document.querySelectorAll('[data-admin-only]'), function (n) { n.hidden = true; });
+  // Un client est « à vérifier » si : pas d'automatisation, une en erreur, ou une active sans passage depuis 2 jours.
+  function diagnostic(autos) {
+    if (!autos.length) return { alerte: true, raison: 'Aucune automatisation enregistrée' };
+    var erreurs = autos.filter(function (a) { return a.statut === 'erreur'; });
+    if (erreurs.length) return { alerte: true, raison: erreurs.length + ' automatisation(s) en erreur' };
+    var anciennes = autos.filter(function (a) {
+      return a.statut === 'actif' && (!a.dernier_passage || Date.now() - new Date(a.dernier_passage).getTime() > DEUX_JOURS);
+    });
+    if (anciennes.length) return { alerte: true, raison: anciennes.length + ' sans passage depuis 2 jours' };
+    return { alerte: false, raison: 'Tout tourne normalement' };
+  }
 
   $('login-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -49,7 +65,6 @@
     db.from('admins').select('user_id').eq('user_id', user.id).maybeSingle().then(function (r) {
       if (r.error) return fail('Impossible de vérifier vos droits pour le moment.');
       if (!r.data) {
-        $('admin-head').hidden = true;
         return fail('Ce compte n\'a pas accès à la vue admin.');
       }
       $('admin-head').hidden = false;
@@ -66,31 +81,42 @@
       if (r[0].error || r[1].error) return fail('Impossible de charger les clients.');
       var clients = r[0].data || [];
       var autos = r[1].data || [];
+
+      var lignes = clients.map(function (c) {
+        var mes = autos.filter(function (a) { return a.client_id === c.id; });
+        var dernier = mes.reduce(function (acc, a) { return a.dernier_passage && (!acc || a.dernier_passage > acc) ? a.dernier_passage : acc; }, null);
+        return { client: c, autos: mes, dernier: dernier, diag: diagnostic(mes) };
+      });
+
+      var alertes = lignes.filter(function (l) { return l.diag.alerte; }).length;
+      var dernierGlobal = autos.reduce(function (acc, a) { return a.dernier_passage && (!acc || a.dernier_passage > acc) ? a.dernier_passage : acc; }, null);
+      $('b-clients').textContent = clients.length;
+      $('b-alertes').textContent = alertes;
+      $('b-alertes-d').textContent = alertes ? 'À regarder en premier' : 'Rien à corriger';
+      $('b-autos').textContent = autos.length;
+      $('b-autos-d').textContent = autos.filter(function (a) { return a.statut === 'erreur'; }).length + ' en erreur';
+      $('b-dernier').textContent = dernierGlobal ? fmtMoment.format(new Date(dernierGlobal)) : '—';
+
       var body = $('clients-body');
       body.textContent = '';
-      $('clients-count').textContent = clients.length + ' client(s)';
-      if (!clients.length) {
-        var tr0 = el('tr'); var td0 = el('td', null, 'Aucun client pour le moment.'); td0.colSpan = 4; tr0.appendChild(td0); body.appendChild(tr0);
+      if (!lignes.length) {
+        var tr0 = el('tr'); var td0 = el('td', null, 'Aucun client pour le moment.'); td0.colSpan = 5; tr0.appendChild(td0); body.appendChild(tr0);
         return;
       }
-      clients.forEach(function (c) {
-        var mine = autos.filter(function (a) { return a.client_id === c.id; });
-        var errors = mine.filter(function (a) { return a.statut === 'erreur'; }).length;
-        var last = mine.reduce(function (acc, a) {
-          return a.dernier_passage && (!acc || a.dernier_passage > acc) ? a.dernier_passage : acc;
-        }, null);
+      // Les clients à vérifier apparaissent en premier
+      lignes.sort(function (a, b) { return (b.diag.alerte ? 1 : 0) - (a.diag.alerte ? 1 : 0); });
+      lignes.forEach(function (l) {
         var tr = el('tr');
-        tr.appendChild(el('td', null, c.nom_entreprise));
-        var tdA = el('td');
-        tdA.appendChild(el('span', null, mine.length + ' au total'));
-        tdA.appendChild(document.createTextNode(' · '));
-        tdA.appendChild(el('span', errors ? 'status warn' : 'status ok', errors ? errors + ' en erreur' : 'tout va bien'));
-        tr.appendChild(tdA);
-        tr.appendChild(el('td', null, last ? fmtMoment.format(new Date(last)) : 'Aucun passage'));
-        var tdB = el('td', 'num');
-        var btn = el('button', 'btn btn-small', 'Voir le dossier');
+        tr.appendChild(el('td', null, l.client.nom_entreprise));
+        var tdE = el('td');
+        tdE.appendChild(l.diag.alerte ? badge(['warn', 'À vérifier']) : badge(['ok', 'OK']));
+        tr.appendChild(tdE);
+        tr.appendChild(el('td', null, l.diag.raison));
+        tr.appendChild(el('td', null, moment(l.dernier)));
+        var tdB = el('td');
+        var btn = el('button', 'btn btn-small', 'Ouvrir');
         btn.type = 'button';
-        btn.addEventListener('click', function () { loadDetail(c); });
+        btn.addEventListener('click', function () { loadDetail(l.client); });
         tdB.appendChild(btn);
         tr.appendChild(tdB);
         body.appendChild(tr);
@@ -100,41 +126,94 @@
 
   function loadDetail(c) {
     var id = c.id;
+    var now = new Date();
+    var prefix = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    var mois = prefix + '-01';
     $('detail').hidden = false;
     $('t-detail').textContent = 'Dossier : ' + c.nom_entreprise;
-    $('detail-sub').textContent = 'Affichage admin, en lecture seule';
     Promise.all([
       db.from('automatisations').select('nom,statut,dernier_passage,derniere_erreur').eq('client_id', id).order('nom'),
       db.from('emails_tries').select('semaine_debut,nombre').eq('client_id', id).order('semaine_debut', { ascending: false }).limit(8),
+      db.from('devis').select('numero,destinataire,montant_ttc,statut,date_envoi,nb_relances,derniere_relance').eq('client_id', id).order('date_envoi', { ascending: false }).limit(20),
+      db.from('dossiers_clients').select('nom,statut,derniere_action,prochaine_etape').eq('client_id', id).order('date_action', { ascending: false }).limit(20),
+      db.from('heures_bloc').select('bloc,heures,mois').eq('client_id', id).eq('mois', mois),
+      db.from('point_du_matin').select('date_envoi,elements_a_valider').eq('client_id', id).order('date_envoi', { ascending: false }).limit(7),
       db.from('factures').select('numero,montant_ttc,statut,date_emission').eq('client_id', id).order('date_emission', { ascending: false }).limit(20),
       db.from('documents').select('nom,date_doc,url').eq('client_id', id).order('date_doc', { ascending: false }).limit(20),
       db.from('activite').select('date_evt,texte').eq('client_id', id).order('date_evt', { ascending: false }).limit(10)
     ]).then(function (r) {
       if (r.some(function (x) { return x.error; })) return fail('Impossible de charger ce dossier.');
+      var d = r.map(function (x) { return x.data || []; });
       var ul;
 
       ul = $('d-auto'); ul.textContent = '';
-      if (!r[0].data.length) empty(ul, 'Aucune automatisation.');
-      r[0].data.forEach(function (a) {
+      if (!d[0].length) empty(ul, 'Aucune automatisation enregistrée.');
+      d[0].forEach(function (a) {
         var li = el('li');
         li.appendChild(el('span', null, a.nom));
         li.appendChild(badge(AUTO[a.statut] || ['', a.statut]));
-        li.appendChild(el('span', 'muted', a.statut === 'erreur' && a.derniere_erreur ? a.derniere_erreur : (a.dernier_passage ? 'Dernier passage : ' + fmtMoment.format(new Date(a.dernier_passage)) : 'Pas encore de passage')));
+        li.appendChild(el('span', 'muted', a.statut === 'erreur' && a.derniere_erreur ? a.derniere_erreur : 'Dernier passage : ' + moment(a.dernier_passage)));
         ul.appendChild(li);
       });
 
       ul = $('d-emails'); ul.textContent = '';
-      if (!r[1].data.length) empty(ul, 'Aucune donnée.');
-      r[1].data.slice().reverse().forEach(function (e2) {
+      if (!d[1].length) empty(ul, 'Aucune donnée pour le moment.');
+      d[1].slice().reverse().forEach(function (e2) {
         var li = el('li');
         li.appendChild(el('span', null, 'Semaine du ' + fmtDay.format(new Date(e2.semaine_debut))));
         li.appendChild(el('span', null, e2.nombre + ' emails'));
         ul.appendChild(li);
       });
 
+      ul = $('d-devis'); ul.textContent = '';
+      if (!d[2].length) empty(ul, 'Aucun devis suivi.');
+      d[2].forEach(function (x) {
+        var li = el('li');
+        li.appendChild(el('span', null, x.numero + ' · ' + x.destinataire));
+        li.appendChild(el('span', null, x.montant_ttc !== null ? fmtEur.format(Number(x.montant_ttc)) : '—'));
+        li.appendChild(badge(DEVIS[x.statut] || ['', x.statut]));
+        li.appendChild(el('span', 'muted', 'Relances : ' + x.nb_relances));
+        ul.appendChild(li);
+      });
+
+      ul = $('d-dossiers'); ul.textContent = '';
+      if (!d[3].length) empty(ul, 'Aucun dossier suivi.');
+      d[3].forEach(function (x) {
+        var li = el('li');
+        li.appendChild(el('span', null, x.nom));
+        li.appendChild(badge(DOSSIER[x.statut] || ['', x.statut]));
+        li.appendChild(el('span', 'muted', x.prochaine_etape ? 'Prochaine étape : ' + x.prochaine_etape : (x.derniere_action || '')));
+        ul.appendChild(li);
+      });
+
+      ul = $('d-heures'); ul.textContent = '';
+      var max = Math.max.apply(null, BLOCS.map(function (b) {
+        var row = d[4].filter(function (h) { return h.bloc === b[0]; })[0];
+        return row ? Number(row.heures) : 0;
+      })) || 1;
+      BLOCS.forEach(function (b) {
+        var row = d[4].filter(function (h) { return h.bloc === b[0]; })[0];
+        var h = row ? Number(row.heures) : 0;
+        var li = el('li');
+        li.appendChild(el('span', null, b[1]));
+        var bar = el('div', 'hbar'); var i = el('i'); i.style.width = Math.round((h / max) * 100) + '%';
+        bar.appendChild(i); li.appendChild(bar);
+        li.appendChild(el('b', null, h.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' h'));
+        ul.appendChild(li);
+      });
+
+      ul = $('d-matin'); ul.textContent = '';
+      if (!d[5].length) empty(ul, 'Aucun point du matin envoyé.');
+      d[5].forEach(function (m) {
+        var li = el('li');
+        li.appendChild(el('time', null, fmtDay.format(new Date(m.date_envoi))));
+        li.appendChild(el('span', null, m.elements_a_valider + ' élément(s) à valider'));
+        ul.appendChild(li);
+      });
+
       ul = $('d-bill'); ul.textContent = '';
-      if (!r[2].data.length) empty(ul, 'Aucune facture.');
-      r[2].data.forEach(function (f) {
+      if (!d[6].length) empty(ul, 'Aucune facture.');
+      d[6].forEach(function (f) {
         var li = el('li');
         li.appendChild(el('span', null, 'Facture ' + f.numero + ' · ' + fmtDay.format(new Date(f.date_emission))));
         li.appendChild(el('span', null, fmtEur.format(Number(f.montant_ttc))));
@@ -143,22 +222,22 @@
       });
 
       ul = $('d-docs'); ul.textContent = '';
-      if (!r[3].data.length) empty(ul, 'Aucun document.');
-      r[3].data.forEach(function (d) {
+      if (!d[7].length) empty(ul, 'Aucun document.');
+      d[7].forEach(function (x) {
         var li = el('li');
-        if (d.url && /^https:\/\//.test(d.url)) {
-          var a = el('a', null, d.nom); a.href = d.url; a.target = '_blank'; a.rel = 'noopener';
+        if (x.url && /^https:\/\//.test(x.url)) {
+          var a = el('a', null, x.nom); a.href = x.url; a.target = '_blank'; a.rel = 'noopener';
           li.appendChild(a);
         } else {
-          li.appendChild(el('span', null, d.nom));
+          li.appendChild(el('span', null, x.nom));
         }
-        li.appendChild(el('span', 'muted', fmtDay.format(new Date(d.date_doc))));
+        li.appendChild(el('span', 'muted', fmtDay.format(new Date(x.date_doc))));
         ul.appendChild(li);
       });
 
       ul = $('d-activity'); ul.textContent = '';
-      if (!r[4].data.length) empty(ul, 'Aucune activité.');
-      r[4].data.forEach(function (a) {
+      if (!d[8].length) empty(ul, 'Aucune activité.');
+      d[8].forEach(function (a) {
         var li = el('li');
         li.appendChild(el('time', null, fmtMoment.format(new Date(a.date_evt))));
         li.appendChild(el('span', null, a.texte));

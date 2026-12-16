@@ -116,23 +116,114 @@
 
   function load(user) {
     var id = user.id;
+    var now = new Date();
+    var prefix = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    var mois = prefix + '-01';
     Promise.all([
       db.from('clients').select('nom_entreprise').eq('id', id).maybeSingle(),
       db.from('emails_tries').select('semaine_debut,nombre').eq('client_id', id).order('semaine_debut', { ascending: false }).limit(8),
       db.from('automatisations').select('nom,statut,dernier_passage,derniere_erreur').eq('client_id', id).order('nom'),
       db.from('documents').select('nom,date_doc,url').eq('client_id', id).order('date_doc', { ascending: false }).limit(20),
-      db.from('factures').select('numero,montant_ttc,statut,date_emission').eq('client_id', id).order('date_emission', { ascending: false }).limit(20),
-      db.from('activite').select('date_evt,texte').eq('client_id', id).order('date_evt', { ascending: false }).limit(10)
+      db.from('factures').select('numero,montant_ttc,statut,date_emission').eq('client_id', id).order('date_emission', { ascending: false }).limit(50),
+      db.from('activite').select('date_evt,texte').eq('client_id', id).order('date_evt', { ascending: false }).limit(10),
+      db.from('devis').select('numero,destinataire,montant_ttc,statut,date_envoi,nb_relances,derniere_relance').eq('client_id', id).order('date_envoi', { ascending: false }).limit(20),
+      db.from('dossiers_clients').select('nom,statut,derniere_action,prochaine_etape').eq('client_id', id).order('date_action', { ascending: false }).limit(20),
+      db.from('heures_bloc').select('bloc,heures,mois').eq('client_id', id),
+      db.from('point_du_matin').select('date_envoi,elements_a_valider').eq('client_id', id).order('date_envoi', { ascending: false }).limit(7)
     ]).then(function (r) {
       if (r.some(function (x) { return x.error; })) {
         fail('Impossible de charger vos données pour le moment. Réessayez dans quelques minutes.');
       }
+      var d = r.map(function (x) { return x.data || []; });
       renderClient(r[0].data);
-      renderBars(r[1].data || []);
-      renderAutos(r[2].data || []);
-      renderDocs(r[3].data || []);
-      renderBills(r[4].data || []);
-      renderActivity(r[5].data || []);
+      renderKpis(d, prefix, mois);
+      renderBars(d[1]);
+      renderAutos(d[2]);
+      renderDocs(d[3]);
+      renderBills(d[4]);
+      renderActivity(d[5]);
+      renderDevis(d[6]);
+      renderDossiers(d[7]);
+      renderHeures(d[8], mois);
+      renderMatin(d[9]);
+    });
+  }
+
+  var DEVIS = { envoye: ['', 'Envoyé'], signe: ['ok', 'Signé'], refuse: ['warn', 'Refusé'], en_attente: ['', 'En attente'] };
+  var DOSSIER = { ouvert: ['', 'Ouvert'], en_cours: ['', 'En cours'], clos: ['ok', 'Clos'] };
+  var BLOCS = [['emails', 'Emails et demandes'], ['devis', 'Devis et relances'], ['dossiers', 'Suivi et dossiers clients'], ['facturation', 'Facturation en brouillon'], ['matin', 'Point du matin']];
+
+  function renderKpis(d, prefix, mois) {
+    var heures = d[8].filter(function (h) { return h.mois === mois; }).reduce(function (t, h) { return t + Number(h.heures); }, 0);
+    var emails = d[1].filter(function (e) { return e.semaine_debut.indexOf(prefix) === 0; }).reduce(function (t, e) { return t + e.nombre; }, 0);
+    var factures = d[4].filter(function (f) { return f.date_emission.indexOf(prefix) === 0; }).length;
+    var relances = d[6].filter(function (x) { return x.derniere_relance && x.derniere_relance.indexOf(prefix) === 0; }).reduce(function (t, x) { return t + x.nb_relances; }, 0);
+    $('k-heures').textContent = heures.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' h';
+    $('k-emails').textContent = emails;
+    $('k-factures').textContent = factures;
+    $('k-relances').textContent = relances;
+    $('k-emails-d').textContent = d[1].length ? 'Sur les dernières semaines' : 'Pas encore de données';
+    $('k-factures-d').textContent = factures ? 'Saisies par les automatisations' : 'Pas encore de factures ce mois';
+    $('k-relances-d').textContent = relances ? 'Relances de devis' : 'Aucune relance ce mois';
+  }
+
+  function renderDevis(rows) {
+    var ul = $('l-devis');
+    ul.textContent = '';
+    if (!rows.length) return emptyItem(ul, 'Aucun devis suivi pour le moment.');
+    rows.forEach(function (x) {
+      var li = el('li', null);
+      li.appendChild(el('span', null, x.numero + ' · ' + x.destinataire));
+      li.appendChild(el('span', null, x.montant_ttc !== null ? fmtEur.format(Number(x.montant_ttc)) : '—'));
+      li.appendChild(status(DEVIS[x.statut] || ['', x.statut]));
+      li.appendChild(el('span', 'muted', 'Relances : ' + x.nb_relances + (x.derniere_relance ? ' (dernière le ' + fmtDay.format(new Date(x.derniere_relance)) + ')' : '')));
+      ul.appendChild(li);
+    });
+  }
+
+  function renderDossiers(rows) {
+    var ul = $('l-dossiers');
+    ul.textContent = '';
+    if (!rows.length) return emptyItem(ul, 'Aucun dossier pour le moment.');
+    rows.forEach(function (x) {
+      var li = el('li', null);
+      li.appendChild(el('span', null, x.nom));
+      li.appendChild(status(DOSSIER[x.statut] || ['', x.statut]));
+      li.appendChild(el('span', 'muted', x.prochaine_etape ? 'Prochaine étape : ' + x.prochaine_etape : (x.derniere_action || '')));
+      ul.appendChild(li);
+    });
+  }
+
+  function renderHeures(rows, mois) {
+    var ul = $('l-heures');
+    ul.textContent = '';
+    var valeurs = BLOCS.map(function (b) {
+      var row = rows.filter(function (h) { return h.bloc === b[0] && h.mois === mois; })[0];
+      return { label: b[1], h: row ? Number(row.heures) : 0 };
+    });
+    var max = Math.max.apply(null, valeurs.map(function (v) { return v.h; })) || 1;
+    valeurs.forEach(function (v) {
+      var li = el('li');
+      li.appendChild(el('span', null, v.label));
+      var bar = el('div', 'hbar');
+      var i = el('i');
+      i.style.width = Math.round((v.h / max) * 100) + '%';
+      bar.appendChild(i);
+      li.appendChild(bar);
+      li.appendChild(el('b', null, v.h.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' h'));
+      ul.appendChild(li);
+    });
+  }
+
+  function renderMatin(rows) {
+    var ul = $('l-matin');
+    ul.textContent = '';
+    if (!rows.length) return emptyItem(ul, 'Aucun point du matin envoyé pour le moment.');
+    rows.forEach(function (m) {
+      var li = el('li');
+      li.appendChild(el('time', null, fmtDay.format(new Date(m.date_envoi))));
+      li.appendChild(el('span', null, m.elements_a_valider + ' élément(s) à valider'));
+      ul.appendChild(li);
     });
   }
 

@@ -304,6 +304,7 @@
 /* Tableaux */
 .table-wrap {
   overflow-x: auto;
+  position: relative;
 }
 
 .auto-table,
@@ -745,4 +746,23 @@
   background: none;
   color: #0a7d57;
   font-weight: 500;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.detail-note {
+  color: #6b7280;
+  font-size: 0.92rem;
+  margin: 0 0 10px;
+}
+
+.kpi-value--small {
+  font-size: 1.1rem;
 }

@@ -100,6 +100,29 @@
         </article>
       </section>
 
+      <section class="kpis" aria-label="Indicateurs du mois" data-live hidden>
+        <article class="kpi">
+          <span class="kpi-label">Heures économisées ce mois</span>
+          <strong class="kpi-value" id="k-heures">—</strong>
+          <span class="kpi-delta">Toutes automatisations confondues</span>
+        </article>
+        <article class="kpi">
+          <span class="kpi-label">Emails triés ce mois</span>
+          <strong class="kpi-value" id="k-emails">—</strong>
+          <span class="kpi-delta" id="k-emails-d"></span>
+        </article>
+        <article class="kpi">
+          <span class="kpi-label">Factures saisies ce mois</span>
+          <strong class="kpi-value" id="k-factures">—</strong>
+          <span class="kpi-delta" id="k-factures-d"></span>
+        </article>
+        <article class="kpi">
+          <span class="kpi-label">Relances envoyées ce mois</span>
+          <strong class="kpi-value" id="k-relances">—</strong>
+          <span class="kpi-delta" id="k-relances-d"></span>
+        </article>
+      </section>
+
       <div class="dash-grid">
 
         <!-- À valider -->
@@ -307,6 +330,42 @@
           <ul class="timeline" id="l-activity" data-live hidden></ul>
         </section>
 
+        <!-- Devis et relances (données réelles) -->
+        <section class="panel span-2" aria-labelledby="t-l-devis" data-live hidden>
+          <div class="panel-head">
+            <h2 id="t-l-devis">Devis et relances</h2>
+            <p>Devis envoyés et leur suivi</p>
+          </div>
+          <ul class="billing" id="l-devis"></ul>
+        </section>
+
+        <!-- Dossiers clients (données réelles) -->
+        <section class="panel" aria-labelledby="t-l-dossiers" data-live hidden>
+          <div class="panel-head">
+            <h2 id="t-l-dossiers">Dossiers clients</h2>
+            <p>Suivi et prochaines étapes</p>
+          </div>
+          <ul class="billing" id="l-dossiers"></ul>
+        </section>
+
+        <!-- Heures par bloc (données réelles) -->
+        <section class="panel span-2" aria-labelledby="t-l-heures" data-live hidden>
+          <div class="panel-head">
+            <h2 id="t-l-heures">Heures économisées par bloc</h2>
+            <p>Ce mois-ci</p>
+          </div>
+          <ul class="hbars" id="l-heures"></ul>
+        </section>
+
+        <!-- Point du matin (données réelles) -->
+        <section class="panel" aria-labelledby="t-l-matin" data-live hidden>
+          <div class="panel-head">
+            <h2 id="t-l-matin">Point du matin</h2>
+            <p>Derniers envois</p>
+          </div>
+          <ul class="timeline" id="l-matin"></ul>
+        </section>
+
         <!-- Support -->
         <section class="panel" aria-labelledby="t-help">
           <div class="panel-head">
@@ -324,7 +383,7 @@
 
   <footer class="site-footer site-footer--simple">
     <div class="container footer-simple">
-      <p>© 2026 fischer.. <span data-demo>Données de démonstration.</span></p>
+      <p>© 2026 fischer. <span data-demo>Données de démonstration.</span></p>
       <nav aria-label="Informations légales">
         <a href="mentions-legales.html">Mentions légales</a>
         <a href="confidentialite.html">Confidentialité</a>
