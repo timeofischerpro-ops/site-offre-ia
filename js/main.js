@@ -41,6 +41,28 @@
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  /* Barre d'action mobile : visible après l'accueil, masquée dès le formulaire */
+  var mobileCta = document.getElementById('mobile-cta');
+  var heroZone = document.querySelector('.hero');
+  var devisZone = document.getElementById('devis');
+  var ctaShown = false;
+  function onScrollCta() {
+    if (!mobileCta || !heroZone || !devisZone) return;
+    var show = heroZone.getBoundingClientRect().bottom < 0 &&
+      devisZone.getBoundingClientRect().top > window.innerHeight * 0.85 &&
+      !header.classList.contains('is-open');
+    if (show === ctaShown) return;
+    ctaShown = show;
+    mobileCta.classList.toggle('is-visible', show);
+    mobileCta.setAttribute('aria-hidden', show ? 'false' : 'true');
+    Array.prototype.forEach.call(mobileCta.querySelectorAll('a'), function (a) {
+      if (show) a.removeAttribute('tabindex'); else a.setAttribute('tabindex', '-1');
+    });
+  }
+  onScrollCta();
+  window.addEventListener('scroll', onScrollCta, { passive: true });
+  window.addEventListener('resize', onScrollCta);
+
   function setMenu(open) {
     if (!toggle) return;
     header.classList.toggle('is-open', open);
@@ -225,7 +247,7 @@
   });
 
   /* ------------------------------------------------------------------
-     Configurateur d'offre : briques sélectionnées, chiffrage sur devis
+     Configurateur d'offre : blocs sélectionnés, chiffrage sur devis
      ------------------------------------------------------------------ */
   var cards = Array.prototype.slice.call(document.querySelectorAll('.service'));
   var recapList = document.getElementById('recap-list');
@@ -254,7 +276,7 @@
     if (!items.length) {
       var empty = document.createElement('li');
       empty.className = 'empty';
-      empty.textContent = "Aucune brique pour l'instant. Cochez celles qui vous intéressent.";
+      empty.textContent = "Aucun bloc pour l'instant. Cochez ceux qui vous intéressent.";
       recapList.appendChild(empty);
     } else {
       items.forEach(function (title) {
@@ -265,7 +287,7 @@
     }
 
     recapTotal.textContent = 'Sur devis';
-    recapCount.textContent = items.length + (items.length > 1 ? ' briques' : ' brique');
+    recapCount.textContent = items.length + (items.length > 1 ? ' blocs' : ' bloc');
     if (animate && !reduceMotion) {
       recapCount.classList.remove('is-bump');
       void recapCount.offsetWidth;
@@ -277,7 +299,7 @@
       summary += ' — Chiffrage sur devis';
       formSelection.textContent = summary;
     } else {
-      formSelection.textContent = 'Aucune. Vous pouvez aussi décrire votre besoin ci-dessus.';
+      formSelection.textContent = 'Aucun. Vous pouvez aussi décrire votre besoin ci-dessus.';
     }
     offerField.value = summary;
   }
@@ -346,7 +368,7 @@
       'Devis par semaine : ' + (data.volume || '-'),
       'Délai : ' + (data.delai || ''),
       'Premier échange : ' + (data.contact_prefere || ''),
-      'Briques sélectionnées : ' + (data.offre || 'aucune'),
+      'Blocs sélectionnés : ' + (data.offre || 'aucun'),
       '',
       'Besoin :',
       data.besoin || ''
