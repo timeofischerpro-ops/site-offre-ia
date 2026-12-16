@@ -1449,6 +1449,7 @@ svg {
 
 /* Vignette : email du matin */
 .digest {
+  animation: digest-in 8s var(--ease) infinite;
   width: 100%;
   max-width: 340px;
   padding: 14px 16px;
@@ -1456,6 +1457,12 @@ svg {
   border-radius: var(--radius-md);
   background: #fff;
   box-shadow: 0 14px 30px -20px rgba(11, 18, 32, 0.35);
+}
+
+@keyframes digest-in {
+  0%, 4% { opacity: 0; transform: translateY(-14px); }
+  12%, 86% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; transform: translateY(6px); }
 }
 
 .digest-head {
@@ -1473,11 +1480,18 @@ svg {
   padding: 9px 0;
   border-top: 1px solid var(--line);
   font-weight: 500;
-  animation: appear 9s var(--ease) infinite;
+  opacity: 0;
+  animation: row-in 8s var(--ease) infinite;
 }
 
-.digest-row:nth-child(3) { animation-delay: 0.8s; }
-.digest-row:nth-child(4) { animation-delay: 1.6s; }
+.digest-row:nth-child(3) { animation-delay: 0.7s; }
+.digest-row:nth-child(4) { animation-delay: 1.4s; }
+
+@keyframes row-in {
+  0%, 4% { opacity: 0; transform: translateX(-8px); }
+  12%, 86% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; }
+}
 
 .digest-row b {
   min-width: 26px;
@@ -3431,6 +3445,10 @@ svg {
     transition-delay: 0s !important;
   }
 
+  .digest,
+  .digest-row {
+    opacity: 1;
+  }
 }
 
 
