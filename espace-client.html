@@ -21,27 +21,48 @@
       <a class="brand" href="index.html">
         <span class="wordmark">fischer<span class="wordmark-dot">.</span></span>
       </a>
-      <span class="who"><span class="avatar" aria-hidden="true">EX</span>Entreprise Exemple</span>
+      <span class="who"><span class="avatar" id="avatar" aria-hidden="true">EX</span><span id="who-name">Entreprise Exemple</span></span>
       <a class="back-link" href="index.html">Retour au site</a>
+      <a class="back-link" href="#" id="logout" hidden>Se déconnecter</a>
     </div>
   </header>
 
   <main class="dash" id="contenu">
     <div class="container">
 
+      <section class="login" id="login" aria-labelledby="t-login" hidden>
+        <div class="login-card">
+          <h1 id="t-login">Connexion à votre espace</h1>
+          <p>Entrez l'email et le mot de passe reçus lors de votre invitation.</p>
+          <form id="login-form" novalidate>
+            <label>Email
+              <input type="email" name="email" autocomplete="username" required>
+            </label>
+            <label>Mot de passe
+              <input type="password" name="password" autocomplete="current-password" required>
+            </label>
+            <button type="submit">Se connecter</button>
+            <p class="login-msg" id="login-msg" role="alert"></p>
+          </form>
+        </div>
+      </section>
+
       <div class="demo-banner" role="note">
         <strong>Aperçu avec des données fictives.</strong>
         La connexion client n'est pas encore active : aucune donnée réelle n'est affichée sur cette page.
       </div>
 
+      <div class="dash-content" id="dash-content">
+      <p class="live-error" id="live-error" role="alert" hidden></p>
+
       <section class="dash-head">
         <p class="dash-kicker">Tableau de bord</p>
-        <h1>Bonjour, Entreprise Exemple.</h1>
+        <h1 id="greet">Bonjour, Entreprise Exemple.</h1>
         <p class="dash-sub">Voici ce que vos automatisations ont fait ce mois-ci et ce qui attend votre validation.</p>
       </section>
 
       <!-- Indicateurs -->
-      <section class="kpis" aria-label="Indicateurs du mois">
+      <section class="kpis" aria-label="Indicateurs du mois" data-demo>
         <article class="kpi">
           <span class="kpi-label">Heures économisées ce mois</span>
           <strong class="kpi-value">18 h</strong>
@@ -67,7 +88,7 @@
       <div class="dash-grid">
 
         <!-- À valider -->
-        <section class="panel span-2" aria-labelledby="t-validate">
+        <section class="panel span-2" aria-labelledby="t-validate" data-demo>
           <div class="panel-head">
             <h2 id="t-validate">À valider <span class="count">2</span></h2>
             <p>Rien ne part sans votre accord sur les étapes sensibles.</p>
@@ -100,7 +121,7 @@
         </section>
 
         <!-- Projet -->
-        <section class="panel" aria-labelledby="t-project">
+        <section class="panel" aria-labelledby="t-project" data-demo>
           <div class="panel-head">
             <h2 id="t-project">Votre projet</h2>
             <p>Étape 3 sur 5</p>
@@ -121,7 +142,7 @@
             <h2 id="t-auto">Vos automatisations</h2>
             <p>État en temps réel</p>
           </div>
-          <div class="table-wrap">
+          <div class="table-wrap" data-demo>
             <table class="auto-table">
               <thead>
                 <tr><th scope="col">Brique</th><th scope="col">État</th><th scope="col">Dernière action</th><th scope="col" class="num">Ce mois</th></tr>
@@ -154,16 +175,19 @@
               </tbody>
             </table>
           </div>
+          <ul class="billing" id="l-auto" data-live hidden></ul>
         </section>
 
         <!-- Activité hebdo -->
         <section class="panel" aria-labelledby="t-chart">
           <div class="panel-head">
             <h2 id="t-chart">Emails triés par semaine</h2>
-            <p>Données fictives</p>
+            <p data-demo>Données fictives</p>
           </div>
-          <div class="bars" id="bars" data-values="88,95,102,127"></div>
-          <div class="bars-labels"><span>S1</span><span>S2</span><span>S3</span><span>S4</span></div>
+          <div class="bars" id="bars" data-values="88,95,102,127" data-demo></div>
+          <div class="bars-labels" data-demo><span>S1</span><span>S2</span><span>S3</span><span>S4</span></div>
+          <div class="bars" id="l-bars" data-live hidden></div>
+          <p class="fine" id="l-bars-note" data-live hidden></p>
         </section>
 
         <!-- Documents -->
@@ -172,12 +196,13 @@
             <h2 id="t-docs">Documents</h2>
             <p>Devis, factures, comptes rendus</p>
           </div>
-          <ul class="docs">
+          <ul class="docs" data-demo>
             <li><span>Devis signé, décembre 2026</span><button class="btn btn-small" type="button" data-sim>Télécharger</button></li>
             <li><span>Facture 2026-030</span><button class="btn btn-small" type="button" data-sim>Télécharger</button></li>
             <li><span>Compte rendu : réunion de cadrage</span><button class="btn btn-small" type="button" data-sim>Télécharger</button></li>
             <li><span>Rapport hebdomadaire, semaine 50</span><button class="btn btn-small" type="button" data-sim>Télécharger</button></li>
           </ul>
+          <ul class="docs" id="l-docs" data-live hidden></ul>
         </section>
 
         <!-- Rentabilité -->
@@ -216,11 +241,11 @@
             <h2 id="t-bill">Facturation</h2>
             <p>Paiements et échéances</p>
           </div>
-          <ul class="billing">
+          <ul class="billing" data-demo>
             <li><span>Installation</span><span class="status ok">Réglée</span></li>
             <li><span>Abonnement mensuel</span><span>Prochain prélèvement : 1er janv. 2027</span></li>
           </ul>
-          <div class="table-wrap">
+          <div class="table-wrap" data-demo>
             <table class="invoices">
               <thead>
                 <tr><th scope="col">Facture</th><th scope="col">Date</th><th scope="col">Statut</th></tr>
@@ -232,11 +257,12 @@
               </tbody>
             </table>
           </div>
-          <p class="fine">Montants détaillés sur chaque facture (PDF).</p>
+          <p class="fine" data-demo>Montants détaillés sur chaque facture (PDF).</p>
+          <ul class="billing" id="l-bill" data-live hidden></ul>
         </section>
 
         <!-- Temps par brique -->
-        <section class="panel span-2" aria-labelledby="t-time">
+        <section class="panel span-2" aria-labelledby="t-time" data-demo>
           <div class="panel-head">
             <h2 id="t-time">Heures économisées par bloc</h2>
             <p>Heures économisées ce mois-ci</p>
@@ -256,13 +282,14 @@
             <h2 id="t-activity">Activité récente</h2>
             <p>Dernières 24 heures</p>
           </div>
-          <ul class="timeline">
+          <ul class="timeline" data-demo>
             <li><time>08:00</time><span>Rapport hebdomadaire envoyé à l'équipe</span></li>
             <li><time>09:14</time><span>12 emails entrants triés, 2 demandes qualifiées</span></li>
             <li><time>10:02</time><span>Fiche CRM créée pour un nouveau prospect</span></li>
             <li><time>14:30</time><span>Facture fournisseur saisie : 1 correction demandée</span></li>
             <li><time>16:45</time><span>Relance J+7 envoyée à un client</span></li>
           </ul>
+          <ul class="timeline" id="l-activity" data-live hidden></ul>
         </section>
 
         <!-- Support -->
@@ -276,12 +303,13 @@
         </section>
 
       </div>
+      </div>
     </div>
   </main>
 
   <footer class="site-footer site-footer--simple">
     <div class="container footer-simple">
-      <p>© 2026 fischer.. Données de démonstration.</p>
+      <p>© 2026 fischer.. <span data-demo>Données de démonstration.</span></p>
       <nav aria-label="Informations légales">
         <a href="mentions-legales.html">Mentions légales</a>
         <a href="confidentialite.html">Confidentialité</a>
@@ -291,5 +319,7 @@
   </footer>
 
   <script src="js/dashboard.js" defer></script>
+  <script src="js/vendor/supabase.js" defer></script>
+  <script src="js/espace-client.js" defer></script>
 </body>
 </html>
