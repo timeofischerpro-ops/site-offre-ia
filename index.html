@@ -162,44 +162,44 @@
       <div class="container">
         <div class="section-head section-head--center">
           <h2 id="t-changements">Ce qui change dans votre semaine</h2>
-          <p>Ce qui revient chaque semaine. Vous validez avant chaque envoi.</p>
         </div>
 
         <div class="bento">
 
           <article class="tile tile--wide">
-            <div class="tile-copy">
-              <h3>Devis et relances</h3>
-              <p>Le devis est rédigé à partir de chaque demande, envoyé après votre validation. Les relances partent à J+3, J+7 et J+14, et s'arrêtent à la signature.</p>
-            </div>
+            <h3>Devis et relances</h3>
             <div class="vg vg-timeline" aria-hidden="true">
               <ol>
                 <li><b>J0</b><span>Devis envoyé</span></li>
                 <li><b>J+3</b><span>Relance</span></li>
                 <li><b>J+7</b><span>Relance</span></li>
                 <li><b>J+14</b><span>Relance</span></li>
-                <li><b>Signé</b><span>Dossier client créé</span></li>
+                <li><b>Signé</b><span>Dossier créé</span></li>
               </ol>
+              <div class="say">
+                <span>Sans réponse, une relance part automatiquement.</span>
+                <span>Signé : les relances s'arrêtent.</span>
+                <span>Le dossier client est créé.</span>
+              </div>
             </div>
           </article>
 
           <article class="tile">
-            <div class="tile-copy">
-              <h3>Emails et demandes</h3>
-              <p>Chaque email est trié : demande de devis, question fréquente ou prospect. Un brouillon de réponse est prêt, à valider avant envoi.</p>
-            </div>
+            <h3>Emails et demandes</h3>
             <div class="vg vg-inbox" aria-hidden="true">
               <div class="mail"><i></i><span class="tag tag--a">Demande de devis</span></div>
               <div class="mail"><i></i><span class="tag tag--b">Question fréquente</span></div>
               <div class="mail"><i></i><span class="tag tag--c">Prospect qualifié</span></div>
+              <div class="say">
+                <span>Chaque email est trié par type.</span>
+                <span>Question fréquente : réponse automatique.</span>
+                <span>Demande de devis : brouillon prêt à valider.</span>
+              </div>
             </div>
           </article>
 
           <article class="tile">
-            <div class="tile-copy">
-              <h3>Facturation en brouillon</h3>
-              <p>Factures fournisseurs saisies, factures clients préparées en brouillon. Impayés relancés, export mensuel pour le comptable.</p>
-            </div>
+            <h3>Facturation en brouillon</h3>
             <div class="vg vg-invoice" aria-hidden="true">
               <div class="sheet">
                 <span class="sheet-title">Facture</span>
@@ -209,15 +209,17 @@
                 <span class="row"><em>Total</em><i></i></span>
                 <span class="scan"></span>
               </div>
-              <span class="ready">Brouillon prêt</span>
+              <span class="ready">Prêt à valider</span>
+              <div class="say">
+                <span>Les factures fournisseurs sont lues et saisies.</span>
+                <span>Brouillon client prêt, à valider avant émission.</span>
+                <span>Impayés relancés, export mensuel au comptable.</span>
+              </div>
             </div>
           </article>
 
           <article class="tile tile--wide">
-            <div class="tile-copy">
-              <h3>Suivi et dossiers clients</h3>
-              <p>Après chaque réunion : compte rendu, actions avec responsable et échéance, mail de suivi. Le dossier client est classé. Une fois le chantier terminé, la demande d'avis Google part seule.</p>
-            </div>
+            <h3>Suivi et dossiers clients</h3>
             <div class="vg vg-meeting" aria-hidden="true">
               <div class="note">
                 <span class="note-title">Réunion client</span>
@@ -229,21 +231,28 @@
                 <li>Trois tâches créées</li>
                 <li>Mail de suivi envoyé</li>
               </ul>
+              <div class="say">
+                <span>Après chaque réunion : compte rendu et actions.</span>
+                <span>Mail de suivi envoyé, dossier client classé.</span>
+                <span>Chantier terminé : la demande d'avis Google part.</span>
+              </div>
             </div>
           </article>
 
           <article class="tile tile--full">
-            <div class="tile-copy">
-              <h3>Point du matin</h3>
-              <p>Chaque matin, un email : devis en attente, emails urgents, rendez-vous du jour. Chaque semaine, un rapport : devis envoyés et signés, impayés, temps gagné.</p>
-            </div>
-            <div class="vg vg-chart" aria-hidden="true">
-              <svg viewBox="0 0 240 110" preserveAspectRatio="none">
-                <path class="grid" d="M0 30H240M0 60H240M0 90H240"/>
-                <path class="line" d="M0 78 L40 64 L80 70 L120 44 L160 50 L200 30 L240 72"/>
-                <path class="alert-dot" d="M240 72h0"/>
-              </svg>
-              <span class="alert">3 devis en attente depuis 7 jours</span>
+            <h3>Point du matin</h3>
+            <div class="vg vg-digest" aria-hidden="true">
+              <div class="digest">
+                <p class="digest-head">Exemple d'email du matin</p>
+                <div class="digest-row"><span>Devis en attente</span><b>3</b></div>
+                <div class="digest-row"><span>Emails urgents</span><b>2</b></div>
+                <div class="digest-row"><span>Rendez-vous aujourd'hui</span><b>1</b></div>
+              </div>
+              <div class="say">
+                <span>Chaque matin, un seul email.</span>
+                <span>Chaque semaine, un rapport : devis envoyés et signés, impayés, temps gagné.</span>
+                <span>Inclus dans chaque abonnement.</span>
+              </div>
             </div>
           </article>
         </div>

@@ -1085,7 +1085,7 @@ svg {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  min-height: 360px;
+  min-height: 0;
   padding: 28px;
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
@@ -1130,21 +1130,14 @@ svg {
   font-size: 1.3rem;
 }
 
-.tile-copy p {
-  max-width: 46ch;
-  margin: 0;
-  font-size: 0.98rem;
-  color: var(--ink-soft);
-}
-
 .vg {
   position: relative;
   display: flex;
   flex: 1;
   align-items: center;
   justify-content: center;
-  min-height: 180px;
-  padding: 22px;
+  min-height: 220px;
+  padding: 22px 22px 60px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background:
@@ -1225,7 +1218,7 @@ svg {
   font-weight: 600;
 }
 
-.vg-timeline span {
+.vg-timeline li span {
   color: var(--muted);
 }
 
@@ -1351,10 +1344,14 @@ svg {
   60%, 100% { transform: translateY(190px); }
 }
 
+.vg-invoice .sheet {
+  margin-top: 26px;
+}
+
 .ready {
   position: absolute;
-  right: 18px;
-  bottom: 18px;
+  right: 14px;
+  top: 14px;
   padding: 5px 12px;
   border-radius: 999px;
   background: var(--green);
@@ -1450,140 +1447,77 @@ svg {
 .checks li:nth-child(2)::before { animation-delay: 0.9s; }
 .checks li:nth-child(3)::before { animation-delay: 1.8s; }
 
-/* Vignette : dossier */
-.vg-folder {
-  justify-content: space-around;
-  gap: 18px;
+/* Légende animée : une phrase par étape, qui change au fil de la boucle */
+.say {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  display: grid;
+  min-height: 2.7em;
+  align-content: end;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
 }
 
-.vg-folder ul {
-  position: relative;
+.say span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  animation: say 9s var(--ease) infinite;
 }
 
-.vg-folder li {
-  position: relative;
+.say span:nth-child(2) { animation-delay: 3s; }
+.say span:nth-child(3) { animation-delay: 6s; }
+
+@keyframes say {
+  0% { opacity: 0; transform: translateY(4px); }
+  5%, 30% { opacity: 1; transform: none; }
+  36%, 100% { opacity: 0; transform: translateY(-4px); }
+}
+
+/* Vignette : email du matin */
+.digest {
+  width: 100%;
+  max-width: 340px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: #fff;
+  box-shadow: 0 14px 30px -20px rgba(11, 18, 32, 0.35);
+}
+
+.digest-head {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.digest-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 0 6px 28px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
   font-weight: 500;
-  animation: appear 7s var(--ease) infinite;
+  animation: appear 9s var(--ease) infinite;
 }
 
-.vg-folder li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  width: 18px;
-  height: 13px;
-  border-radius: 3px;
-  background: #94a3b8;
-}
+.digest-row:nth-child(3) { animation-delay: 0.8s; }
+.digest-row:nth-child(4) { animation-delay: 1.6s; }
 
-.vg-folder li:not(.root) {
-  margin-left: 26px;
-}
-
-.vg-folder li:not(.root)::after {
-  content: "";
-  position: absolute;
-  left: -16px;
-  top: 0;
-  width: 12px;
-  height: 50%;
-  border: solid var(--line-strong);
-  border-width: 0 0 2px 2px;
-  border-bottom-left-radius: 4px;
-}
-
-.vg-folder .root {
-  font-weight: 700;
-  animation: none;
-}
-
-.vg-folder .root::before {
-  background: var(--green);
-}
-
-.vg-folder li:nth-child(2) { animation-delay: 0.6s; }
-.vg-folder li:nth-child(3) { animation-delay: 1.2s; }
-.vg-folder li:nth-child(4) { animation-delay: 1.8s; }
-
-@keyframes appear {
-  0%, 6% { opacity: 0; transform: translateX(-6px); }
-  12%, 86% { opacity: 1; transform: none; }
-  94%, 100% { opacity: 0; }
-}
-
-.welcome {
-  padding: 8px 14px;
+.digest-row b {
+  min-width: 26px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: var(--green-tint);
   color: var(--green-dark);
-  font-weight: 600;
-  white-space: nowrap;
-  animation: pop 7s var(--ease) infinite;
-}
-
-/* Vignette : indicateurs */
-.vg-chart {
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-end;
-}
-
-.vg-chart svg {
-  width: 100%;
-  height: 120px;
-  overflow: visible;
-}
-
-.vg-chart .grid {
-  stroke: #dbe1e8;
-  stroke-width: 1;
-  fill: none;
-}
-
-.vg-chart .line {
-  fill: none;
-  stroke: var(--green);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  stroke-dasharray: 1600;
-  stroke-dashoffset: 1600;
-  animation: draw 6s var(--ease) infinite;
-}
-
-.alert-dot {
-  fill: none;
-  stroke: #f59e0b;
-  stroke-width: 10;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pop 6s var(--ease) infinite;
-}
-
-@keyframes draw {
-  0% { stroke-dashoffset: 1600; opacity: 1; }
-  50%, 90% { stroke-dashoffset: 0; opacity: 1; }
-  100% { stroke-dashoffset: 0; opacity: 0; }
-}
-
-.alert {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: #fef3c7;
-  color: #92400e;
-  font-size: 0.76rem;
-  font-weight: 600;
-  animation: pop 6s var(--ease) infinite;
+  font-size: 0.8rem;
+  text-align: center;
 }
 
 /* Configurateur */
@@ -3409,10 +3343,10 @@ svg {
   }
 
   .vg {
-    padding: 18px 14px;
+    padding: 18px 14px 58px;
   }
 
-  .vg-timeline span {
+  .vg-timeline li span {
     font-size: 0.72rem;
   }
 
@@ -3426,10 +3360,6 @@ svg {
 
   .arrow {
     transform: rotate(90deg);
-  }
-
-  .vg-folder {
-    flex-direction: column;
   }
 
   .bricks {
@@ -3519,7 +3449,7 @@ svg {
     display: none;
   }
 
-  .bento .vg-timeline span {
+  .bento .vg-timeline li span {
     font-size: 0.64rem;
     letter-spacing: -0.01em;
   }
@@ -3548,8 +3478,13 @@ svg {
     transition-delay: 0s !important;
   }
 
-  .vg-chart .line {
-    stroke-dashoffset: 0;
+  .say span {
+    animation: none;
+    opacity: 0;
+  }
+
+  .say span:first-child {
+    opacity: 1;
   }
 }
 
