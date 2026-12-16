@@ -2768,24 +2768,6 @@ svg {
 }
 
 /* ---------- Responsive ---------- */
-/* ---------- Accueil : lien secondaire ---------- */
-.hero-alt {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 8px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.78);
-  text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.3);
-  text-underline-offset: 5px;
-}
-
-.hero-alt:hover {
-  color: #fff;
-  text-decoration-color: var(--emerald);
-}
-
 /* ---------- Tarifs : ce qui fait varier le montant ---------- */
 .price-factors {
   margin-top: 8px;
@@ -2941,21 +2923,6 @@ svg {
 .not-list strong {
   display: block;
   color: var(--ink);
-}
-
-/* ---------- Pied de page : contact ---------- */
-.footer-brand .footer-contact {
-  margin-top: 18px;
-  line-height: 1.9;
-}
-
-.footer-contact a {
-  color: #fff;
-  text-decoration: none;
-}
-
-.footer-contact a:hover {
-  text-decoration: underline;
 }
 
 /* ---------- Barre d'action mobile ---------- */
@@ -3152,7 +3119,7 @@ svg {
     right: 12px;
     bottom: calc(12px + env(safe-area-inset-bottom));
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding: 8px;
     border: 1px solid var(--night-line);
