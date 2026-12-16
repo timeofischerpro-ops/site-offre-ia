@@ -1098,6 +1098,10 @@ svg {
   grid-column: span 2;
 }
 
+.tile--full {
+  grid-column: 1 / -1;
+}
+
 .tile::before {
   content: "";
   position: absolute;
