@@ -8,7 +8,7 @@
      - contactEmail : adresse de secours affichée et utilisée pour le mailto.
      ------------------------------------------------------------------ */
   var CONFIG = {
-    endpoint: 'https://hook.eu1.make.com/t52oef91f1ogouveum6l6q3s44egywn5',
+    endpoint: '',
     contactEmail: 'contact@exemple.fr'
   };
 
@@ -359,7 +359,7 @@
     setStatus("Votre messagerie s'ouvre avec votre demande pré-remplie. Si rien ne se passe, écrivez à " + CONFIG.contactEmail + '.', 'success');
   }
 
-  // Les noms de champs correspondent aux colonnes du fichier prospects.
+  // Reçu par apps-script/prospects.gs, qui ajoute la ligne au Google Sheet « Fichier prospects ».
   async function sendToEndpoint(data) {
     var payload = {
       nom: data.nom,
@@ -383,17 +383,20 @@
       date: new Date().toISOString()
     };
 
+    // Google Apps Script : le type text/plain évite la requête de pré-vérification (CORS).
     var response = await fetch(CONFIG.endpoint, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
 
     if (!response.ok) {
       throw new Error('HTTP ' + response.status);
+    }
+
+    var result = await response.json();
+    if (!result || !result.ok) {
+      throw new Error('Refusé');
     }
   }
 
