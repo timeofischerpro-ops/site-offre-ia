@@ -13,18 +13,23 @@ var ENTETES = [
   'Entreprise', 'Métier', 'Ville', 'Salariés', 'Cible', 'Canal', 'Bloc visé', 'Statut',
   'Premier contact', 'Relance', 'Douleur identifiée', 'Notes', 'Contact', 'Email', 'Téléphone'
 ];
-var STATUTS = ['Nouveau', 'À contacter', 'Contacté', 'Diagnostic fait', 'Devis envoyé', 'Pilote', 'Client', 'Perdu'];
+var STATUTS = ['À contacter', 'Contacté', 'Diagnostic prévu', 'Diagnostic fait', 'Devis envoyé', 'Pilote', 'Client', 'Perdu'];
+var CIBLES = ['Artisan bâtiment', 'Artisan services', 'TPE de services', 'Autre'];
+var CANAUX = ['Terrain', 'Réseau', 'Email', 'LinkedIn', 'Google Maps', 'Site web'];
+var BLOCS = ['Devis et ventes', 'Emails et leads', 'Facturation et compta', 'Réunions et suivi', 'Documents et onboarding', 'Pilotage et suivi'];
 
 /** À lancer une seule fois, à la main. */
 function installer() {
   var classeur = SpreadsheetApp.getActiveSpreadsheet();
   var feuille = classeur.getSheetByName(ONGLET) || classeur.getActiveSheet().setName(ONGLET);
-  feuille.getRange(1, 1, 1, ENTETES.length).setValues([ENTETES]).setFontWeight('bold');
+  feuille.getRange(1, 1, 1, ENTETES.length).setValues([ENTETES]).setFontWeight('bold').setBackground('#f3f3f3');
   feuille.setFrozenRows(1);
   feuille.getRange('I2:J1000').setNumberFormat('dd/MM/yyyy');
-  feuille.getRange('H2:H1000').setDataValidation(
-    SpreadsheetApp.newDataValidation().requireValueInList(STATUTS, true).setAllowInvalid(true).build()
-  );
+  [['E', CIBLES], ['F', CANAUX], ['G', BLOCS], ['H', STATUTS]].forEach(function (c) {
+    feuille.getRange(c[0] + '2:' + c[0] + '1000').setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(c[1], true).setAllowInvalid(true).build()
+    );
+  });
   feuille.getRange('K2:L1000').setWrap(true);
   feuille.setColumnWidths(1, 8, 130);
   feuille.setColumnWidth(11, 320);
@@ -105,7 +110,10 @@ function jourOuvreSuivant(date) {
 }
 
 function construireLigne(d, maintenant) {
-  var cible = nettoyer(d.cible, 160).split(' (')[0];
+  var brut = nettoyer(d.cible, 160);
+  var cible = /^Artisan du bâtiment/.test(brut) ? 'Artisan bâtiment'
+    : /^Artisan de services/.test(brut) ? 'Artisan services'
+    : /^TPE de services/.test(brut) ? 'TPE de services' : 'Autre';
   var notes = [
     d.priorite ? 'Priorité : ' + nettoyer(d.priorite, 80) : '',
     d.volume_devis ? 'Devis par semaine : ' + nettoyer(d.volume_devis, 40) : '',
@@ -115,7 +123,7 @@ function construireLigne(d, maintenant) {
     d.premier_echange ? 'Premier échange : ' + nettoyer(d.premier_echange, 40) : ''
   ].filter(Boolean).join('\n');
   var contact = nettoyer(d.nom, 120) + (d.fonction ? ' (' + nettoyer(d.fonction, 120) + ')' : '');
-  var offre = nettoyer(d.offre, 600).replace(/\s*—\s*Chiffrage sur devis$/, '');
+  var offre = nettoyer(d.offre, 600).replace(/\s*—\s*Chiffrage sur devis$/, '').replace('Réunions et suivi client', 'Réunions et suivi');
   return [
     nettoyer(d.entreprise, 160),            // Entreprise
     '',                                     // Métier (à préciser au premier contact)
@@ -124,7 +132,7 @@ function construireLigne(d, maintenant) {
     cible,                                  // Cible
     'Site web',                             // Canal
     offre,                                  // Bloc visé
-    'Nouveau',                              // Statut
+    'À contacter',                          // Statut
     maintenant,                             // Premier contact
     jourOuvreSuivant(maintenant),           // Relance
     nettoyer(d.besoin, 2000),               // Douleur identifiée
