@@ -1136,8 +1136,8 @@ svg {
   flex: 1;
   align-items: center;
   justify-content: center;
-  min-height: 220px;
-  padding: 22px 22px 60px;
+  min-height: 200px;
+  padding: 22px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background:
@@ -1446,37 +1446,6 @@ svg {
 
 .checks li:nth-child(2)::before { animation-delay: 0.9s; }
 .checks li:nth-child(3)::before { animation-delay: 1.8s; }
-
-/* Légende animée : une phrase par étape, qui change au fil de la boucle */
-.say {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 14px;
-  display: grid;
-  min-height: 2.7em;
-  align-content: end;
-  text-align: center;
-  font-size: 0.86rem;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--ink);
-}
-
-.say span {
-  grid-area: 1 / 1;
-  opacity: 0;
-  animation: say 9s var(--ease) infinite;
-}
-
-.say span:nth-child(2) { animation-delay: 3s; }
-.say span:nth-child(3) { animation-delay: 6s; }
-
-@keyframes say {
-  0% { opacity: 0; transform: translateY(4px); }
-  5%, 30% { opacity: 1; transform: none; }
-  36%, 100% { opacity: 0; transform: translateY(-4px); }
-}
 
 /* Vignette : email du matin */
 .digest {
@@ -3327,7 +3296,7 @@ svg {
   }
 
   .vg {
-    padding: 18px 14px 58px;
+    padding: 18px 14px;
   }
 
   .vg-timeline li span {
@@ -3462,14 +3431,6 @@ svg {
     transition-delay: 0s !important;
   }
 
-  .say span {
-    animation: none;
-    opacity: 0;
-  }
-
-  .say span:first-child {
-    opacity: 1;
-  }
 }
 
 
