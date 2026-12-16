@@ -1,6 +1,6 @@
 # Réception des demandes du site dans un Google Sheet
 
-> Voie optionnelle : aujourd'hui le formulaire envoie un email via FormSubmit et une tâche planifiée recopie les demandes dans le Google Sheet. Cette application web remplace les deux, en direct.
+> Voie non utilisée pour l'instant : le formulaire envoie les demandes à Formspree, par email. Cette application web est une alternative pour recevoir les demandes directement dans le Google Sheet.
 
 Le site est statique : le formulaire envoie ses données à une application web Google Apps Script,
 qui ajoute une ligne dans le Google Sheet « Fichier prospects » et prévient par email.

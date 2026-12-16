@@ -3,15 +3,12 @@
 
   /* ------------------------------------------------------------------
      Configuration
-     - endpoint : URL qui reçoit la demande en JSON. Par défaut FormSubmit
-                  (envoie un email au propriétaire, sans serveur). Peut être
-                  remplacé par une application web Google Apps Script
-                  (apps-script/prospects.gs) ou un webhook. Vide = ouverture
-                  de la messagerie.
+     - endpoint : URL qui reçoit la demande en JSON (Formspree par défaut).
+                  Vide = ouverture de la messagerie.
      - contactEmail : adresse de secours affichée et utilisée pour le mailto.
      ------------------------------------------------------------------ */
   var CONFIG = {
-    endpoint: 'https://formsubmit.co/ajax/timeo.fischer.pro@gmail.com',
+    endpoint: 'https://formspree.io/f/xbgykyvd',
     contactEmail: 'timeo.fischer.pro@gmail.com'
   };
 
@@ -386,19 +383,18 @@
       date: new Date().toISOString()
     };
 
-    // FormSubmit : objet et présentation de l'email reçu par le propriétaire.
-    var isFormSubmit = /^https:\/\/formsubmit\.co\//.test(CONFIG.endpoint);
-    if (isFormSubmit) {
+    // Formspree : l'email reçu porte cet objet et permet de répondre directement au client.
+    var isFormspree = /^https:\/\/formspree\.io\//.test(CONFIG.endpoint);
+    if (isFormspree) {
       payload._subject = 'Nouvelle demande de devis - ' + payload.entreprise;
-      payload._template = 'table';
-      payload._captcha = 'false';
+      payload._replyto = payload.email;
     }
 
     // Google Apps Script (text/plain : pas de requête de pré-vérification CORS) ou JSON.
     var isGoogle = /^https:\/\/script\.google(usercontent)?\.com\//.test(CONFIG.endpoint);
     var response = await fetch(CONFIG.endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': isGoogle ? 'text/plain;charset=utf-8' : 'application/json' },
+      headers: { 'Content-Type': isGoogle ? 'text/plain;charset=utf-8' : 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(payload)
     });
 
@@ -406,10 +402,9 @@
       throw new Error('HTTP ' + response.status);
     }
 
-    if (isGoogle || isFormSubmit) {
+    if (isGoogle) {
       var result = await response.json();
-      var accepted = isGoogle ? result && result.ok : result && String(result.success) === 'true';
-      if (!accepted) {
+      if (!result || !result.ok) {
         throw new Error('Refusé');
       }
     }
