@@ -5,7 +5,7 @@
   var SUPABASE_URL = 'https://bfjpvconvhwrcrbvfcfn.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmanB2Y29udmh3cmNyYnZmY2ZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDM2NDIsImV4cCI6MjExMzAxOTY0Mn0.3kOsMnbYO01WZGfuEMCkdDkhtIvq_tH6N42q-Jb6nx8';
 
-  var DEUX_JOURS = 2 * 24 * 3600 * 1000;
+  var QUATRE_JOURS = 4 * 24 * 3600 * 1000;
   var $ = function (id) { return document.getElementById(id); };
   var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   var fmtEur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
@@ -29,15 +29,15 @@
   function fail(msg) { var e = $('admin-error'); e.textContent = msg; e.hidden = false; }
   function moment(iso) { return iso ? fmtMoment.format(new Date(iso)) : 'Jamais'; }
 
-  // Un client est « à vérifier » si : pas d'automatisation, une en erreur, ou une active sans passage depuis 2 jours.
+  // Un client est « à vérifier » si : pas d'automatisation, une en erreur, ou une active sans passage depuis 4 jours.
   function diagnostic(autos) {
     if (!autos.length) return { alerte: true, raison: 'Aucune automatisation enregistrée' };
     var erreurs = autos.filter(function (a) { return a.statut === 'erreur'; });
     if (erreurs.length) return { alerte: true, raison: erreurs.length + ' automatisation(s) en erreur' };
     var anciennes = autos.filter(function (a) {
-      return a.statut === 'actif' && (!a.dernier_passage || Date.now() - new Date(a.dernier_passage).getTime() > DEUX_JOURS);
+      return a.statut === 'actif' && (!a.dernier_passage || Date.now() - new Date(a.dernier_passage).getTime() > QUATRE_JOURS);
     });
-    if (anciennes.length) return { alerte: true, raison: anciennes.length + ' sans passage depuis 2 jours' };
+    if (anciennes.length) return { alerte: true, raison: anciennes.length + ' sans passage depuis 4 jours' };
     return { alerte: false, raison: 'Tout tourne normalement' };
   }
 
