@@ -1905,20 +1905,55 @@ svg {
   margin: 32px 0 24px;
 }
 
-.price-terms div {
-  padding: 20px 0;
+.price-terms {
   border-top: 1px solid var(--line-strong);
 }
 
-.price-terms dt {
-  margin-bottom: 4px;
+.price-item {
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.price-item summary {
+  position: relative;
+  padding: 20px 44px 20px 0;
   font-family: var(--font-display);
   font-size: 1.12rem;
   font-weight: 600;
+  list-style: none;
+  cursor: pointer;
 }
 
-.price-terms dd {
-  margin: 0;
+.price-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.price-item summary::before,
+.price-item summary::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+  transition: transform 0.3s var(--ease);
+}
+
+.price-item summary::after {
+  transform: rotate(90deg);
+}
+
+.price-item[open] summary::after {
+  transform: rotate(0deg);
+}
+
+.price-item summary:hover {
+  color: var(--green-dark);
+}
+
+.price-item p {
+  margin: 0 0 20px;
   color: var(--ink-soft);
 }
 
