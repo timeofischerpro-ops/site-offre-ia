@@ -722,3 +722,27 @@
 .is-live .timeline time {
   white-space: nowrap;
 }
+
+.login-links {
+  margin: 14px 0 0;
+  text-align: center;
+}
+
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #0a7d57;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.login-card .link-btn {
+  width: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #0a7d57;
+  font-weight: 500;
+}

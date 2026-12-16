@@ -61,6 +61,47 @@
     });
   });
 
+  // Mot de passe oublié : lien envoyé par email, puis nouveau mot de passe.
+  $('forgot').addEventListener('click', function () {
+    var email = document.querySelector('#login-form input[name=email]').value.trim();
+    if (!email) {
+      $('login-msg').textContent = 'Saisissez d\'abord votre email.';
+      return;
+    }
+    db.auth.resetPasswordForEmail(email, {
+      redirectTo: 'https://timeofischerpro-ops.github.io/site-offre-ia/espace-client.html'
+    });
+    $('login-msg').textContent = 'Si un compte existe pour cet email, un lien de réinitialisation vient d\'être envoyé.';
+  });
+
+  db.auth.onAuthStateChange(function (event, session) {
+    if (event === 'PASSWORD_RECOVERY') {
+      $('login').hidden = true;
+      $('reset').hidden = false;
+    }
+  });
+
+  $('reset-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, btn = f.querySelector('button');
+    $('reset-msg').textContent = '';
+    if (f.password.value.length < 8) {
+      $('reset-msg').textContent = 'Le mot de passe doit contenir au moins 8 caractères.';
+      return;
+    }
+    btn.disabled = true;
+    db.auth.updateUser({ password: f.password.value }).then(function (r) {
+      btn.disabled = false;
+      if (r.error || !r.data || !r.data.user) {
+        $('reset-msg').textContent = 'Lien expiré ou mot de passe refusé. Refaites une demande de réinitialisation.';
+        return;
+      }
+      f.password.value = '';
+      $('reset').hidden = true;
+      enter(r.data.user);
+    });
+  });
+
   $('logout').addEventListener('click', function (e) {
     e.preventDefault();
     db.auth.signOut().then(function () { window.location.reload(); });

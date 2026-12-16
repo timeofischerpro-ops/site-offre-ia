@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vue admin | fischer.</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f3f5f7">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="site-header site-header--solid">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="wordmark">fischer<span class="wordmark-dot">.</span></span>
+      </a>
+      <span class="who">Vue admin</span>
+      <a class="back-link" href="#" id="logout" hidden>Se déconnecter</a>
+    </div>
+  </header>
+
+  <main class="dash" id="contenu">
+    <div class="container">
+
+      <section class="login" id="login" aria-labelledby="t-login" hidden>
+        <div class="login-card">
+          <h1 id="t-login">Vue admin</h1>
+          <p>Réservé à l'éditeur.</p>
+          <form id="login-form" novalidate>
+            <label>Email
+              <input type="email" name="email" autocomplete="username" required>
+            </label>
+            <label>Mot de passe
+              <input type="password" name="password" autocomplete="current-password" required>
+            </label>
+            <button type="submit">Se connecter</button>
+            <p class="login-msg" id="login-msg" role="alert"></p>
+          </form>
+        </div>
+      </section>
+
+      <p class="live-error" id="admin-error" role="alert" hidden></p>
+
+      <section class="dash-head" id="admin-head" hidden>
+        <p class="dash-kicker">Vue admin</p>
+        <h1>Clients et automatisations</h1>
+        <p class="dash-sub">Vérifiez ici que les automatisations tournent et que les données s'affichent bien chez chaque client.</p>
+      </section>
+
+      <div class="dash-grid" id="admin-grid" hidden>
+
+        <section class="panel span-2" aria-labelledby="t-clients">
+          <div class="panel-head">
+            <h2 id="t-clients">Clients</h2>
+            <p id="clients-count"></p>
+          </div>
+          <div class="table-wrap">
+            <table class="auto-table">
+              <thead>
+                <tr><th scope="col">Entreprise</th><th scope="col">Automatisations</th><th scope="col">Dernier passage</th><th scope="col" class="num"> </th></tr>
+              </thead>
+              <tbody id="clients-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel span-2" id="detail" aria-labelledby="t-detail" hidden>
+          <div class="panel-head">
+            <h2 id="t-detail">Dossier</h2>
+            <p id="detail-sub"></p>
+          </div>
+          <h3 class="detail-h">Automatisations</h3>
+          <ul class="billing" id="d-auto"></ul>
+          <h3 class="detail-h">Emails triés par semaine</h3>
+          <ul class="billing" id="d-emails"></ul>
+          <h3 class="detail-h">Factures</h3>
+          <ul class="billing" id="d-bill"></ul>
+          <h3 class="detail-h">Documents</h3>
+          <ul class="docs" id="d-docs"></ul>
+          <h3 class="detail-h">Activité récente</h3>
+          <ul class="timeline" id="d-activity"></ul>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer site-footer--simple">
+    <div class="container footer-simple">
+      <p>© 2026 fischer.</p>
+    </div>
+  </footer>
+
+  <script src="js/vendor/supabase.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</body>
+</html>
