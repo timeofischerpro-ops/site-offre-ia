@@ -1,5 +1,7 @@
 # Réception des demandes du site dans un Google Sheet
 
+> Voie alternative, non utilisée aujourd'hui : le formulaire envoie actuellement ses demandes à un webhook Make (file d'attente recopiée dans le Google Sheet).
+
 Le site est statique : le formulaire envoie ses données à une application web Google Apps Script,
 qui ajoute une ligne dans le Google Sheet « Fichier prospects » et prévient par email.
 Aucun service tiers (pas de Make), aucune limite de file d'attente.
