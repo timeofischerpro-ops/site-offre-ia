@@ -2534,6 +2534,27 @@ svg {
   color: var(--error);
 }
 
+/* ---------- Services : encart inclus dans chaque abonnement ---------- */
+.included-note {
+  margin: 0 0 32px;
+  padding: 18px 22px;
+  border: 1px solid #b7e4cf;
+  border-left: 4px solid var(--green);
+  border-radius: var(--radius-md);
+  background: var(--green-tint);
+}
+
+.included-note p {
+  margin: 0;
+  color: var(--ink);
+}
+
+/* ---------- Services : note de bas de grille ---------- */
+.services-note {
+  margin-top: 28px;
+  max-width: 72ch;
+}
+
 /* ---------- Pied de page ---------- */
 .site-footer {
   padding: 72px 0 36px;
