@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Vidéo 3D</title>
+<style>
+/* Police : remplacer par celle de la marque si besoin (fichier local, pas de CDN). */
+@font-face{font-family:"BG";src:url("bricolage-grotesque.woff2") format("woff2");font-weight:200 800;font-display:block;}
+html,body{margin:0;padding:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;font-family:"BG",sans-serif;color:#1d1a24}
+#stage canvas{position:absolute;left:0;top:0}
+/* Zones sûres 9:16 (TikTok/Reels) : éviter le texte en haut (0–220 px), à droite (> 940 px) et en bas (> 1700 px). */
+.ui{position:absolute;opacity:0;box-sizing:border-box}
+.card{background:#fbf7f0;border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.45);padding:40px 44px}
+.card h2{margin:0 0 22px;font-size:50px;font-weight:800;letter-spacing:-.5px}
+.row{display:flex;align-items:center;gap:22px;font-size:38px;font-weight:600;padding:16px 0;border-bottom:3px solid #ece4d6;color:#2b2636}
+.row:last-child{border-bottom:none}
+.box{width:44px;height:44px;border-radius:10px;border:4px solid #5B4A7A;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:34px;color:#FF5A1F;font-weight:800}
+.pill{position:absolute;opacity:0;background:#1d1a24;color:#fff;border-radius:60px;padding:22px 40px;font-size:42px;font-weight:700;box-shadow:0 14px 40px rgba(0,0,0,.4);white-space:nowrap}
+.pill.ok{background:#2e9d6a}
+.pill.hot{background:#FF5A1F}
+.big{position:absolute;opacity:0;left:0;right:0;text-align:center;color:#fff;font-size:120px;font-weight:800;line-height:1.05;letter-spacing:-2px;text-shadow:0 8px 30px rgba(0,0,0,.7);padding:0 70px}
+#sub{position:absolute;left:60px;right:140px;top:1470px;text-align:center;color:#fff;font-size:64px;font-weight:800;line-height:1.28;text-shadow:0 6px 26px rgba(0,0,0,.85);letter-spacing:-.5px}
+#sub span{opacity:0;display:inline-block;margin:0 9px 0 0}
+#sub span.on{opacity:1}
+#sub span.k{color:#FF7A3D}
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- Surcouches : une div par carte / pastille / titre, pilotée par main.js -->
+  <div id="carte1" class="ui card" style="left:120px;top:300px;width:840px;">
+    <h2>Titre de la carte</h2>
+    <div class="row"><span class="box">✓</span>Première ligne</div>
+    <div class="row"><span id="c2" class="box"></span>Deuxième ligne</div>
+  </div>
+  <div id="pastille" class="pill ok" style="left:300px;top:640px">Validé</div>
+  <div id="titre" class="big" style="top:280px">Titre final.</div>
+  <div id="sub"></div>
+</div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","lib3d":"./lib3d.js"}}</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

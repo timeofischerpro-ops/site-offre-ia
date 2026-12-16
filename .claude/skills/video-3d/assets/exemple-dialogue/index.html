@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Automatisation IA — dialogue</title>
+<style>
+@font-face{font-family:"NU";src:url("nunito.woff2") format("woff2");font-weight:200 1000;font-display:block;}
+html,body{margin:0;padding:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;font-family:"NU",sans-serif;color:#fff}
+#stage canvas{position:absolute;left:0;top:0}
+
+/* Sous-titres : phrase entière, blanc, en haut (comme la référence) */
+#sub{position:absolute;left:70px;right:70px;top:286px;text-align:center;font-size:58px;font-weight:800;line-height:1.18;
+  text-shadow:0 3px 0 rgba(0,0,0,.35),0 4px 22px rgba(0,0,0,.75);letter-spacing:-.2px;transform-origin:50% 50%}
+
+/* Blocs mystère puis numérotés */
+.q{position:absolute;width:150px;height:150px;perspective:700px;opacity:0}
+.q .in{position:absolute;inset:0;transform-style:preserve-3d}
+.q .f,.q .b{position:absolute;inset:0;border-radius:22px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;font-weight:900}
+.q .f{background:rgba(18,14,26,.88);border:6px dashed rgba(255,255,255,.92);font-size:92px;color:#fff;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.q .b{background:linear-gradient(#FFD34D,#F7B21E);border:6px solid #E0820F;color:#3a2203;font-size:92px;transform:rotateY(180deg);box-sizing:border-box;
+  box-shadow:inset 0 -10px 0 rgba(160,80,0,.35),inset 0 8px 0 rgba(255,255,255,.35),0 10px 30px rgba(0,0,0,.45)}
+.q .ck{position:absolute;right:-12px;top:-12px;width:46px;height:46px;border-radius:50%;background:#2fbf71;color:#fff;font-size:32px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;opacity:0;box-shadow:0 4px 12px rgba(0,0,0,.4);transform:translateZ(1px)}
+
+/* Carte « bloc » : sombre, bord jaune lumineux */
+.card{position:absolute;left:140px;top:600px;width:800px;height:540px;box-sizing:border-box;border-radius:36px;opacity:0;
+  background:linear-gradient(180deg,rgba(26,20,36,.94),rgba(12,9,18,.96));border:5px solid #FFC83D;
+  box-shadow:0 0 0 2px rgba(255,200,61,.25),0 0 46px rgba(255,190,50,.55),0 30px 70px rgba(0,0,0,.6);transform-origin:50% 0%}
+.card .pill{position:absolute;left:30px;top:28px;display:flex;align-items:center;gap:16px}
+.card .pill b{background:#FFC83D;color:#2a1a02;font-size:44px;font-weight:900;border-radius:40px;padding:4px 26px}
+.card .pill span{font-size:34px;font-weight:800;color:#fff;opacity:.9}
+.card .bar{position:absolute;left:22px;right:22px;bottom:22px;height:96px;border-radius:24px;background:rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:center;font-size:50px;font-weight:900;letter-spacing:-.3px}
+.card .zone{position:absolute;left:30px;right:30px;top:112px;bottom:130px}
+.it{position:absolute;opacity:0;display:flex;align-items:center;gap:16px;font-size:36px;font-weight:800;white-space:nowrap}
+.tag{background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.25);border-radius:18px;padding:8px 22px;font-size:34px;font-weight:800}
+.ok{background:#2fbf71;border-color:#2fbf71;color:#fff}
+.hot{background:#FF5A3C;border-color:#FF5A3C;color:#fff}
+.yl{background:#FFC83D;border-color:#FFC83D;color:#2a1a02}
+.lbl{font-size:30px;font-weight:800;color:#fff;opacity:.92;text-align:center}
+.stamp{border:5px solid #2fbf71;color:#2fbf71;border-radius:12px;padding:2px 16px;font-size:30px;font-weight:900;transform:rotate(-12deg);background:rgba(10,30,20,.6)}
+.line{position:absolute;height:6px;border-radius:3px;background:rgba(255,255,255,.35);transform-origin:0 50%}
+.chk{width:50px;height:50px;border-radius:12px;border:4px solid rgba(255,255,255,.6);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:36px;color:#2fbf71;font-weight:900}
+.chk.on{border-color:#2fbf71;background:rgba(47,191,113,.15)}
+.barc{position:absolute;bottom:0;width:58px;border-radius:10px 10px 4px 4px;background:#FFC83D;transform-origin:50% 100%}
+.big30{font-size:150px;font-weight:900;color:#FFC83D;letter-spacing:-4px;text-shadow:0 0 40px rgba(255,200,61,.5)}
+.btn{background:#FFC83D;color:#2a1a02;border-radius:26px;padding:22px 60px;font-size:50px;font-weight:900;box-shadow:inset 0 -8px 0 rgba(150,80,0,.4)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="cards"></div>
+  <div id="blocks"></div>
+  <div id="sub"></div>
+</div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/","lib3d":"./lib3d.js"}}</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
