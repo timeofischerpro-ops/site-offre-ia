@@ -383,15 +383,23 @@
       date: new Date().toISOString()
     };
 
-    // Webhook Make : la demande est mise en file d'attente, puis recopiée dans le Google Sheet « Prospect ».
+    // Google Apps Script (text/plain : pas de requête de pré-vérification CORS) ou webhook Make (JSON).
+    var isGoogle = /^https:\/\/script\.google(usercontent)?\.com\//.test(CONFIG.endpoint);
     var response = await fetch(CONFIG.endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': isGoogle ? 'text/plain;charset=utf-8' : 'application/json' },
       body: JSON.stringify(payload)
     });
 
     if (!response.ok) {
       throw new Error('HTTP ' + response.status);
+    }
+
+    if (isGoogle) {
+      var result = await response.json();
+      if (!result || !result.ok) {
+        throw new Error('Refusé');
+      }
     }
   }
 

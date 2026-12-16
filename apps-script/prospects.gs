@@ -18,7 +18,14 @@ var CIBLES = ['Artisan bâtiment', 'Artisan services', 'TPE de services', 'Autre
 var CANAUX = ['Terrain', 'Réseau', 'Email', 'LinkedIn', 'Google Maps', 'Site web'];
 var BLOCS = ['Devis et ventes', 'Emails et leads', 'Facturation et compta', 'Réunions et suivi', 'Documents et onboarding', 'Pilotage et suivi'];
 
-/** À lancer une seule fois, à la main. */
+/** À lancer une fois pour accorder les autorisations (Sheets et email). Ne modifie rien. */
+function autoriser() {
+  SpreadsheetApp.getActiveSpreadsheet().getName();
+  MailApp.getRemainingDailyQuota();
+}
+
+/** Seulement pour un classeur vide : crée les colonnes, les listes et l'onglet Bilan. Inutile si le tableur est déjà prêt. */
+
 function installer() {
   var classeur = SpreadsheetApp.getActiveSpreadsheet();
   var feuille = classeur.getSheetByName(ONGLET) || classeur.getActiveSheet().setName(ONGLET);

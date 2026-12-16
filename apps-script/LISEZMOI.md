@@ -10,8 +10,8 @@ Aucun service tiers (pas de Make), aucune limite de file d'attente.
 
 1. Créer un Google Sheet vide nommé « Fichier prospects ».
 2. **Extensions > Apps Script**, supprimer le code d'exemple, coller le contenu de `prospects.gs`, enregistrer.
-3. Choisir la fonction **installer** dans la barre du haut, cliquer **Exécuter**, accepter les autorisations.
-   Elle crée les colonnes, la liste des statuts et l'onglet Bilan.
+3. Choisir la fonction **autoriser** dans la barre du haut, cliquer **Exécuter**, accepter les autorisations.
+   (La fonction **installer** ne sert que pour un classeur vide : elle crée colonnes, listes et Bilan.)
 4. **Déployer > Nouveau déploiement > Application Web** :
    - Exécuter en tant que : **moi**
    - Qui a accès : **tout le monde**
