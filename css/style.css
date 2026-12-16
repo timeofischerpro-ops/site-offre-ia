@@ -341,6 +341,16 @@ svg {
   color: var(--green);
 }
 
+/* « automate » : second mot du logo, en serif italique (police système, sans fichier à charger). */
+.wordmark-tool {
+  margin-left: 0.22em;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  font-size: 1.12em;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
 .main-nav {
   margin-left: auto;
 }
