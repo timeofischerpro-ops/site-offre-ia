@@ -3,12 +3,15 @@
 
   /* ------------------------------------------------------------------
      Configuration
-     - endpoint : URL qui reçoit la demande en JSON (webhook Make, Formspree,
-                  etc.). Laisser vide = ouverture de la messagerie.
+     - endpoint : URL qui reçoit la demande en JSON. Par défaut FormSubmit
+                  (envoie un email au propriétaire, sans serveur). Peut être
+                  remplacé par une application web Google Apps Script
+                  (apps-script/prospects.gs) ou un webhook. Vide = ouverture
+                  de la messagerie.
      - contactEmail : adresse de secours affichée et utilisée pour le mailto.
      ------------------------------------------------------------------ */
   var CONFIG = {
-    endpoint: '',
+    endpoint: 'https://formsubmit.co/ajax/timeo.fischer.pro@gmail.com',
     contactEmail: 'timeo.fischer.pro@gmail.com'
   };
 
@@ -383,7 +386,15 @@
       date: new Date().toISOString()
     };
 
-    // Google Apps Script (text/plain : pas de requête de pré-vérification CORS) ou webhook Make (JSON).
+    // FormSubmit : objet et présentation de l'email reçu par le propriétaire.
+    var isFormSubmit = /^https:\/\/formsubmit\.co\//.test(CONFIG.endpoint);
+    if (isFormSubmit) {
+      payload._subject = 'Nouvelle demande de devis - ' + payload.entreprise;
+      payload._template = 'table';
+      payload._captcha = 'false';
+    }
+
+    // Google Apps Script (text/plain : pas de requête de pré-vérification CORS) ou JSON.
     var isGoogle = /^https:\/\/script\.google(usercontent)?\.com\//.test(CONFIG.endpoint);
     var response = await fetch(CONFIG.endpoint, {
       method: 'POST',
@@ -395,9 +406,10 @@
       throw new Error('HTTP ' + response.status);
     }
 
-    if (isGoogle) {
+    if (isGoogle || isFormSubmit) {
       var result = await response.json();
-      if (!result || !result.ok) {
+      var accepted = isGoogle ? result && result.ok : result && String(result.success) === 'true';
+      if (!accepted) {
         throw new Error('Refusé');
       }
     }
