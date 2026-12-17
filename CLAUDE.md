@@ -2,6 +2,18 @@
 
 Site vitrine statique (HTML/CSS/JS, GitHub Pages). Pas de backend.
 
+## Activité (résumé)
+
+- **Métier** : automatisation IA sur mesure pour artisans et TPE, en micro-entreprise. Le propriétaire installe et documente, le client garde ses outils habituels.
+- **Cible** : artisans et petites entreprises. Un métier d'entrée est à choisir (voir le journal).
+- **Offres** (textes du site, à reprendre tels quels) : emails et demandes, devis et relances, suivi et dossiers clients, facturation en brouillon, offre sur mesure. Le point du matin et le rapport hebdomadaire sont inclus dans l'abonnement.
+- **Parcours** : diagnostic offert (appel et rapport écrit) → devis clair avant tout démarrage (installation et abonnement) → virement → invitation à l'espace client → questionnaire → mise en service → suivi.
+- **Principe commercial** : aucun tarif affiché sur le site, tous les montants viennent des devis. Les étapes sensibles restent validées par le propriétaire.
+- **Prospection** : deux scénarios Make actifs, à ne jamais modifier.
+- **Stade** : pilote, pas encore de client réel. Avant le premier client, voir la checklist.
+
+**Business plan complet** (marché, chiffres, objectifs, financement) : non présent dans le dépôt, car `CLAUDE.md` et `README.md` sont publics sur GitHub Pages. Il est rangé hors dépôt (dossier Mac « 1 Business plan »). Ne jamais y mettre de chiffres financiers ni de données personnelles.
+
 ## Copie sur le Mac (dossier Claude)
 
 Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet intelligence artificielle/2 Site internet/`. Ce n'est pas un dépôt git. Claude la met à jour en copiant les fichiers, à la demande du propriétaire, sans passer par git.
