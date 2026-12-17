@@ -1,0 +1,104 @@
+{
+ "duree": 40.38,
+ "lines": [
+  {
+   "i": 0,
+   "qui": "N",
+   "ton": "normal",
+   "debut": 0.35,
+   "fin": 6.016,
+   "texte": "Lundi, sept heures cinquante-huit. Il reste une seule baguette. Et une cliente très pressée.",
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l01.wav"
+  },
+  {
+   "i": 1,
+   "qui": "C",
+   "ton": "normal",
+   "debut": 6.216,
+   "fin": 9.143,
+   "texte": "Une baguette, vite ! Mon train part dans trois minutes !",
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l02.wav"
+  },
+  {
+   "i": 2,
+   "qui": "B",
+   "ton": "normal",
+   "debut": 9.386,
+   "fin": 13.195,
+   "texte": "Dans trois minutes ? Madame Lebrun, c'est le même train depuis trois ans.",
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l03.wav"
+  },
+  {
+   "i": 3,
+   "qui": "C",
+   "ton": "normal",
+   "debut": 13.479,
+   "fin": 14.829,
+   "texte": "Cette fois c'est vrai !",
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l04.wav"
+  },
+  {
+   "i": 4,
+   "qui": "N",
+   "ton": "normal",
+   "debut": 15.029,
+   "fin": 18.532,
+   "texte": "Toute la boulangerie regarde la pendule. Personne ne bouge.",
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l05.wav"
+  },
+  {
+   "i": 5,
+   "qui": "B",
+   "ton": "normal",
+   "debut": 18.799,
+   "fin": 24.802,
+   "texte": "Bon. Elle est tiède, dorée, croustillante. Vous la voulez pour le train... ou pour la manger ?",
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l06.wav"
+  },
+  {
+   "i": 6,
+   "qui": "C",
+   "ton": "normal",
+   "debut": 24.986,
+   "fin": 25.828,
+   "texte": "Pour le train !",
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l07.wav"
+  },
+  {
+   "i": 7,
+   "qui": "B",
+   "ton": "normal",
+   "debut": 26.023,
+   "fin": 28.956,
+   "texte": "Très bien. Je vous mets un sac en papier. Pour l'écologie.",
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l08.wav"
+  },
+  {
+   "i": 8,
+   "qui": "N",
+   "ton": "normal",
+   "debut": 29.156,
+   "fin": 33.728,
+   "texte": "Le sac est trop petit. La baguette dépasse. La cliente part en courant.",
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l09.wav"
+  },
+  {
+   "i": 9,
+   "qui": "C",
+   "ton": "normal",
+   "debut": 34.009,
+   "fin": 35.636,
+   "texte": "Le train, il part pas !",
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l10.wav"
+  },
+  {
+   "i": 10,
+   "qui": "B",
+   "ton": "normal",
+   "debut": 35.786,
+   "fin": 38.881,
+   "texte": "Le train de huit heures quatre, il vient de partir. Revenez demain.",
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l11.wav"
+  }
+ ]
+}

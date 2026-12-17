@@ -1,0 +1,123 @@
+[
+ {
+  "ligne": 1,
+  "qui": "N",
+  "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l01.wav",
+  "ton": "normal",
+  "gain_db": 0.0,
+  "source": "kBcBmVF0KUJqmcZn5SuU_g4AeL69lfFnOnTka7XqZ.mp3",
+  "transcription": "Lundi, 7h58, il reste une seule baguette et une cliente très pressée.",
+  "similarite": 0.815,
+  "a_reprendre": false
+ },
+ {
+  "ligne": 2,
+  "qui": "C",
+  "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l02.wav",
+  "ton": "normal",
+  "gain_db": 0.0,
+  "source": "bs1fKTurxtme4WF8nRjN_IauudO2lV8L0jzTFA87l.mp3",
+  "transcription": "Une baguette, vite, mon train part dans trois minutes.",
+  "similarite": 1.0,
+  "a_reprendre": false
+ },
+ {
+  "ligne": 3,
+  "qui": "B",
+  "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l03.wav",
+  "ton": "normal",
+  "gain_db": 0.0,
+  "source": "0m0SYEPBJXK5Y2CEJoXT_sDSJ1Axmd6FE1koI40Hl.mp3",
+  "transcription": "Dans 3 minutes, Madame Lebrun, c'est le même train depuis 3 ans.",
+  "similarite": 1.0,
+  "a_reprendre": false
+ },
+ {
+  "ligne": 4,
+  "qui": "C",
+  "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l04.wav",
+  "ton": "normal",
+  "gain_db": 0.0,
+  "source": "MBVBXxTAFz08CdjOO0Ac_BOHGqw0ed2KmBLmIR4O5.mp3",
+  "transcription": "Cette fois, c'est vrai.",
+  "similarite": 1.0,
+  "a_reprendre": false
+ },
+ {
+  "ligne": 5,
+  "qui": "N",
+  "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l05.wav",
+  "ton": "normal",
+  "gain_db": 0.0,
+  "source": "ZZAAlzsIbjdnlrJIh957_SLkRHMRU9Do7ZtOTTvfg.mp3",
+  "transcription": "Toute la boulangerie regarde la pendule. Personne ne bouge.",
+  "similarite": 1.0,
+  "a_reprendre": false
+ },
+ {
+  "ligne": 6,
+  "qui": "B",
+  "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l06.wav",
+  "ton": "normal",
+  "gain_db": 0.0,
+  "source": "jJYSUqzhpgBaCe4kZX9W_IAO7Yjts9Zqdl3pBYjUQ.mp3",
+  "transcription": "Bon, elle est tiède, dorée, croustillante, vous la voulez pour le train ou pour la manger ?",
+  "similarite": 1.0,
+  "a_reprendre": false
+ },
+ {
+  "ligne": 7,
+  "qui": "C",
+  "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l07.wav",
+  "ton": "normal",
+  "gain_db": 0.0,
+  "source": "t1vt1cXc3OTabgpMqn3t_uMiN7TqYcyc3SzwjpMoG.mp3",
+  "transcription": "Pour le train.",
+  "similarite": 1.0,
+  "a_reprendre": false
+ },
+ {
+  "ligne": 8,
+  "qui": "B",
+  "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l08.wav",
+  "ton": "normal",
+  "gain_db": 0.0,
+  "source": "mUy91wCzlniMm5lwzPzO_uHpMToBpfToXTOfFE7Qm.mp3",
+  "transcription": "Très bien, je vous mets un sac en papier pour l'écologie.",
+  "similarite": 1.0,
+  "a_reprendre": false
+ },
+ {
+  "ligne": 9,
+  "qui": "N",
+  "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l09.wav",
+  "ton": "normal",
+  "gain_db": 0.0,
+  "source": "1g4qsTDBXhMyPHCGAiUM_MamGfp2z3MFw3f2qETdn.mp3",
+  "transcription": "Le sac est trop petit, la baguette dépasse, la cliente part en courant.",
+  "similarite": 1.0,
+  "a_reprendre": false
+ },
+ {
+  "ligne": 10,
+  "qui": "C",
+  "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l10.wav",
+  "ton": "normal",
+  "gain_db": 0.0,
+  "source": "WVyAXCiSiFw0sIKnLjsD_t1J9dp9LQqGaC9cZ4UZ5.mp3",
+  "transcription": "Le train, il part pas !",
+  "similarite": 1.0,
+  "a_reprendre": false
+ },
+ {
+  "ligne": 11,
+  "qui": "B",
+  "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/vo/l11.wav",
+  "ton": "normal",
+  "gain_db": 0.0,
+  "source": "0IwnM1jT6Ti8rCQA8L29_yI4s4B6KrX7fWi7yxrJQ.mp3",
+  "transcription": "Le train de 8h04. Il vient de partir. Revenez demain.",
+  "similarite": 0.818,
+  "a_reprendre": false
+ }
+]

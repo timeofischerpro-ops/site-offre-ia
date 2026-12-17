@@ -1,0 +1,71 @@
+{
+ "glossaire": "Baguette, boulangerie, train, sac, écologie, pendule.",
+ "elevenlabs": {
+  "modele": "eleven_v4",
+  "voix": {
+   "N": "siSFVAngYKo0NHsyejNa",
+   "B": "NRIGq7gNXRQewTnhBErL",
+   "C": "PAkyj7pUBjJ55Frp5XIJ"
+  }
+ },
+ "lignes": [
+  {
+   "qui": "N",
+   "texte": "Lundi, sept heures cinquante-huit. Il reste une seule baguette. Et une cliente très pressée.",
+   "ton": "normal"
+  },
+  {
+   "qui": "C",
+   "texte": "Une baguette, vite ! Mon train part dans trois minutes !",
+   "ton": "normal",
+   "pause_avant": 0.2
+  },
+  {
+   "qui": "B",
+   "texte": "Dans trois minutes ? Madame Lebrun, c'est le même train depuis trois ans.",
+   "ton": "normal"
+  },
+  {
+   "qui": "C",
+   "texte": "Cette fois c'est vrai !",
+   "ton": "normal"
+  },
+  {
+   "qui": "N",
+   "texte": "Toute la boulangerie regarde la pendule. Personne ne bouge.",
+   "ton": "normal",
+   "pause_avant": 0.2
+  },
+  {
+   "qui": "B",
+   "texte": "Bon. Elle est tiède, dorée, croustillante. Vous la voulez pour le train... ou pour la manger ?",
+   "ton": "normal"
+  },
+  {
+   "qui": "C",
+   "texte": "Pour le train !",
+   "ton": "normal"
+  },
+  {
+   "qui": "B",
+   "texte": "Très bien. Je vous mets un sac en papier. Pour l'écologie.",
+   "ton": "normal"
+  },
+  {
+   "qui": "N",
+   "texte": "Le sac est trop petit. La baguette dépasse. La cliente part en courant.",
+   "ton": "normal",
+   "pause_avant": 0.2
+  },
+  {
+   "qui": "C",
+   "texte": "Le train, il part pas !",
+   "ton": "normal"
+  },
+  {
+   "qui": "B",
+   "texte": "Le train de huit heures quatre, il vient de partir. Revenez demain.",
+   "ton": "normal"
+  }
+ ]
+}

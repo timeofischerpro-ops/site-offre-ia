@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Allô la boulangerie : 7 h 58, une seule baguette</title>
+<style>
+@font-face{font-family:"NU";src:url("nunito.woff2") format("woff2");font-weight:200 1000;font-display:block;}
+html,body{margin:0;padding:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;font-family:"NU",sans-serif;color:#fff}
+#stage canvas{position:absolute;left:0;top:0}
+
+/* bandeau d'affichage vert, en haut (compte à rebours) */
+#hud{position:absolute;left:150px;right:150px;top:236px;height:70px;border-radius:10px;background:rgba(6,10,12,.88);
+  border:3px solid rgba(110,255,170,.28);box-shadow:0 0 28px rgba(80,255,150,.22),inset 0 0 22px rgba(0,0,0,.7);
+  display:flex;align-items:center;justify-content:center;gap:26px;white-space:nowrap;
+  font:800 34px/1 ui-monospace,"DejaVu Sans Mono",Menlo,monospace;letter-spacing:2px;color:#7dffb0;text-shadow:0 0 12px rgba(80,255,150,.8);opacity:0}
+#hud.red{color:#ff6a55;border-color:rgba(255,100,80,.4);text-shadow:0 0 12px rgba(255,90,70,.85);box-shadow:0 0 28px rgba(255,80,60,.3),inset 0 0 22px rgba(0,0,0,.7)}
+#hud span.dim{opacity:.55}
+
+/* jauge ronde « boîte mail » */
+#gauge{position:absolute;left:56px;top:326px;width:170px;height:170px;opacity:0}
+#gauge svg{position:absolute;inset:0}
+#gauge .n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:56px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+#gauge .n small{font-size:19px;font-weight:800;letter-spacing:1.5px;opacity:.85;margin-top:4px}
+
+/* étiquettes flottantes */
+.tag{position:absolute;opacity:0;transform-origin:50% 100%}
+.tag b{display:inline-block;background:#fff;color:#14121c;font-weight:900;font-size:38px;letter-spacing:.5px;padding:6px 22px;border-radius:30px;box-shadow:0 6px 0 rgba(0,0,0,.35),0 10px 26px rgba(0,0,0,.5)}
+.tag.red b{background:#ff4b3a;color:#fff}
+.tag i{display:block;width:0;height:0;margin:0 auto;border-left:14px solid transparent;border-right:14px solid transparent;border-top:18px solid #fff}
+.tag.red i{border-top-color:#ff4b3a}
+
+/* cartes d'information : étiquette papier, icône ronde à gauche */
+.note{position:absolute;left:120px;right:120px;top:350px;height:128px;opacity:0;transform-origin:50% 0}
+.note .ic{position:absolute;left:-52px;top:50%;margin-top:-58px;width:116px;height:116px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:70px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 -6px 0 rgba(0,0,0,.18);z-index:2}
+.note .bd{position:absolute;left:44px;right:0;top:0;bottom:0;background:#f7f3ea;border-radius:14px;color:#17141f;padding:18px 28px 0 86px;box-shadow:0 12px 34px rgba(0,0,0,.5);overflow:hidden}
+.note .bd::after{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--c)}
+.note .k{font-size:25px;font-weight:800;letter-spacing:1.2px;color:#6c6759;text-transform:uppercase;white-space:nowrap}
+.note .v{font-size:56px;font-weight:900;line-height:1.1;color:var(--c);letter-spacing:-.5px;white-space:nowrap;text-transform:uppercase}
+.note.err{--c:#e6331f}.note.err .ic{background:#e6331f}
+.note.ok{--c:#17a34a}.note.ok .ic{background:#17a34a}
+.note.inf{--c:#1d63e8}.note.inf .ic{background:#1d63e8}
+.note .v.sm{font-size:44px}
+
+/* pile de tâches triées */
+#sorted{position:absolute;left:120px;right:120px;top:350px;opacity:0}
+.row3{display:flex;gap:16px}
+.row3 div{flex:1;background:#f7f3ea;border-radius:14px;color:#17141f;text-align:center;padding:14px 6px 12px;box-shadow:0 10px 26px rgba(0,0,0,.5);transform-origin:50% 100%}
+.row3 b{display:block;font-size:34px;font-weight:900;letter-spacing:-.3px;text-transform:uppercase}
+.row3 span{display:block;font-size:24px;font-weight:800;color:#17a34a;margin-top:4px}
+
+/* bouton valider */
+#valider{position:absolute;left:260px;right:260px;top:360px;opacity:0;text-align:center}
+#valider div{background:linear-gradient(#35c46a,#17a34a);border-radius:26px;padding:22px 0;font-size:56px;font-weight:900;letter-spacing:1px;
+  box-shadow:inset 0 -10px 0 rgba(0,70,30,.35),0 12px 30px rgba(0,0,0,.5);color:#fff}
+#valider small{display:block;margin-top:14px;font-size:30px;font-weight:800;opacity:.9;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+
+/* carnet « ce soir » */
+#carnet{position:absolute;left:150px;right:150px;top:330px;opacity:0;background:#fbf6e6;border-radius:12px 12px 18px 18px;color:#2a2538;padding:22px 34px 20px;
+  box-shadow:0 16px 40px rgba(0,0,0,.55);transform-origin:50% 0;border-top:20px solid #d83b2b}
+#carnet h4{margin:0 0 8px;font-size:27px;font-weight:900;letter-spacing:1.2px;color:#d83b2b;text-transform:uppercase}
+#carnet .l{display:flex;align-items:center;gap:20px;height:62px;border-bottom:3px solid rgba(40,30,70,.14);font-size:38px;font-weight:800;color:rgba(40,30,70,.42)}
+#carnet .l i{width:40px;height:40px;border-radius:10px;border:5px solid #2a2538;box-sizing:border-box;flex:none}
+#carnet .l u{flex:1;height:8px;border-radius:4px;background:rgba(40,30,70,.16);text-decoration:none}
+
+/* fin : choix d'épisode */
+#epi{position:absolute;left:90px;right:90px;top:340px;opacity:0}
+#epi .t{display:block;background:linear-gradient(90deg,#1d63e8,#3b8bff);border:4px solid #fff;border-radius:12px;font-size:46px;font-weight:900;text-align:center;padding:14px 0;letter-spacing:.5px;text-transform:uppercase;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#epi .c{position:relative;display:flex;align-items:center;gap:16px;margin-top:26px;background:#fff;color:#14121c;font-weight:900;font-size:42px;text-transform:uppercase;
+  padding:14px 30px 14px 16px;border-radius:12px 60px 60px 12px;box-shadow:0 10px 26px rgba(0,0,0,.45);width:fit-content;max-width:100%}
+#epi .c b{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:10px;color:#fff;font-size:38px}
+#epi .c.a b{background:#f08a00}#epi .c.b b{background:#1d63e8}
+#epi .c.b{margin-left:70px}
+
+/* sous-titres : gros, majuscules, mot clé en couleur */
+#sub{position:absolute;left:50px;right:50px;top:1150px;text-align:center;font-size:92px;font-weight:900;line-height:1.05;text-transform:uppercase;letter-spacing:-1px;
+  -webkit-text-stroke:0;paint-order:stroke fill;text-shadow:0 5px 0 rgba(0,0,0,.45),0 0 4px rgba(0,0,0,.9),0 6px 26px rgba(0,0,0,.65);transform-origin:50% 60%;opacity:0}
+#sub .r{color:#ff4b3a}#sub .g{color:#3de283}#sub .y{color:#ffd23a}
+
+/* retour en arrière (effet de cassette) */
+#glitch{position:absolute;inset:0;opacity:0;pointer-events:none;mix-blend-mode:screen;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.0) 0 6px,rgba(120,200,255,.18) 6px 8px)}
+#rew{position:absolute;right:70px;top:326px;font:900 34px "NU",sans-serif;letter-spacing:3px;color:#ff6a55;opacity:0;text-shadow:0 0 14px rgba(255,80,60,.7)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="hud"></div>
+  <div id="rew">◀◀ REPLAY</div>
+  <div id="gauge"></div>
+  <div id="tags"></div>
+  <div id="notes"></div>
+  <div id="sorted"></div>
+  <div id="valider"></div>
+  <div id="carnet"></div>
+  <div id="epi"></div>
+  <div id="sub"></div>
+  <div id="glitch"></div>
+</div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/","lib3d":"./lib3d.js"}}</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

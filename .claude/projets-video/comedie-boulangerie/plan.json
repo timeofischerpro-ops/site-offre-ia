@@ -1,0 +1,344 @@
+{
+ "duree": 60.0,
+ "lufs": -11,
+ "voix": [
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/dialogue.wav",
+   "debut": 0,
+   "vol": 1.0
+  }
+ ],
+ "musique": {
+  "fichier": "/tmp/claude-0/s/391709100477/scratchpad/comedie/music.wav",
+  "vol": 0.22,
+  "ducking": true,
+  "fondu_fin": 3
+ },
+ "sfx": [
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 6.1,
+   "vol": 0.22
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 9.3,
+   "vol": 0.22
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 13.4,
+   "vol": 0.22
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 15,
+   "vol": 0.22
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 18.7,
+   "vol": 0.22
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 25,
+   "vol": 0.22
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 26,
+   "vol": 0.22
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 29.1,
+   "vol": 0.22
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 34,
+   "vol": 0.22
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 35.7,
+   "vol": 0.22
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 39,
+   "vol": 0.22
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 44.8,
+   "vol": 0.22
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 50,
+   "vol": 0.22
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 56.5,
+   "vol": 0.22
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 0.2,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 0.58,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 0.96,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 1.34,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 1.72,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 2.1,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 2.48,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 2.86,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 28.7,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 29,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 29.3,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 29.6,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 29.9,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 30.2,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 30.5,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 30.8,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 31.1,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 31.4,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 31.7,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 32,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 32.3,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 32.6,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 32.9,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 33.2,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 45,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 45.42,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 45.84,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 46.26,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 46.68,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 47.1,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 47.52,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 47.94,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 48.36,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 48.78,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 49.2,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 49.62,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 50.04,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 50.46,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/pas.wav",
+   "debut": 50.88,
+   "vol": 0.32
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/pop.wav",
+   "debut": 9.4,
+   "vol": 0.45
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/clic.wav",
+   "debut": 15,
+   "vol": 0.5
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/ding.wav",
+   "debut": 18.9,
+   "vol": 0.5
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/impact.wav",
+   "debut": 25.8,
+   "vol": 0.6
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v5/sfx5/porte.wav",
+   "debut": 29.3,
+   "vol": 0.7
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/swoosh.wav",
+   "debut": 29.6,
+   "vol": 0.35
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/alerte.wav",
+   "debut": 34,
+   "vol": 0.5
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/montee.wav",
+   "debut": 39.4,
+   "vol": 0.5
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/whoosh.wav",
+   "debut": 40.5,
+   "vol": 0.4
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/pop.wav",
+   "debut": 44.8,
+   "vol": 0.45
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/succes.wav",
+   "debut": 45,
+   "vol": 0.5
+  },
+  {
+   "fichier": "/tmp/claude-0/s/391709100477/scratchpad/v3/sfx/carillon.wav",
+   "debut": 56.8,
+   "vol": 0.55
+  }
+ ]
+}
