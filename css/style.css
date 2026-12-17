@@ -2158,6 +2158,32 @@ svg {
   font-size: 1.15rem;
 }
 
+.guards .guard--wide {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.guards .guard--wide .guard-icon {
+  flex: none;
+  margin: 0;
+}
+
+.guards .guard--wide a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .guards .guard--wide {
+    display: block;
+  }
+}
+
 .guards p {
   margin: 0;
   font-size: 0.95rem;
