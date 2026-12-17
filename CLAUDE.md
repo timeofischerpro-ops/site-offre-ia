@@ -2,6 +2,43 @@
 
 Site vitrine statique (HTML/CSS/JS, GitHub Pages). Pas de backend.
 
+## Copie sur le Mac (dossier Claude)
+
+Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet intelligence artificielle/2 Site internet/`. Ce n'est pas un dépôt git. Claude la met à jour en copiant les fichiers, à la demande du propriétaire, sans passer par git.
+
+**Quand** : après chaque modification d'un fichier de la table ci-dessous, une fois le commit poussé sur `main`. Le propriétaire a demandé cette mise à jour automatique, il n'y a pas besoin de le redemander.
+
+**Comment** :
+1. Copier le fichier tel qu'il est dans `main`, sous le nom Mac indiqué.
+2. Vérifier par somme md5 que la copie est identique à celle de `main`.
+3. Si un fichier est ajouté ou retiré de la table, mettre à jour le `LISEZMOI.md` du dossier Mac.
+
+| Fichier du dépôt | Nom dans le dossier Mac (`2 Site internet/`) |
+|---|---|
+| `index.html`, `admin.html`, `espace-client.html`, `conditions-generales.html`, `confidentialite.html`, `documents-legaux.html`, `mentions-legales.html`, `robots.txt`, `sitemap.xml`, `site.webmanifest` | même nom |
+| `404.html` | `Page introuvable (404).html` |
+| `css/style.css` | `Mise en forme (css)/Mise en forme du site.css` |
+| `css/dashboard.css` | `Mise en forme (css)/Mise en forme du tableau de bord.css` |
+| `fonts/caveat-600.woff2`, `fonts/funnel-display.woff2`, `fonts/funnel-sans.woff2`, `fonts/OFL.txt`, `fonts/OFL-caveat.txt` | `Polices/` (même nom) |
+| `img/*` | `Images du site/` (même nom ; ne pas renommer `mise-en-service.gif`) |
+| `documents/conditions-generales-de-prestation.pdf` | `Documents PDF (CGV)/conditions-generales-de-prestation.pdf` |
+| `js/main.js` | `Scripts du site (js)/Formulaire et réservation (main).js` |
+| `js/espace-client.js` | `Scripts du site (js)/Espace client (espace-client).js` |
+| `js/dashboard.js` | `Scripts du site (js)/Tableau de bord (dashboard).js` |
+| `js/admin.js` | `Scripts du site (js)/Tableau de bord admin (admin).js` |
+| `js/vendor/supabase.js`, `js/vendor/LICENSE-supabase.txt` | `Scripts du site (js)/Bibliothèque externe/Bibliothèque Supabase.js` et `Licence de la bibliothèque Supabase.txt` |
+| `supabase/schema.sql` | `Base de données (supabase)/Structure des tables.sql` |
+| `supabase/automatisations-make.sql` | `Base de données (supabase)/Fonctions SQL - automatisations Make.sql` |
+| `supabase/devis-prospects.sql` | `Base de données (supabase)/Fonctions SQL - devis prospects.sql` |
+| `supabase/functions/creneaux-visio/index.ts` | `Base de données (supabase)/Fonctions serveur (Edge)/Créneaux de visio/index.ts` |
+| `supabase/functions/inviter-client/index.ts` | `Base de données (supabase)/Fonctions serveur (Edge)/Inviter un client/index.ts` |
+| `supabase/functions/reserver-visio/index.ts` | `Base de données (supabase)/Fonctions serveur (Edge)/Réserver une visio/index.ts` |
+| `.claude/journal-tests.md` | `3 Rapports d'avancement/Journal des tests.md` (dossier Claude, à côté du dossier « 2 Site internet ») |
+
+**Non copiés** : `CLAUDE.md`, `README.md`, `apps-script/`, `.claude/skills/`, `_logos-prototypes/`.
+
+**Jamais dans la copie** : clés d'accès, mots de passe, adresses de webhook (même règle que le `LISEZMOI.md` du dossier Mac).
+
 ## Journal de bord
 
 Le fichier `.claude/journal-tests.md` garde l'état des automatisations Make, les tests, les anomalies et les décisions.

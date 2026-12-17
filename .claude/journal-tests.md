@@ -76,6 +76,7 @@ Heures en UTC (Paris = UTC+1 en hiver).
 | 17/12 12:39–13:09 | Tests notification questionnaire et mise en service : succès. |
 | 17/12 14:17–16:13 | Tests du scénario Journal : succès. |
 | 17/12 | Commits sur le site et `CLAUDE.md` (voir section 4). |
+| 17/12 soir | Règle de copie sur le Mac ajoutée dans `CLAUDE.md`. Contrôle des 42 fichiers de la copie Mac : tous identiques à `main` (e707c1f). Journal copié dans `3 Rapports d'avancement/Journal des tests.md` du dossier Mac. |
 
 ---
 
