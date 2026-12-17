@@ -86,6 +86,7 @@
       db.from('clients').select('id,nom_entreprise,onboarding_statut,created_at').order('nom_entreprise'),
       db.from('automatisations').select('client_id,nom,statut,dernier_passage')
     ]).then(function (r) {
+      loadJournal();
       if (r[0].error || r[1].error) return fail('Impossible de charger les clients.');
       var clients = r[0].data || [];
       var autos = r[1].data || [];
@@ -128,6 +129,35 @@
         tdB.appendChild(btn);
         tr.appendChild(tdB);
         body.appendChild(tr);
+      });
+    });
+  }
+
+  // Journal des actions (table journal_admin, lecture réservée à l'administrateur).
+  function loadJournal() {
+    db.from('journal_admin').select('cree_le,categorie,nom_client,detail').order('cree_le', { ascending: false }).limit(100).then(function (r) {
+      var body = $('journal-body');
+      body.textContent = '';
+      var tr = el('tr');
+      var td = el('td');
+      td.colSpan = 4;
+      if (r.error) {
+        td.textContent = 'Journal indisponible pour le moment.';
+        tr.appendChild(td); body.appendChild(tr);
+        return;
+      }
+      if (!r.data.length) {
+        td.textContent = 'Aucune action pour le moment.';
+        tr.appendChild(td); body.appendChild(tr);
+        return;
+      }
+      r.data.forEach(function (j) {
+        var ligne = el('tr');
+        ligne.appendChild(el('td', null, fmtMoment.format(new Date(j.cree_le))));
+        ligne.appendChild(el('td', null, j.categorie));
+        ligne.appendChild(el('td', null, j.nom_client || '—'));
+        ligne.appendChild(el('td', null, j.detail));
+        body.appendChild(ligne);
       });
     });
   }

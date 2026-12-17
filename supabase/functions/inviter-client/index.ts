@@ -67,5 +67,8 @@ Deno.serve(async (req: Request) => {
     return json({ ok: false, erreur: 'Fiche client impossible à créer, invitation annulée.' }, 500);
   }
 
+  // 3. Trace dans le journal admin (et la feuille Google, via Make).
+  await svc.rpc('journaliser', { p_categorie: 'Invitation', p_client: id, p_detail: 'Invitation envoyée à ' + email });
+
   return json({ ok: true, id, email });
 });
