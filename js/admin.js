@@ -62,6 +62,52 @@
     });
   });
 
+  // Mot de passe oublié : lien envoyé par email, qui ramène ici sur l'écran « Nouveau mot de passe ».
+  var recuperation = /type=recovery/.test(window.location.hash);
+
+  $('forgot').addEventListener('click', function () {
+    var email = document.querySelector('#login-form input[name=email]').value.trim();
+    if (!email) {
+      $('login-msg').textContent = 'Saisissez d\'abord votre email.';
+      return;
+    }
+    db.auth.resetPasswordForEmail(email, {
+      redirectTo: 'https://timeofischerpro-ops.github.io/site-offre-ia/admin.html'
+    });
+    $('login-msg').textContent = 'Si un compte existe pour cet email, un lien de réinitialisation vient d\'être envoyé. Utilisez le dernier mail reçu.';
+  });
+
+  function showReset() {
+    $('login').hidden = true;
+    $('reset').hidden = false;
+  }
+
+  db.auth.onAuthStateChange(function (event) {
+    if (event === 'PASSWORD_RECOVERY') showReset();
+  });
+
+  $('reset-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, btn = f.querySelector('button');
+    $('reset-msg').textContent = '';
+    if (f.password.value.length < 8) {
+      $('reset-msg').textContent = 'Le mot de passe doit contenir au moins 8 caractères.';
+      return;
+    }
+    btn.disabled = true;
+    db.auth.updateUser({ password: f.password.value }).then(function (r) {
+      btn.disabled = false;
+      if (r.error || !r.data || !r.data.user) {
+        $('reset-msg').textContent = 'Lien expiré ou mot de passe refusé. Refaites une demande de réinitialisation.';
+        return;
+      }
+      f.password.value = '';
+      $('reset').hidden = true;
+      if (window.history.replaceState) window.history.replaceState(null, '', window.location.pathname);
+      enter(r.data.user);
+    });
+  });
+
   $('logout').addEventListener('click', function (e) {
     e.preventDefault();
     db.auth.signOut().then(function () { window.location.reload(); });
@@ -505,7 +551,8 @@
 
   document.title = 'Vue admin | fischer.';
   db.auth.getSession().then(function (r) {
-    if (r.data && r.data.session) enter(r.data.session.user);
+    if (recuperation && r.data && r.data.session) showReset();
+    else if (r.data && r.data.session) enter(r.data.session.user);
     else $('login').hidden = false;
   });
 })();

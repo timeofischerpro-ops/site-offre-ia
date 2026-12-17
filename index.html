@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <script>/* Lien de mot de passe ou d'invitation arrivé sur l'accueil : renvoi vers l'espace client, qui sait le traiter. */(function(h){if(/access_token=|type=(recovery|invite)/.test(h)){location.replace('espace-client.html'+h);}})(location.hash);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Automatisation IA pour artisans et TPE | fischer.</title>
   <meta name="description" content="Artisans et TPE : relances de devis, tri des emails, saisie des factures et suivi client automatisés par l'IA. Vos outils, votre validation, un devis clair.">
