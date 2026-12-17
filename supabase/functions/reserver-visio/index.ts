@@ -1,0 +1,96 @@
+// Edge Function « reserver-visio » (projet Supabase fischer-automate).
+// Appelée par le formulaire de devis du site, au moment de l'envoi, avec le créneau choisi.
+// 1. revérifie que le créneau est toujours libre dans Calendly, 2. crée la « Visio 1 » avec le prospect
+// comme invité (Calendly envoie la confirmation et le lien Zoom), 3. trace la réservation dans le journal admin.
+// La clé Calendly reste dans le secret CALENDLY_TOKEN (jamais dans le dépôt ni dans le navigateur).
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const CORS = {
+  'Access-Control-Allow-Origin': 'https://timeofischerpro-ops.github.io',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+// Visio 1 « Échange découverte » (20 min, Zoom).
+const TYPE_VISIO_1 = 'https://api.calendly.com/event_types/2cc2024b-2184-487f-99e5-332362e98afc';
+const QUESTION_PREPARATION = 'Veuillez partager tout ce qui pourra être utile à la préparation de notre réunion.';
+
+const json = (corps: unknown, statut = 200) =>
+  new Response(JSON.stringify(corps), { status: statut, headers: { ...CORS, 'Content-Type': 'application/json' } });
+
+Deno.serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+  if (req.method !== 'POST') return json({ ok: false, erreur: 'Méthode non autorisée.' }, 405);
+
+  const jeton = Deno.env.get('CALENDLY_TOKEN');
+  if (!jeton) return json({ ok: false, erreur: 'Configuration Calendly absente.' }, 500);
+
+  let corps: { creneau?: unknown; nom?: unknown; email?: unknown; besoin?: unknown; website?: unknown };
+  try {
+    corps = await req.json();
+  } catch {
+    return json({ ok: false, erreur: 'Requête invalide.' }, 400);
+  }
+  // Champ piège anti-robots : doit rester vide.
+  if (corps.website) return json({ ok: true });
+
+  const creneau = String(corps.creneau ?? '');
+  const nom = String(corps.nom ?? '').trim().slice(0, 120);
+  const email = String(corps.email ?? '').trim().toLowerCase().slice(0, 200);
+  const besoin = String(corps.besoin ?? '').trim().slice(0, 1000);
+  const debut = new Date(creneau);
+  if (!creneau || isNaN(debut.getTime()) || debut.getTime() < Date.now()) {
+    return json({ ok: false, erreur: 'Choisissez un créneau disponible.' }, 400);
+  }
+  if (!nom) return json({ ok: false, erreur: 'Indiquez votre nom.' }, 400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, erreur: 'Adresse email invalide.' }, 400);
+
+  // 1. Le créneau est-il toujours libre ?
+  const fenetreDebut = new Date(debut.getTime() - 30 * 60e3).toISOString();
+  const fenetreFin = new Date(debut.getTime() + 30 * 60e3).toISOString();
+  const url = new URL('https://api.calendly.com/event_type_available_times');
+  url.searchParams.set('event_type', TYPE_VISIO_1);
+  url.searchParams.set('start_time', fenetreDebut);
+  url.searchParams.set('end_time', fenetreFin);
+  const dispo = await fetch(url, { headers: { Authorization: `Bearer ${jeton}` } });
+  if (!dispo.ok) return json({ ok: false, erreur: 'Calendly indisponible, réessayez dans un instant.' }, 502);
+  const { collection = [] } = await dispo.json();
+  const libre = collection.some((c: { status: string; start_time: string }) =>
+    c.status === 'available' && new Date(c.start_time).getTime() === debut.getTime());
+  if (!libre) return json({ ok: false, erreur: 'Ce créneau vient d\'être pris. Choisissez-en un autre.' }, 409);
+
+  // 2. Réservation de la visio : Calendly envoie la confirmation et le lien Zoom au prospect.
+  const reservation = await fetch('https://api.calendly.com/invitees', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${jeton}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      event_type: TYPE_VISIO_1,
+      start_time: debut.toISOString(),
+      invitee: { name: nom, email, timezone: 'Europe/Paris' },
+      location: { kind: 'zoom_conference' },
+      questions_and_answers: besoin
+        ? [{ question: QUESTION_PREPARATION, answer: besoin, position: 0 }]
+        : [],
+    }),
+  });
+  if (!reservation.ok) {
+    return json({ ok: false, erreur: 'Réservation impossible. Réessayez ou écrivez-moi directement.' }, 502);
+  }
+
+  // 3. Trace dans le journal admin (et la feuille Google, via Make).
+  const quand = debut.toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' });
+  try {
+    const svc = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    await svc.rpc('journaliser', {
+      p_categorie: 'Visio 1 réservée',
+      p_client: null,
+      p_detail: `${nom} (${email}) – ${quand} (heure de Paris)`,
+    });
+  } catch {
+    // Le journal ne bloque jamais la réservation.
+  }
+
+  return json({ ok: true, quand });
+});
