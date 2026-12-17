@@ -77,7 +77,7 @@ Heures en UTC (Paris = UTC+1 en hiver).
 | 17/12 14:17–16:13 | Tests du scénario Journal : succès. |
 | 17/12 | Commits sur le site et `CLAUDE.md` (voir section 4). |
 | 17/12 soir | Règle de copie sur le Mac ajoutée dans `CLAUDE.md`. Contrôle des 42 fichiers de la copie Mac : tous identiques à `main` (e707c1f). Journal copié dans `3 Rapports d'avancement/Journal des tests.md` du dossier Mac. |
-| 17/12 nuit | Décisions du propriétaire : blocs pris un à un, remise de 10 % seulement pour les 4 blocs ensemble (CGV alignées, PDF régénéré) ; Outlook retiré du formulaire ; garantie « résultat en 60 jours ou installation remboursée » sur le bloc Devis et relances (formulation proposée, à valider). Écart relevé : `calculer_devis` (Supabase) applique encore 10 % quel que soit le nombre de blocs, non modifié. |
+| 17/12 nuit | Décisions du propriétaire : blocs pris un à un, remise de 10 % seulement pour les 4 blocs ensemble (CGV alignées, PDF régénéré) ; Outlook retiré du formulaire ; garantie « résultat en 60 jours ou installation remboursée » sur le bloc Devis et relances (formulation proposée, à valider). `calculer_devis` (Supabase) corrigé avec l'accord du propriétaire : 10 % seulement pour 4 blocs (testé : 1 bloc → 0 %, 4 blocs → 10 %). Garantie validée. |
 
 ---
 

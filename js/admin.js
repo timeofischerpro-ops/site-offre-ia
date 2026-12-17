@@ -211,10 +211,12 @@
       dl.appendChild(el('dt', null, l.libelle));
       dl.appendChild(el('dd', null, eur(l.montant)));
     });
-    dl.appendChild(el('dt', null, 'Installation avant remise'));
-    dl.appendChild(el('dd', null, eur(d.installation_brute)));
-    dl.appendChild(el('dt', null, 'Remise ' + d.remise_pourcent + ' % sur l’installation'));
-    dl.appendChild(el('dd', null, '− ' + eur(d.remise)));
+    if (Number(d.remise) > 0) {
+      dl.appendChild(el('dt', null, 'Installation avant remise'));
+      dl.appendChild(el('dd', null, eur(d.installation_brute)));
+      dl.appendChild(el('dt', null, 'Remise ' + d.remise_pourcent + ' % sur l’installation (4 blocs)'));
+      dl.appendChild(el('dd', null, '− ' + eur(d.remise)));
+    }
     dl.appendChild(el('dt', null, 'Installation à payer'));
     dl.appendChild(el('dd', null, eur(d.installation_nette)));
     dl.appendChild(el('dt', null, 'Maintenance par mois'));
@@ -293,7 +295,7 @@
 
       // Devis : calculé à partir des blocs cochés ci-dessus (ou déjà enregistrés).
       var devisBox = el('div', 'onb-bloc');
-      devisBox.appendChild(el('p', 'muted', 'Devis à partir des blocs cochés ci-dessus : remise de 10 % sur l’installation, maintenance sans remise, 12 mois dont 1 offert.'));
+      devisBox.appendChild(el('p', 'muted', 'Devis à partir des blocs cochés ci-dessus : remise de 10 % sur l’installation seulement si les 4 blocs sont cochés, maintenance sans remise, 12 mois dont 1 offert.'));
       var devisBtn = el('button', 'btn btn-small', 'Calculer le devis');
       devisBtn.type = 'button';
       var devisOut = el('div');
