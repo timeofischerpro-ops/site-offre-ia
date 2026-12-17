@@ -9,7 +9,10 @@
      ------------------------------------------------------------------ */
   var CONFIG = {
     endpoint: 'https://formspree.io/f/xbgykyvd',
-    contactEmail: 'timeo.fischer.pro@gmail.com'
+    contactEmail: 'timeo.fischer.pro@gmail.com',
+    // Visio 1 : créneaux libres et réservation (fonctions Edge Supabase, sans clé dans le site).
+    visioSlotsUrl: 'https://bfjpvconvhwrcrbvfcfn.supabase.co/functions/v1/creneaux-visio',
+    visioBookUrl: 'https://bfjpvconvhwrcrbvfcfn.supabase.co/functions/v1/reserver-visio'
   };
 
   var root = document.documentElement;
@@ -354,6 +357,53 @@
   if (!form) return;
   var status = document.getElementById('form-status');
   var submitBtn = document.getElementById('submit-btn');
+  var visioSelect = document.getElementById('visio-select');
+
+  // Heure affichée en heure de Paris, quel que soit le fuseau du visiteur.
+  function heureParis(iso) {
+    return new Date(iso).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
+  }
+
+  function jourParis(iso) {
+    return new Date(iso).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
+  async function loadSlots() {
+    if (!visioSelect || !CONFIG.visioSlotsUrl) return;
+    try {
+      var reponse = await fetch(CONFIG.visioSlotsUrl);
+      var donnees = await reponse.json();
+      if (!donnees.ok || !donnees.creneaux || !donnees.creneaux.length) throw new Error('aucun créneau');
+      visioSelect.innerHTML = '';
+      var placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Choisissez un créneau';
+      visioSelect.appendChild(placeholder);
+      var groupe = null;
+      var jourCourant = '';
+      donnees.creneaux.forEach(function (iso) {
+        var jour = jourParis(iso);
+        if (jour !== jourCourant) {
+          groupe = document.createElement('optgroup');
+          groupe.label = jour;
+          visioSelect.appendChild(groupe);
+          jourCourant = jour;
+        }
+        var option = document.createElement('option');
+        option.value = iso;
+        option.textContent = heureParis(iso);
+        groupe.appendChild(option);
+      });
+    } catch (erreur) {
+      visioSelect.innerHTML = '';
+      var indisponible = document.createElement('option');
+      indisponible.value = '';
+      indisponible.textContent = 'Créneaux indisponibles : écrivez-moi directement';
+      visioSelect.appendChild(indisponible);
+    }
+  }
+
+  if (visioSelect) loadSlots();
 
   function setStatus(message, type) {
     status.textContent = message;
@@ -471,12 +521,50 @@
       return;
     }
 
+    // Visio 1 : le créneau choisi est réservé dans Calendly avant l'envoi de la demande.
+    var creneau = visioSelect ? visioSelect.value : '';
+    if (visioSelect && !creneau) {
+      visioSelect.focus();
+      setStatus('Choisissez un créneau pour votre visio de 20 minutes.', 'error');
+      return;
+    }
+    if (creneau) {
+      setBusy(true);
+      setStatus('Réservation de votre créneau…', '');
+      try {
+        var reponseVisio = await fetch(CONFIG.visioBookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            creneau: creneau,
+            nom: data.nom,
+            email: data.email,
+            besoin: data.besoin,
+            website: data.website || ''
+          })
+        });
+        var resultatVisio = await reponseVisio.json().catch(function () { return {}; });
+        if (!reponseVisio.ok || !resultatVisio.ok) {
+          if (reponseVisio.status === 409) loadSlots();
+          setStatus(resultatVisio.erreur || "La réservation n'a pas abouti. Réessayez ou écrivez directement à " + CONFIG.contactEmail + '.', 'error');
+          setBusy(false);
+          return;
+        }
+        data.contact_prefere = 'Visio 1 : ' + jourParis(creneau) + ' à ' + heureParis(creneau);
+      } catch (erreur) {
+        setStatus("La réservation n'a pas abouti. Réessayez ou écrivez directement à " + CONFIG.contactEmail + '.', 'error');
+        setBusy(false);
+        return;
+      }
+    }
+
     setBusy(true);
     setStatus('', '');
 
     try {
       await sendToEndpoint(data);
       form.reset();
+      loadSlots();
       cards.forEach(function (card) { card.querySelector('.service-check').checked = false; });
       updateOffer(false);
       setStatus('Merci, votre demande est bien reçue. Je vous réponds sous 24 h ouvrées.', 'success');

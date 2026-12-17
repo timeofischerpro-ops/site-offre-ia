@@ -622,26 +622,25 @@
                   </select>
                 </div>
               </div>
-              <div class="field-row">
-                <div class="field">
-                  <label for="delai">Délai souhaité</label>
-                  <select id="delai" name="delai">
-                    <option>Dès que possible</option>
-                    <option>Dans le mois</option>
-                    <option>Dans les 3 mois</option>
-                    <option>Pas d'urgence</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="contact-prefere">Premier échange</label>
-                  <select id="contact-prefere" name="contact_prefere">
-                    <option>Par téléphone</option>
-                    <option>Par email</option>
-                  </select>
-                </div>
+              <div class="field">
+                <label for="delai">Délai souhaité</label>
+                <select id="delai" name="delai">
+                  <option>Dès que possible</option>
+                  <option>Dans le mois</option>
+                  <option>Dans les 3 mois</option>
+                  <option>Pas d'urgence</option>
+                </select>
               </div>
               </div>
             </details>
+
+            <div class="field">
+              <label for="visio-select">Créneau de votre visio de 20 min (Zoom) <span class="req" aria-hidden="true">*</span></label>
+              <select id="visio-select" name="visio_creneau" required>
+                <option value="">Chargement des créneaux…</option>
+              </select>
+              <p class="fine" id="visio-help">Premier échange pour comprendre votre demande. Le lien Zoom vous est envoyé par Calendly.</p>
+            </div>
 
             <div class="selection-box">
               <span class="selection-label">Blocs sélectionnés</span>
