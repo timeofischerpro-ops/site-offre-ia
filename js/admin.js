@@ -229,6 +229,38 @@
         wrap.appendChild(dl);
         box.appendChild(wrap);
       }
+      // Blocs choisis : ils sont activés à la mise en service (« Point du matin » est toujours inclus).
+      var BLOCS = ['Emails et demandes', 'Devis et relances', 'Suivi et dossiers clients', 'Facturation en brouillon'];
+      var blocsBox = el('div', 'onb-bloc');
+      blocsBox.appendChild(el('p', 'muted', 'Blocs choisis par le client (Point du matin inclus pour tous). Les blocs cochés sont activés à la mise en service.'));
+      var cases = [];
+      BLOCS.forEach(function (nom) {
+        var label = el('label', 'bloc-choix');
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = nom;
+        cb.checked = (cl.briques || []).indexOf(nom) !== -1;
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(' ' + nom));
+        blocsBox.appendChild(label);
+        cases.push(cb);
+      });
+      var enregistrer = el('button', 'btn btn-small', 'Enregistrer les blocs');
+      enregistrer.type = 'button';
+      var blocMsg = el('span', 'muted', '');
+      enregistrer.addEventListener('click', function () {
+        enregistrer.disabled = true;
+        var choisis = cases.filter(function (x) { return x.checked; }).map(function (x) { return x.value; });
+        db.rpc('admin_definir_briques', { p_client: c.id, p_briques: choisis }).then(function (x) {
+          enregistrer.disabled = false;
+          if (x.error || !x.data || !x.data.ok) { blocMsg.textContent = ' Échec de l’enregistrement.'; return; }
+          blocMsg.textContent = ' Enregistré.';
+        });
+      });
+      blocsBox.appendChild(enregistrer);
+      blocsBox.appendChild(blocMsg);
+      box.appendChild(blocsBox);
+
       var actions = el('div', 'onb-actions');
       function bouton(label, statut) {
         var b = el('button', 'btn btn-small', label);
