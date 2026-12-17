@@ -6,7 +6,7 @@ Heures en UTC (Paris = UTC+1 en hiver).
 
 ---
 
-## 1. État Make (relevé du 17/12/2026, vers 11 h 05 UTC)
+## 1. État Make (relevé du 17/12/2026, vers 11 h 05 UTC ; recontrôlé le 18/12 vers 0 h UTC)
 
 **Environnement** : zone `eu1`, organisation « My Organization ». Tous les scénarios sont dans l'espace privé « timeo's space » (id équipe `4006899`). L'équipe « My Team » (`4006898`) n'a aucun scénario.
 
@@ -26,6 +26,9 @@ Heures en UTC (Paris = UTC+1 en hiver).
 | Notification – questionnaire client reçu | 9254541 | instantané | 17/12 13:09 | 2 runs, succès, 2 ops chacun |
 
 ### Les 17 modèles « [Modèle] » (désactivés, conforme à CLAUDE.md)
+
+Relevé du 18/12 (nuit) : 5 scénarios actifs seulement (2 de prospection, Journal, 2 notifications). Les 17 modèles sont inactifs. Consommation : 745 opérations sur 10 000 (remise à zéro le 17/01/2027), aucune dépensée pendant la vérification de nuit. Tous les modèles ont été rejoués avec succès le 17/12 au soir (rapport dans les fichiers du projet, `tests-make/rapport-tests.md`).
+
 
 | # | Modèle | ID | Déclencheur | Dernier run | Résultat récent | Point d'attention |
 |---|---|---|---|---|---|---|
@@ -51,11 +54,18 @@ Heures en UTC (Paris = UTC+1 en hiver).
 
 ## 2. Anomalies ouvertes
 
-1. **Prise de rendez-vous (9251936) : échecs de date.** Le 17/12 entre 10:58 et 11:00, 4 runs sur 6 ont échoué à l'étape `if` → `dateParameter` (« not a valid date ») avec les valeurs `2026-12-18T10:15:00.000Z`, `2026-12-18T15:00:00Z` et `2027-03-05T14:00:00Z`. Cause non identifiée. À inspecter avant toute activation. Scénario inactif, donc sans impact en production.
-2. **« Emails et demandes – tri » (9242291) tourne alors qu'il est marqué inactif.** Runs « auto » relevés : 08:52, 08:55, 08:59, 09:01, 10:25 (77 ops, 79 crédits), 11:05 (35 ops). Ce modèle agit sur la boîte du propriétaire, et CLAUDE.md interdit de l'activer. À vérifier : si ce sont des tests lancés à la main, pas de souci. Sinon, contrôler les brouillons et accusés envoyés dans Gmail et l'état du planning.
-3. **Coût du tri.** Un run de 77 ops = 79 crédits. CLAUDE.md indique environ 9 ops par mail trié. Le volume par run semble trop élevé : vérifier les filtres (mails déjà traités, ou plusieurs mails d'un coup) avant activation.
-4. **Prospection continue : une réponse HTML d'erreur le 15/12 à 08:58** (2 crédits). Isolée, non reproduite depuis (runs OK les 15, 16 et 17/12).
-5. **Facture de test F-2026-003** (client « Cabinet Morel & Associés ») : `montant_ttc` vide, insertion refusée le 17/12 à 08:41. Corrigé par le run suivant. Données de test à purger avant le premier vrai client (checklist d'installation).
+Les anomalies 1 à 3 et 5 du 17/12 sont closes : date de la prise de rendez-vous corrigée (fonction `horodatage_depuis_texte`, 12 correctifs SQL appliqués le 18/12) ; runs du tri expliqués (tests lancés pendant la session, accusés tous vers la boîte du propriétaire) ; filtres du tri vérifiés (noreply et réponses automatiques exclus) ; facture de test corrigée.
+
+Points restants, relevés pendant la vérification de nuit du 18/12 :
+
+1. **Webhooks Make sans authentification.** Quiconque connaît l'adresse d'un webhook peut déclencher le scénario. Le scénario générique « Notification – client mis en service » relaie n'importe quel mail depuis la boîte Gmail du propriétaire. À protéger (clé d'API Make sur les webhooks) avant le premier client.
+2. **`reserver-visio` sans limite de débit.** Un robot peut créer des rendez-vous Calendly en boucle. Ajouter une limite (par IP ou par adresse) avant d'ouvrir largement le formulaire.
+3. **Protection des mots de passe divulgués désactivée** (Supabase Auth). À activer dans le tableau de bord.
+4. **URL de redirection** : `espace-client.html` absent de la liste autorisée de Supabase Auth (les liens de réinitialisation du 17/12 vers 23 h renvoyaient à l'accueil, rattrapés par la redirection de `index.html`). À ajouter dans le tableau de bord.
+5. **Droits par défaut trop larges** : `anon` et `authenticated` ont TRUNCATE, TRIGGER et REFERENCES sur les tables publiques. Inaccessibles par l'API, mais à retirer par prudence.
+6. **Dépôt en retard sur la production** : la base compte 20 tables et 90 fonctions ; `supabase/*.sql` n'en décrit que 6 et une dizaine. Le dépôt n'est donc pas une sauvegarde. Le dépôt étant public, un export complet (qui contient la grille de tarifs) doit rester hors dépôt ou être validé par le propriétaire.
+7. **Données de test du client fictif** (28 devis, 30 factures, 19 dossiers) : à purger avec le client de test avant le premier vrai client (checklist).
+8. Mineur : nom accessible du lien du logo différent du texte visible (axe `label-content-name-mismatch`).
 
 ---
 
@@ -77,13 +87,17 @@ Heures en UTC (Paris = UTC+1 en hiver).
 | 17/12 14:17–16:13 | Tests du scénario Journal : succès. |
 | 17/12 | Commits sur le site et `CLAUDE.md` (voir section 4). |
 | 17/12 soir | Règle de copie sur le Mac ajoutée dans `CLAUDE.md`. Contrôle des 42 fichiers de la copie Mac : tous identiques à `main` (e707c1f). Journal copié dans `3 Rapports d'avancement/Journal des tests.md` du dossier Mac. |
+| 17/12 22:00–23:20 | Campagne de tests Make/Supabase : 12 bugs SQL trouvés, corrigés et validés (206/206), migration `correctifs_tests_make_1` appliquée ; rejeu réel des 17 modèles, tous OK ; point du matin : RDV annulés filtrés. Modèles laissés inactifs. |
+| 18/12 nuit | Vérification complète à la demande du propriétaire. Site : 8 pages en bureau et mobile, liens, doublons d'id, console, axe, formulaire (7 scénarios), configurateur (10 % seulement avec 4 blocs), aucun prix affiché hors les 40 € légaux des CGV. Espace client et admin : connexion, invitation, réinitialisation, questionnaire, brouillon, erreurs serveur. Supabase : test d'intrusion RLS (client B ne voit ni ne modifie rien de A, aucune fonction admin accessible), 14 fonctions SECURITY DEFINER contrôlées, simulation des tâches pg_cron (relance une seule fois, sortie à J+7), Edge déployées = dépôt. Matrice SQL rejouée sur un client neuf : 206/206, tout annulé, 0 opération Make. |
+| 18/12 nuit | Corrections publiées (commit `3e7f11e`) : durée de l'appel 30 → 20 min sur l'accueil ; formulaire utilisable si les créneaux ne chargent pas, message clair si l'envoi échoue après la réservation ; contraste du lien du pied de page ; carrousel des exemples accessible au clavier ; écran « nouveau mot de passe » sur lien de réinitialisation (le tableau de bord s'affichait derrière) et lien expiré signalé ; erreurs du « mot de passe oublié » affichées (limite d'envoi notamment) ; `documents-legaux.html` aligné sur les CGV et la politique de confidentialité ; README réécrit. Supabase : `admin_definir_briques` remet en pause les blocs décochés d'un client en service (migration `admin_definir_briques_pause_blocs_retires`, testée avant). |
 | 17/12 nuit | Décisions du propriétaire : blocs pris un à un, remise de 10 % seulement pour les 4 blocs ensemble (CGV alignées, PDF régénéré) ; Outlook retiré du formulaire ; garantie « résultat en 60 jours ou installation remboursée » sur le bloc Devis et relances (formulation proposée, à valider). `calculer_devis` (Supabase) corrigé avec l'accord du propriétaire : 10 % seulement pour 4 blocs (testé : 1 bloc → 0 %, 4 blocs → 10 %). Garantie validée. |
 
 ---
 
 ## 4. Site et dépôt
 
-- Site : https://timeofischerpro-ops.github.io/site-offre-ia/ (URL GitHub Pages par défaut, non vérifiée via l'API).
+- Site : https://timeofischerpro-ops.github.io/site-offre-ia/ (GitHub Pages publie depuis la branche `claude/epic-ramanujan-zm1tl1`, alignée sur `main`).
+- Dernier commit de la vérification de nuit : `3e7f11e`.
 - Derniers commits de la branche `claude/epic-ramanujan-zm1tl1` :
   - `c523069` Devis prospects : calcul après l'appel 1, validation avant tout envoi
   - `615cfba` CGV : remise de 10 % sur chaque bloc, PDF généré
@@ -95,11 +109,10 @@ Heures en UTC (Paris = UTC+1 en hiver).
 
 ## 5. Prochaines actions
 
-1. Corriger le format de date de la prise de rendez-vous (anomalie 1) avant toute activation.
-2. Confirmer l'origine des runs du tri (anomalie 2).
-3. Réduire le volume d'ops du tri (anomalie 3).
-4. Purger les données de test (F-2026-003, client de test) avant le premier client.
-5. Vérifier que GitHub Pages est bien activé sur le dépôt (non vérifiable via l'API).
+1. Propriétaire, tableau de bord Supabase : ajouter `espace-client.html` aux URL de redirection, activer la protection des mots de passe divulgués.
+2. Avant le premier client : clé d'API sur les webhooks Make, limite de débit sur `reserver-visio`, purge des données et du compte de test (checklist).
+3. Décider où ranger l'export complet de la base (hors dépôt public de préférence).
+4. Supprimer les 2 événements d'agenda de test du 17/12.
 
 ---
 
