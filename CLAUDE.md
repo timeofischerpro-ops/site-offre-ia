@@ -2,6 +2,14 @@
 
 Site vitrine statique (HTML/CSS/JS, GitHub Pages). Pas de backend.
 
+## Journal de bord
+
+Le fichier `.claude/journal-tests.md` garde l'état des automatisations Make, les tests, les anomalies et les décisions.
+
+- Le lire au début de chaque session qui touche aux automatisations ou au site.
+- Y ajouter une entrée datée après chaque test, changement d'état de scénario, incident ou décision importante.
+- Relever l'état Make (`scenario_list`, `scenario_execution_list`) avant de mettre à jour la section 1.
+
 ## Publication automatique
 
 Après chaque modification demandée par le propriétaire :
