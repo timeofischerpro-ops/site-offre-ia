@@ -2639,6 +2639,15 @@ svg {
   font-weight: 600;
 }
 
+/* Pied de page sombre : le vert foncé par défaut des liens était illisible (contraste 2,7). */
+.site-footer--night .footer-contact a {
+  color: var(--emerald);
+}
+
+.site-footer--night .footer-contact a:hover {
+  color: #fff;
+}
+
 /* ---------- Pied de page ---------- */
 .site-footer {
   padding: 72px 0 36px;

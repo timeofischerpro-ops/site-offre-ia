@@ -1,49 +1,71 @@
 # site-offre-ia
 
-Site vitrine de mon offre d'automatisation IA. HTML/CSS/JS statique, sans framework, sans cookie, sans ressource externe (polices auto-hébergées).
+Site vitrine et espace client de l'offre d'automatisation IA pour artisans et TPE (fischer. automate).
+HTML/CSS/JS statique, sans framework, publié par GitHub Pages. Aucun cookie de suivi, polices auto-hébergées.
+Les données de l'espace client sont dans Supabase (règles de sécurité par client) ; les automatisations tournent dans Make.
 
-## Structure
+Aucun tarif n'est affiché sur le site : tous les montants viennent des devis.
+
+## Pages
 
 ```
-index.html                 Accueil : console animée, grille bento, configurateur (7 briques), prix, méthode, garde-fous, FAQ, devis
-espace-client.html         Maquette de l'espace client (données fictives, noindex)
-mentions-legales.html      Mentions légales
-confidentialite.html       Politique de confidentialité (RGPD)
-conditions-generales.html  Conditions générales de prestation (modèle à compléter)
-404.html                   Page introuvable (GitHub Pages)
-css/style.css              Styles du site
-css/dashboard.css          Styles de l'espace client
-js/main.js                 Menu, démo animée, configurateur, formulaire
-js/dashboard.js            Graphiques et calculateur de l'espace client
-fonts/                     Funnel Display et Funnel Sans (licence OFL)
-img/                       Favicon, icônes, image de partage (og-image.png)
-site.webmanifest, robots.txt, sitemap.xml
+index.html                 Accueil : démonstration, blocs, configurateur, comprendre le prix, méthode,
+                           garde-fous (dont la garantie du bloc Devis et relances), FAQ, formulaire de demande
+espace-client.html         Espace client : connexion, invitation, mot de passe oublié, questionnaire de démarrage,
+                           tableau de bord, « Mes données » (export, demande de sortie)
+admin.html                 Vue admin (non liée depuis le site) : clients, invitations, blocs, devis, mise en service, journal
+conditions-generales.html  Conditions générales de prestation (source du PDF documents/conditions-generales-de-prestation.pdf)
+mentions-legales.html      Mentions légales (à compléter à la création de l'entreprise)
+confidentialite.html       Politique de confidentialité
+documents-legaux.html      Les trois documents réunis, à joindre aux devis (doit rester identique aux trois pages)
+404.html                   Page introuvable
 ```
+
+## Scripts et styles
+
+```
+js/main.js                 Menu, démonstration, configurateur, formulaire (Formspree) et réservation de l'appel 1 (Calendly)
+js/espace-client.js        Espace client branché sur Supabase (clé publique « anon » seulement)
+js/admin.js                Vue admin
+js/dashboard.js            Graphiques de l'aperçu de l'espace client
+js/vendor/                 Bibliothèque Supabase (licence MIT)
+css/style.css, css/dashboard.css
+fonts/                     Funnel Display, Funnel Sans, Caveat (licence OFL)
+img/                       Icônes, image de partage, GIF du mail de mise en service (ne pas renommer)
+```
+
+## Supabase
+
+```
+supabase/schema.sql                    Premières tables et règles de lecture (historique)
+supabase/automatisations-make.sql      Premières fonctions appelées par Make (historique)
+supabase/devis-prospects.sql           Devis des prospects après l'appel 1
+supabase/etat-production.sql           Instantané complet de la base en production (tables, règles, fonctions, droits)
+supabase/functions/                    Fonctions Edge : creneaux-visio, reserver-visio, inviter-client
+```
+
+`etat-production.sql` fait foi : il est régénéré depuis la base quand elle change. Il ne contient ni clé, ni adresse de webhook, ni donnée.
+Les adresses de webhook et l'adresse d'administration sont dans la table privée `reglages_internes`, jamais dans le dépôt.
 
 ## Lancer en local
-
-Ouvrir `index.html` dans le navigateur, ou :
 
 ```bash
 python3 -m http.server 8000
 ```
 
-## À faire avant mise en ligne
+Puis ouvrir http://localhost:8000/. Le formulaire, les créneaux et l'espace client appellent les services en ligne.
 
-1. **Remplacer les placeholders** (blocs entre crochets `[ ... ]`) dans :
-   - `index.html` : nom de marque, email de secours du formulaire (`action="mailto:..."`)
-   - `mentions-legales.html` : éditeur, SIREN/SIRET, hébergeur (GitHub Pages : GitHub, Inc.), directeur de publication, médiateur
-   - `confidentialite.html` : responsable du traitement, liste des outils destinataires, email de contact
-   - `js/main.js` : `CONFIG.contactEmail`
-2. **Compléter les conditions générales** (`conditions-generales.html`) : durée de validité des devis, modalités de paiement, engagement et préavis de l'abonnement, propriété des livrables. À faire valider.
-3. **Relier le formulaire à un outil de réception** : renseigner `CONFIG.endpoint` dans `js/main.js` avec l'URL d'un webhook (Make, Formspree, Netlify Forms, Brevo…). Tant que `endpoint` est vide, le formulaire ouvre la messagerie avec la demande pré-remplie.
-4. **Vérifier les mentions légales** avec un professionnel du droit si besoin, puis publier sur un hébergement en HTTPS.
+## Publication
 
-## Points de conformité couverts
+GitHub Pages publie la branche `claude/epic-ramanujan-zm1tl1`. `main` et cette branche avancent ensemble en fast-forward (voir `CLAUDE.md`).
 
-- Mentions légales (LCEN) et politique de confidentialité (RGPD, art. 13).
-- Case de consentement non cochée par défaut et obligatoire pour envoyer la demande.
-- Champ anti-spam invisible (honeypot), sans captcha tiers.
-- Aucun cookie, aucun script tiers, polices hébergées sur le site : pas de bandeau cookies nécessaire tant que ça reste vrai. Si vous ajoutez Google Analytics, Meta Pixel ou une police web externe, il faudra un bandeau et une mise à jour de la politique.
-- Conditions générales de prestation communicables aux clients professionnels (art. L. 441-1 du Code de commerce).
-- Pages légales en `noindex`.
+## Suivi
+
+`.claude/journal-tests.md` garde l'état des automatisations, les tests, les anomalies et les décisions.
+
+## Conformité couverte
+
+- Mentions légales (LCEN), politique de confidentialité (RGPD, art. 13), conditions générales (art. L. 441-1 du Code de commerce).
+- Cases de consentement non cochées par défaut, champ anti-robots invisible, sans captcha tiers.
+- Aucun cookie de suivi ni outil de mesure d'audience : seule la session de connexion à l'espace client est enregistrée.
+- Pages légales et espace client en `noindex`.

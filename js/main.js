@@ -368,6 +368,10 @@
     return new Date(iso).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' });
   }
 
+  // Créneaux indisponibles (Calendly en panne ou agenda complet) : la demande part quand même,
+  // sans réservation, pour ne perdre aucun prospect. Le créneau sera fixé par retour de mail.
+  var creneauxIndisponibles = false;
+
   async function loadSlots() {
     if (!visioSelect || !CONFIG.visioSlotsUrl) return;
     try {
@@ -394,12 +398,16 @@
         option.textContent = heureParis(iso);
         groupe.appendChild(option);
       });
+      creneauxIndisponibles = false;
+      visioSelect.required = true;
     } catch (erreur) {
       visioSelect.innerHTML = '';
       var indisponible = document.createElement('option');
       indisponible.value = '';
-      indisponible.textContent = 'Créneaux indisponibles : écrivez-moi directement';
+      indisponible.textContent = 'Aucun créneau en ligne : je vous propose un horaire par mail';
       visioSelect.appendChild(indisponible);
+      creneauxIndisponibles = true;
+      visioSelect.required = false;
     }
   }
 
@@ -525,13 +533,14 @@
       return;
     }
 
-    // Visio 1 : le créneau choisi est réservé dans Calendly avant l'envoi de la demande.
+    // Appel 1 : le créneau choisi est réservé dans Calendly avant l'envoi de la demande.
     var creneau = visioSelect ? visioSelect.value : '';
-    if (visioSelect && !creneau) {
+    if (visioSelect && !creneau && !creneauxIndisponibles) {
       visioSelect.focus();
-      setStatus('Choisissez un créneau pour votre visio de 20 minutes.', 'error');
+      setStatus('Choisissez un créneau pour votre appel de 20 minutes.', 'error');
       return;
     }
+    if (!creneau) data.contact_prefere = 'Appel 1 : créneau à convenir par mail';
     if (creneau) {
       setBusy(true);
       setStatus('Réservation de votre créneau…', '');
@@ -568,15 +577,24 @@
     setBusy(true);
     setStatus('', '');
 
-    try {
-      await sendToEndpoint(data);
+    function terminer(message) {
       form.reset();
       loadSlots();
       cards.forEach(function (card) { card.querySelector('.service-check').checked = false; });
       updateOffer(false);
-      setStatus('Merci, votre demande est bien reçue. Je vous réponds sous 24 h ouvrées.', 'success');
+      setStatus(message, 'success');
+    }
+
+    try {
+      await sendToEndpoint(data);
+      terminer('Merci, votre demande est bien reçue. Je vous réponds sous 24 h ouvrées.');
     } catch (error) {
-      setStatus("L'envoi a échoué. Réessayez ou écrivez directement à " + CONFIG.contactEmail + '.', 'error');
+      if (creneau) {
+        // Le créneau est déjà réservé et la fiche enregistrée : un nouvel essai échouerait (créneau pris).
+        terminer('Votre appel est réservé : ' + data.contact_prefere.replace('Appel 1 : ', '') + '. Vous recevez la confirmation par mail.');
+      } else {
+        setStatus("L'envoi a échoué. Réessayez ou écrivez directement à " + CONFIG.contactEmail + '.', 'error');
+      }
     } finally {
       setBusy(false);
     }

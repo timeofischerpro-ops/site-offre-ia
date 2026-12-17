@@ -12,6 +12,9 @@
   var $ = function (id) { return document.getElementById(id); };
   // Lien d'invitation (type=invite) : le client doit d'abord choisir son mot de passe.
   var invitation = /type=invite/.test(window.location.hash);
+  // Lien « mot de passe oublié » (type=recovery) : seul l'écran « Nouveau mot de passe » s'affiche,
+  // sans le tableau de bord derrière, jusqu'à l'enregistrement du nouveau mot de passe.
+  var recuperation = /type=recovery/.test(window.location.hash);
   var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   var fmtEur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
   var fmtDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -70,10 +73,19 @@
       $('login-msg').textContent = 'Saisissez d\'abord votre email.';
       return;
     }
+    $('login-msg').textContent = 'Envoi en cours…';
     db.auth.resetPasswordForEmail(email, {
       redirectTo: 'https://timeofischerpro-ops.github.io/site-offre-ia/espace-client.html'
+    }).then(function (r) {
+      // Supabase limite le nombre de mails de réinitialisation par heure : le dire plutôt que d'annoncer un envoi.
+      if (r.error && (r.error.status === 429 || /rate limit|security purposes/i.test(r.error.message || ''))) {
+        $('login-msg').textContent = 'Trop de demandes en peu de temps. Réessayez dans une heure, ou utilisez le dernier mail déjà reçu.';
+      } else if (r.error) {
+        $('login-msg').textContent = 'L\'envoi a échoué. Réessayez dans quelques minutes.';
+      } else {
+        $('login-msg').textContent = 'Si un compte existe pour cet email, un lien de réinitialisation vient d\'être envoyé. Utilisez le dernier mail reçu.';
+      }
     });
-    $('login-msg').textContent = 'Si un compte existe pour cet email, un lien de réinitialisation vient d\'être envoyé.';
   });
 
   function showReset() {
@@ -86,7 +98,7 @@
   }
 
   db.auth.onAuthStateChange(function (event) {
-    if (event === 'PASSWORD_RECOVERY' || (invitation && event === 'SIGNED_IN')) showReset();
+    if (event === 'PASSWORD_RECOVERY' || ((invitation || recuperation) && event === 'SIGNED_IN')) showReset();
   });
 
   $('reset-form').addEventListener('submit', function (e) {
@@ -509,6 +521,14 @@
       else {
         $('login').hidden = false;
         $('login-msg').textContent = 'Ce lien d\'invitation a expiré. Utilisez « Mot de passe oublié » pour en recevoir un nouveau.';
+      }
+      return;
+    }
+    if (recuperation) {
+      if (session) showReset();
+      else {
+        $('login').hidden = false;
+        $('login-msg').textContent = 'Ce lien de réinitialisation a expiré. Utilisez « Mot de passe oublié » pour en recevoir un nouveau.';
       }
       return;
     }
