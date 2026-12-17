@@ -135,6 +135,12 @@
 
   // Journal des actions (table journal_admin, lecture réservée à l'administrateur).
   function loadJournal() {
+    db.rpc('admin_lien_feuille').then(function (r) {
+      if (!r.error && r.data) {
+        $('journal-feuille').href = r.data;
+        $('journal-feuille').hidden = false;
+      }
+    });
     db.from('journal_admin').select('cree_le,categorie,nom_client,detail').order('cree_le', { ascending: false }).limit(100).then(function (r) {
       var body = $('journal-body');
       body.textContent = '';
