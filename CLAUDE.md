@@ -19,7 +19,7 @@ Si la fusion fast-forward n'est pas possible, ne pas forcer : signaler le confli
 - Ne jamais afficher de tarif, de montant ou de prix fictif sur le site public. Les montants viennent des devis.
 - Les placeholders (`contact@exemple.fr`, champs entre crochets des mentions légales) ne sont remplacés qu'à la demande explicite du propriétaire.
 - Les textes des offres doivent rester identiques à ceux fournis par le propriétaire.
-- L'espace client (`espace-client.html`) reste une maquette à données fictives tant qu'aucun service de connexion n'est en place. Ne pas la présenter comme un espace réel.
+- L'espace client (`espace-client.html`) est branché sur Supabase (connexion réelle, règles de sécurité par client). Les données fictives ne s'affichent que si Supabase n'est pas configuré. Ne jamais afficher de nom ou de chiffre fictif à un client connecté ni avant sa connexion.
 
 ## Automatisations (Supabase + Make) — état et règles
 
@@ -34,3 +34,4 @@ Rien de secret ici : aucune clé, aucun mot de passe, aucune URL de webhook (ell
 - **Make** : « Too Many Requests » → attendre environ 70 secondes puis réessayer. Les relevés mesurés : une surveillance sans résultat coûte 0 opération ; un mail trié ≈ 9 ; environ 3 000 à 3 500 opérations par mois pour un client moyen (≈ 3 clients par plan Core).
 - **Avant le premier vrai client** : micro-entreprise et mentions légales du site, relecture comptable des mentions de facture, suppression du client et du compte de test, Supabase Pro, chaque client autorise lui-même Gmail, Agenda et Drive. Le détail est dans la checklist d'installation.
 - **Fin du pilote** : remettre les données de test à zéro et l'adresse du client fictif (`email_contact`) à une valeur factice.
+- **Nouveau client** : inviter le client dans Supabase (Authentication > Users), copier son identifiant, puis appeler `initialiser_client(identifiant, réglages)` (crée sa fiche et ses 5 automatisations en pause, applique `configurer_client`). `configurer_client` valide chaque champ (email, SIREN, IBAN, délai de paiement, lien d'avis https) et renvoie ce qui manque avant la mise en service.

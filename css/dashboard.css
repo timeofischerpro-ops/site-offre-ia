@@ -719,6 +719,11 @@
   display: none;
 }
 
+/* Avant la connexion, aucun nom d'entreprise fictif dans l'en-tête. */
+.is-live:not(.is-in) .who {
+  visibility: hidden;
+}
+
 .is-live .status,
 .is-live .timeline time {
   white-space: nowrap;
