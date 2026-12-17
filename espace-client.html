@@ -51,7 +51,7 @@
       <section class="login" id="reset" aria-labelledby="t-reset" hidden>
         <div class="login-card">
           <h1 id="t-reset">Nouveau mot de passe</h1>
-          <p>Choisissez un mot de passe d'au moins 8 caractères.</p>
+          <p id="reset-intro">Choisissez un mot de passe d'au moins 8 caractères.</p>
           <form id="reset-form" novalidate>
             <label>Nouveau mot de passe
               <input type="password" name="password" minlength="8" autocomplete="new-password" required>
@@ -99,6 +99,7 @@
               <label>Un message ou une précision ? <textarea name="message" rows="3" maxlength="1000"></textarea></label>
             </fieldset>
             <label class="check check-cgv"><input type="checkbox" name="cgv"> <span>J'ai lu et j'accepte les <a href="conditions-generales.html" target="_blank" rel="noopener">conditions générales</a> et la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
+            <p class="onb-save" id="onb-save" aria-live="polite"></p>
             <div class="onb-errors" id="onb-errors" role="alert" hidden></div>
             <button type="submit" class="onb-submit">Envoyer mes informations</button>
           </form>

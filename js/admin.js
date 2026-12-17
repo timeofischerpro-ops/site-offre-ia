@@ -34,7 +34,11 @@
   // Un client est « à vérifier » si : pas d'automatisation, une en erreur, ou une active sans passage depuis 4 jours.
   function diagnostic(autos, client) {
     if (client && client.onboarding_statut === 'recu') return { alerte: true, raison: 'Questionnaire reçu : à mettre en service' };
-    if (client && client.onboarding_statut === 'a_remplir') return { alerte: false, raison: 'En attente du questionnaire du client' };
+    if (client && client.onboarding_statut === 'a_remplir') {
+      var jours = Math.floor((Date.now() - new Date(client.created_at).getTime()) / 86400000);
+      if (jours >= 3) return { alerte: true, raison: 'Questionnaire non rempli depuis ' + jours + ' jours' };
+      return { alerte: false, raison: 'En attente du questionnaire du client' };
+    }
     if (!autos.length) return { alerte: true, raison: 'Aucune automatisation enregistrée' };
     var erreurs = autos.filter(function (a) { return a.statut === 'erreur'; });
     if (erreurs.length) return { alerte: true, raison: erreurs.length + ' automatisation(s) en erreur' };
@@ -79,7 +83,7 @@
 
   function loadClients() {
     Promise.all([
-      db.from('clients').select('id,nom_entreprise,onboarding_statut').order('nom_entreprise'),
+      db.from('clients').select('id,nom_entreprise,onboarding_statut,created_at').order('nom_entreprise'),
       db.from('automatisations').select('client_id,nom,statut,dernier_passage')
     ]).then(function (r) {
       if (r[0].error || r[1].error) return fail('Impossible de charger les clients.');
@@ -180,6 +184,51 @@
     });
   }
 
+  // Sortie de client : export des données (portabilité) et suppression (effacement).
+  function renderRgpd(c) {
+    var box = $('d-rgpd');
+    box.textContent = '';
+    var exp = el('button', 'btn btn-small', 'Exporter ses données (JSON)');
+    exp.type = 'button';
+    exp.addEventListener('click', function () {
+      exp.disabled = true;
+      db.rpc('exporter_client', { p_client: c.id }).then(function (r) {
+        exp.disabled = false;
+        if (r.error || !r.data || !r.data.ok) return fail('Export impossible.');
+        var blob = new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'export-' + c.id + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      });
+    });
+    box.appendChild(exp);
+
+    var det = el('details');
+    det.appendChild(el('summary', null, 'Supprimer ce client (irréversible)'));
+    var input = el('input');
+    input.type = 'text';
+    input.placeholder = c.nom_entreprise;
+    input.setAttribute('aria-label', 'Recopiez le nom exact de l\'entreprise pour confirmer');
+    var go = el('button', 'btn btn-small', 'Supprimer définitivement');
+    go.type = 'button';
+    go.addEventListener('click', function () {
+      go.disabled = true;
+      db.rpc('supprimer_client', { p_client: c.id, p_confirmation: input.value }).then(function (r) {
+        go.disabled = false;
+        if (r.error || !r.data || !r.data.ok) return fail((r.data && r.data.erreur) || 'Suppression impossible.');
+        $('detail').hidden = true;
+        loadClients();
+      });
+    });
+    det.appendChild(input);
+    det.appendChild(go);
+    box.appendChild(det);
+  }
+
   function loadDetail(c) {
     var id = c.id;
     var now = new Date();
@@ -188,6 +237,7 @@
     $('detail').hidden = false;
     $('t-detail').textContent = 'Dossier : ' + c.nom_entreprise;
     loadOnboarding(c);
+    renderRgpd(c);
     Promise.all([
       db.from('automatisations').select('nom,statut,dernier_passage,derniere_erreur').eq('client_id', id).order('nom'),
       db.from('emails_tries').select('semaine_debut,nombre').eq('client_id', id).order('semaine_debut', { ascending: false }).limit(8),

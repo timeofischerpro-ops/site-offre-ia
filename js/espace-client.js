@@ -10,6 +10,8 @@
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !window.supabase) return;
 
   var $ = function (id) { return document.getElementById(id); };
+  // Lien d'invitation (type=invite) : le client doit d'abord choisir son mot de passe.
+  var invitation = /type=invite/.test(window.location.hash);
   var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   var fmtEur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
   var fmtDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -74,11 +76,17 @@
     $('login-msg').textContent = 'Si un compte existe pour cet email, un lien de réinitialisation vient d\'être envoyé.';
   });
 
-  db.auth.onAuthStateChange(function (event, session) {
-    if (event === 'PASSWORD_RECOVERY') {
-      $('login').hidden = true;
-      $('reset').hidden = false;
+  function showReset() {
+    $('login').hidden = true;
+    if (invitation) {
+      $('t-reset').textContent = 'Créez votre mot de passe';
+      $('reset-intro').textContent = 'Bienvenue. Choisissez un mot de passe d\'au moins 8 caractères pour accéder à votre espace.';
     }
+    $('reset').hidden = false;
+  }
+
+  db.auth.onAuthStateChange(function (event) {
+    if (event === 'PASSWORD_RECOVERY' || (invitation && event === 'SIGNED_IN')) showReset();
   });
 
   $('reset-form').addEventListener('submit', function (e) {
@@ -155,27 +163,56 @@
   // Questionnaire de démarrage : affiché à la première connexion, puis modifiable jusqu'à la mise en service.
   var CHAMPS = ['nom_entreprise', 'adresse', 'siren', 'telephone', 'email_contact', 'mention_tva', 'delai_paiement_jours', 'iban', 'email_comptable', 'signature', 'delai_reponse', 'faq', 'avis_google_url', 'email_alertes'];
   var LIBELLES = { nom_entreprise: 'Nom de l\'entreprise', adresse: 'Adresse', siren: 'SIREN ou SIRET', telephone: 'Téléphone', email_contact: 'Email de contact', mention_tva: 'Mention de TVA', delai_paiement_jours: 'Délai de paiement', iban: 'IBAN', email_comptable: 'Email du comptable', signature: 'Signature', delai_reponse: 'Délai de réponse', faq: 'Informations pour vos clients', avis_google_url: 'Lien d\'avis Google', email_alertes: 'Adresse des alertes' };
+  var saveTimer = null;
 
   function applyOnboarding(c) {
     var statut = (c && c.onboarding_statut) || 'en_service';
-    var form = $('onb-form');
     $('onb-recu').hidden = statut !== 'recu';
-    if (statut === 'a_remplir') showOnboarding(c);
-    else if (statut === 'recu') $('onb-edit').onclick = function () { showOnboarding(c); };
-    form._client = c;
+    if (statut === 'a_remplir') showOnboarding(c, true);
+    else if (statut === 'recu') $('onb-edit').onclick = function () { showOnboarding(c, false); };
   }
 
-  function showOnboarding(c) {
+  function showOnboarding(c, brouillon) {
     var form = $('onb-form');
+    form._brouillon = brouillon;
     CHAMPS.forEach(function (k) {
       var f = form.elements[k];
       if (f && c && c[k] !== null && c[k] !== undefined && !f.value) f.value = c[k];
     });
-    // « Nouveau client » est le nom provisoire créé à l'invitation : on le laisse vide.
-    if (form.elements.nom_entreprise.value === 'Nouveau client') form.elements.nom_entreprise.value = '';
     $('onboarding').hidden = false;
     document.body.classList.add('is-onboarding');
     window.scrollTo(0, 0);
+    if (brouillon) {
+      // Une saisie inachevée reprend là où elle s'est arrêtée.
+      db.rpc('lire_brouillon_questionnaire').then(function (r) {
+        var b = r.data;
+        if (r.error || !b) return;
+        Object.keys(b).forEach(function (k) {
+          var f = form.elements[k];
+          if (!f || k === 'acces') return;
+          f.value = b[k];
+        });
+        if (b.acces) {
+          Array.prototype.forEach.call(form.querySelectorAll('input[name=acces]'), function (n) {
+            n.checked = b.acces.indexOf(n.value) !== -1;
+          });
+        }
+        if (b.message) form.elements.message.value = b.message;
+        if (form.elements.nom_entreprise.value === 'Nouveau client') form.elements.nom_entreprise.value = '';
+        $('onb-save').textContent = 'Votre saisie précédente a été retrouvée.';
+      });
+    }
+  }
+
+  function collecter(form) {
+    var rep = {}, acces = [];
+    CHAMPS.concat(['message']).forEach(function (k) {
+      var f = form.elements[k];
+      if (f) rep[k] = f.value.trim();
+    });
+    Array.prototype.forEach.call(form.querySelectorAll('input[name=acces]:checked'), function (n) { acces.push(n.value); });
+    rep.acces = acces.join(', ');
+    return rep;
   }
 
   function showErrors(items, lead) {
@@ -191,14 +228,27 @@
     box.scrollIntoView({ block: 'center' });
   }
 
+  // Sauvegarde automatique du brouillon, 1,2 s après la dernière saisie.
+  ['input', 'change'].forEach(function (type) {
+    $('onb-form').addEventListener(type, function (e) {
+      var form = e.currentTarget;
+      if (!form._brouillon) return;
+      clearTimeout(saveTimer);
+      $('onb-save').textContent = 'Enregistrement…';
+      saveTimer = setTimeout(function () {
+        db.rpc('sauver_brouillon_questionnaire', { p_reponses: collecter(form) }).then(function (r) {
+          $('onb-save').textContent = (r.error || !r.data || !r.data.ok) ? '' : 'Brouillon enregistré.';
+        });
+      }, 1200);
+    });
+  });
+
   $('onb-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var form = e.target, btn = form.querySelector('.onb-submit');
-    var rep = {}, problemes = [], acces = [];
+    var problemes = [];
     Array.prototype.forEach.call(form.querySelectorAll('[aria-invalid]'), function (n) { n.removeAttribute('aria-invalid'); });
-    CHAMPS.concat(['message']).forEach(function (k) { rep[k] = form.elements[k].value.trim(); });
-    Array.prototype.forEach.call(form.querySelectorAll('input[name=acces]:checked'), function (n) { acces.push(n.value); });
-    rep.acces = acces.join(', ');
+    var rep = collecter(form);
     rep.cgv = form.elements.cgv.checked ? 'true' : 'false';
     // Contrôle rapide côté page ; le serveur revalide tout.
     Array.prototype.forEach.call(form.querySelectorAll('[required]'), function (n) {
@@ -208,6 +258,7 @@
     if (problemes.length) return showErrors(problemes, 'Quelques informations manquent :');
     $('onb-errors').hidden = true;
     btn.disabled = true;
+    clearTimeout(saveTimer);
     db.rpc('soumettre_questionnaire', { p_reponses: rep }).then(function (r) {
       btn.disabled = false;
       var res = r.data;
@@ -224,6 +275,7 @@
         });
         return showErrors(liste, res.erreur || 'Certaines réponses sont à corriger.');
       }
+      form._brouillon = false;
       $('onboarding').hidden = true;
       document.body.classList.remove('is-onboarding');
       window.scrollTo(0, 0);
@@ -397,10 +449,16 @@
 
   // Session existante ?
   db.auth.getSession().then(function (r) {
-    if (r.data && r.data.session) {
-      enter(r.data.session.user);
-    } else {
-      $('login').hidden = false;
+    var session = r.data && r.data.session;
+    if (invitation) {
+      if (session) showReset();
+      else {
+        $('login').hidden = false;
+        $('login-msg').textContent = 'Ce lien d\'invitation a expiré. Utilisez « Mot de passe oublié » pour en recevoir un nouveau.';
+      }
+      return;
     }
+    if (session) enter(session.user);
+    else $('login').hidden = false;
   });
 })();

@@ -802,3 +802,9 @@
 .onb-bloc dt { color: #6b7280; }
 .onb-bloc dd { margin: 0; overflow-wrap: anywhere; }
 .onb-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+.onb-save { color: #6b7280; font-size: 0.9rem; min-height: 1.2em; margin: 0 0 10px; }
+#d-rgpd { display: block; margin-top: 14px; }
+#d-rgpd details { margin-top: 12px; }
+#d-rgpd summary { cursor: pointer; color: #b42318; font-weight: 600; }
+#d-rgpd input { display: inline-block; width: min(320px, 100%); margin: 10px 8px 0 0; padding: 8px 10px; border: 1px solid #cbd2db; border-radius: 8px; font: inherit; }
