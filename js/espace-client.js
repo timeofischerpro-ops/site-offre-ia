@@ -124,12 +124,13 @@
 
   function load(user) {
     var id = user.id;
+    utilisateur = user;
     $('onb-form')._uid = id;
     var now = new Date();
     var prefix = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
     var mois = prefix + '-01';
     Promise.all([
-      db.from('clients').select('nom_entreprise,adresse,siren,telephone,email_contact,mention_tva,delai_paiement_jours,iban,email_comptable,signature,delai_reponse,faq,avis_google_url,email_alertes,onboarding_statut').eq('id', id).maybeSingle(),
+      db.from('clients').select('nom_entreprise,adresse,siren,telephone,email_contact,mention_tva,delai_paiement_jours,iban,email_comptable,signature,delai_reponse,faq,avis_google_url,email_alertes,onboarding_statut,sortie_demandee_le').eq('id', id).maybeSingle(),
       db.from('emails_tries').select('semaine_debut,nombre').eq('client_id', id).order('semaine_debut', { ascending: false }).limit(8),
       db.from('automatisations').select('nom,statut,dernier_passage,derniere_erreur').eq('client_id', id).order('nom'),
       db.from('documents').select('nom,date_doc,url').eq('client_id', id).order('date_doc', { ascending: false }).limit(20),
@@ -146,6 +147,7 @@
       var d = r.map(function (x) { return x.data || []; });
       renderClient(r[0].data);
       applyOnboarding(r[0].data);
+      renderDonnees(r[0].data);
       renderKpis(d, prefix, mois);
       renderBars(d[1]);
       renderAutos(d[2]);
@@ -159,6 +161,58 @@
     });
   }
 
+
+  // Mes données : export, demande de sortie (effective 7 jours plus tard), annulation.
+  var utilisateur = null;
+  var SEPT_JOURS = 7 * 24 * 3600 * 1000;
+  var fmtJour = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  function donneesMsg(texte) { $('donnees-msg').textContent = texte; }
+
+  function renderDonnees(c) {
+    $('donnees').hidden = false;
+    var demande = c && c.sortie_demandee_le;
+    $('demander-sortie').hidden = !!demande;
+    $('annuler-sortie').hidden = !demande;
+    if (demande) {
+      var fin = new Date(new Date(demande).getTime() + SEPT_JOURS);
+      donneesMsg('Suppression demandée. Elle aura lieu le ' + fmtJour.format(fin) + ', sauf si vous annulez.');
+    } else {
+      donneesMsg('');
+    }
+  }
+
+  $('export-donnees').addEventListener('click', function () {
+    donneesMsg('Préparation de votre export…');
+    db.rpc('exporter_mes_donnees').then(function (r) {
+      if (r.error || !r.data || r.data.ok === false) return donneesMsg('Export impossible pour le moment. Réessayez plus tard.');
+      var blob = new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' });
+      var lien = document.createElement('a');
+      lien.href = URL.createObjectURL(blob);
+      lien.download = 'mes-donnees-fischer-automate.json';
+      document.body.appendChild(lien);
+      lien.click();
+      lien.remove();
+      donneesMsg('Export téléchargé.');
+    });
+  });
+
+  $('demander-sortie').addEventListener('click', function () {
+    if (!window.confirm('Demander la suppression de vos données et de votre accès ? Elle aura lieu dans 7 jours. Vous pouvez annuler d\'ici là.')) return;
+    donneesMsg('Demande en cours…');
+    db.rpc('demander_sortie').then(function (r) {
+      if (r.error || !r.data || r.data.ok === false) return donneesMsg('Demande impossible pour le moment. Réessayez plus tard.');
+      if (utilisateur) load(utilisateur);
+    });
+  });
+
+  $('annuler-sortie').addEventListener('click', function () {
+    donneesMsg('Annulation en cours…');
+    db.rpc('annuler_sortie').then(function (r) {
+      if (r.error || !r.data || r.data.ok === false) return donneesMsg('Annulation impossible pour le moment. Réessayez plus tard.');
+      if (utilisateur) load(utilisateur);
+    });
+  });
 
   // Questionnaire de démarrage : affiché à la première connexion, puis modifiable jusqu'à la mise en service.
   var CHAMPS = ['nom_entreprise', 'adresse', 'siren', 'telephone', 'email_contact', 'mention_tva', 'delai_paiement_jours', 'iban', 'email_comptable', 'signature', 'delai_reponse', 'faq', 'avis_google_url', 'email_alertes'];
