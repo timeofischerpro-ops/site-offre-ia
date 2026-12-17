@@ -200,6 +200,36 @@
   var ONB = { a_remplir: ['', 'Questionnaire à remplir'], recu: ['warn', 'Questionnaire reçu'], en_service: ['ok', 'En service'] };
   var ONB_CHAMPS = [['nom_entreprise', 'Entreprise'], ['email_contact', 'Email de contact'], ['telephone', 'Téléphone'], ['adresse', 'Adresse'], ['siren', 'SIREN / SIRET'], ['mention_tva', 'Mention de TVA'], ['delai_paiement_jours', 'Délai de paiement (jours)'], ['iban', 'IBAN'], ['email_comptable', 'Email du comptable'], ['delai_reponse', 'Délai de réponse'], ['signature', 'Signature'], ['faq', 'Informations pour les clients'], ['avis_google_url', 'Lien d\'avis Google'], ['email_alertes', 'Adresse des alertes']];
 
+  function eur(n) {
+    return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  }
+
+  // Affiche le devis renvoyé par calculer_devis (texte seulement, jamais de HTML venu de la base).
+  function afficherDevis(out, d) {
+    var dl = el('dl');
+    d.lignes.forEach(function (l) {
+      dl.appendChild(el('dt', null, l.libelle));
+      dl.appendChild(el('dd', null, eur(l.montant)));
+    });
+    dl.appendChild(el('dt', null, 'Installation avant remise'));
+    dl.appendChild(el('dd', null, eur(d.installation_brute)));
+    dl.appendChild(el('dt', null, 'Remise ' + d.remise_pourcent + ' % sur l’installation'));
+    dl.appendChild(el('dd', null, '− ' + eur(d.remise)));
+    dl.appendChild(el('dt', null, 'Installation à payer'));
+    dl.appendChild(el('dd', null, eur(d.installation_nette)));
+    dl.appendChild(el('dt', null, 'Maintenance par mois'));
+    dl.appendChild(el('dd', null, eur(d.maintenance_mensuelle) + ' (sans remise)'));
+    dl.appendChild(el('dt', null, 'Engagement ' + d.engagement_mois + ' mois'));
+    dl.appendChild(el('dd', null, d.mois_factures + ' mois facturés, ' + d.mois_offerts + ' offert(s)'));
+    dl.appendChild(el('dt', null, 'Total sur l’engagement'));
+    dl.appendChild(el('dd', null, eur(d.total_engagement)));
+    dl.appendChild(el('dt', null, 'Paiement'));
+    dl.appendChild(el('dd', null, eur(d.paiement.a_la_commande) + ' à la commande, ' + eur(d.paiement.a_la_mise_en_service) + ' à la mise en service'));
+    dl.appendChild(el('dt', null, 'Point du matin'));
+    dl.appendChild(el('dd', null, d.point_du_matin));
+    out.appendChild(dl);
+  }
+
   function loadOnboarding(c) {
     var box = $('d-onb');
     box.textContent = '';
@@ -260,6 +290,25 @@
       blocsBox.appendChild(enregistrer);
       blocsBox.appendChild(blocMsg);
       box.appendChild(blocsBox);
+
+      // Devis : calculé à partir des blocs cochés ci-dessus (ou déjà enregistrés).
+      var devisBox = el('div', 'onb-bloc');
+      devisBox.appendChild(el('p', 'muted', 'Devis à partir des blocs cochés ci-dessus : remise de 10 % sur l’installation, maintenance sans remise, 12 mois dont 1 offert.'));
+      var devisBtn = el('button', 'btn btn-small', 'Calculer le devis');
+      devisBtn.type = 'button';
+      var devisOut = el('div');
+      devisBtn.addEventListener('click', function () {
+        var choisis = cases.filter(function (x) { return x.checked; }).map(function (x) { return x.value; });
+        devisOut.textContent = '';
+        db.rpc('calculer_devis', { p_briques: choisis, p_client: c.id }).then(function (x) {
+          if (x.error || !x.data) { devisOut.appendChild(el('p', 'muted', 'Calcul impossible.')); return; }
+          if (!x.data.ok) { devisOut.appendChild(el('p', 'muted', x.data.erreur || 'Calcul impossible.')); return; }
+          afficherDevis(devisOut, x.data);
+        });
+      });
+      devisBox.appendChild(devisBtn);
+      devisBox.appendChild(devisOut);
+      box.appendChild(devisBox);
 
       var actions = el('div', 'onb-actions');
       function bouton(label, statut) {
