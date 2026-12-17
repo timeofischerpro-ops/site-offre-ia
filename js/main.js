@@ -539,6 +539,7 @@
             creneau: creneau,
             nom: data.nom,
             email: data.email,
+            telephone: data.telephone || '',
             besoin: data.besoin,
             website: data.website || ''
           })
@@ -550,7 +551,7 @@
           setBusy(false);
           return;
         }
-        data.contact_prefere = 'Visio 1 : ' + jourParis(creneau) + ' à ' + heureParis(creneau);
+        data.contact_prefere = 'Appel 1 : ' + jourParis(creneau) + ' à ' + heureParis(creneau);
       } catch (erreur) {
         setStatus("La réservation n'a pas abouti. Réessayez ou écrivez directement à " + CONFIG.contactEmail + '.', 'error');
         setBusy(false);

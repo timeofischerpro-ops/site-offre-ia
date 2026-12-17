@@ -25,7 +25,7 @@ Deno.serve(async (req: Request) => {
   const jeton = Deno.env.get('CALENDLY_TOKEN');
   if (!jeton) return json({ ok: false, erreur: 'Configuration Calendly absente.' }, 500);
 
-  let corps: { creneau?: unknown; nom?: unknown; email?: unknown; besoin?: unknown; website?: unknown };
+  let corps: { creneau?: unknown; nom?: unknown; email?: unknown; telephone?: unknown; besoin?: unknown; website?: unknown };
   try {
     corps = await req.json();
   } catch {
@@ -44,6 +44,11 @@ Deno.serve(async (req: Request) => {
   }
   if (!nom) return json({ ok: false, erreur: 'Indiquez votre nom.' }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, erreur: 'Adresse email invalide.' }, 400);
+  // Téléphone : c'est moi qui appelle, donc le numéro est obligatoire. Format international (+33…).
+  let telephone = String(corps.telephone ?? '').replace(/[\s.\-()]/g, '');
+  if (telephone.startsWith('00')) telephone = '+' + telephone.slice(2);
+  if (/^0[1-9]\d{8}$/.test(telephone)) telephone = '+33' + telephone.slice(1);
+  if (!/^\+\d{8,15}$/.test(telephone)) return json({ ok: false, erreur: 'Indiquez un numéro de téléphone valide.' }, 400);
 
   // 1. Le créneau est-il toujours libre ?
   // Calendly refuse une date passée : la fenêtre commence au plus tôt dans une minute.
@@ -68,13 +73,15 @@ Deno.serve(async (req: Request) => {
       event_type: TYPE_VISIO_1,
       start_time: debut.toISOString(),
       invitee: { name: nom, email, timezone: 'Europe/Paris' },
-      location: { kind: 'zoom_conference' },
+      // Appel téléphonique : Calendly enregistre le numéro où je vous appelle.
+      location: { kind: 'outbound_call', location: telephone },
       questions_and_answers: besoin
         ? [{ question: QUESTION_PREPARATION, answer: besoin, position: 0 }]
         : [],
     }),
   });
   if (!reservation.ok) {
+    console.error('reserver-visio invitee', reservation.status, await reservation.text());
     return json({ ok: false, erreur: 'Réservation impossible. Réessayez ou écrivez-moi directement.' }, 502);
   }
 
@@ -85,9 +92,9 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     await svc.rpc('journaliser', {
-      p_categorie: 'Visio 1 réservée',
+      p_categorie: 'Appel 1 réservé',
       p_client: null,
-      p_detail: `${nom} (${email}) – ${quand} (heure de Paris)`,
+      p_detail: `${nom} (${email}, ${telephone}) – ${quand} (heure de Paris)`,
     });
   } catch {
     // Le journal ne bloque jamais la réservation.

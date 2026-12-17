@@ -531,8 +531,8 @@
                 <input id="email" name="email" type="email" autocomplete="email" required>
               </div>
               <div class="field">
-                <label for="telephone">Téléphone</label>
-                <input id="telephone" name="telephone" type="tel" autocomplete="tel" placeholder="Pour vous rappeler plus vite">
+                <label for="telephone">Téléphone <span class="req" aria-hidden="true">*</span></label>
+                <input id="telephone" name="telephone" type="tel" autocomplete="tel" placeholder="06 12 34 56 78" required>
               </div>
             </div>
           </fieldset>
@@ -635,11 +635,11 @@
             </details>
 
             <div class="field">
-              <label for="visio-select">Créneau de votre visio de 20 min (Zoom) <span class="req" aria-hidden="true">*</span></label>
+              <label for="visio-select">Créneau de votre appel de 20 min <span class="req" aria-hidden="true">*</span></label>
               <select id="visio-select" name="visio_creneau" required>
                 <option value="">Chargement des créneaux…</option>
               </select>
-              <p class="fine" id="visio-help">Premier échange pour comprendre votre demande. Le lien Zoom vous est envoyé par Calendly.</p>
+              <p class="fine" id="visio-help">Premier échange pour comprendre votre demande. Je vous appelle au numéro indiqué ci-dessus.</p>
             </div>
 
             <div class="selection-box">
