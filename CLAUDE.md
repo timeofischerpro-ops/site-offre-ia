@@ -5,7 +5,7 @@ Site vitrine statique (HTML/CSS/JS, GitHub Pages). Pas de backend.
 ## Activité (résumé)
 
 - **Métier** : automatisation IA sur mesure pour artisans et TPE, en micro-entreprise. Le propriétaire installe et documente, le client garde ses outils habituels.
-- **Cible** : artisans et petites entreprises. Un métier d'entrée est à choisir (voir le journal).
+- **Cible** : artisans et petites entreprises. Un métier d'entrée reste à choisir (non décidé à ce jour).
 - **Offres** (textes du site, à reprendre tels quels) : emails et demandes, devis et relances, suivi et dossiers clients, facturation en brouillon, offre sur mesure. Le point du matin et le rapport hebdomadaire sont inclus dans l'abonnement.
 - **Parcours** : diagnostic offert (appel et rapport écrit) → devis clair avant tout démarrage (installation et abonnement) → virement → invitation à l'espace client → questionnaire → mise en service → suivi.
 - **Principe commercial** : aucun tarif affiché sur le site, tous les montants viennent des devis. Les étapes sensibles restent validées par le propriétaire.
