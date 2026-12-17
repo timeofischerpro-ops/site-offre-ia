@@ -71,10 +71,18 @@
       $('login-msg').textContent = 'Saisissez d\'abord votre email.';
       return;
     }
+    $('login-msg').textContent = 'Envoi en cours…';
     db.auth.resetPasswordForEmail(email, {
       redirectTo: 'https://timeofischerpro-ops.github.io/site-offre-ia/admin.html'
+    }).then(function (r) {
+      if (r.error && (r.error.status === 429 || /rate limit|security purposes/i.test(r.error.message || ''))) {
+        $('login-msg').textContent = 'Trop de demandes en peu de temps. Réessayez dans une heure, ou utilisez le dernier mail déjà reçu.';
+      } else if (r.error) {
+        $('login-msg').textContent = 'L\'envoi a échoué. Réessayez dans quelques minutes.';
+      } else {
+        $('login-msg').textContent = 'Si un compte existe pour cet email, un lien de réinitialisation vient d\'être envoyé. Utilisez le dernier mail reçu.';
+      }
     });
-    $('login-msg').textContent = 'Si un compte existe pour cet email, un lien de réinitialisation vient d\'être envoyé. Utilisez le dernier mail reçu.';
   });
 
   function showReset() {
