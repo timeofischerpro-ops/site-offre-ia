@@ -98,6 +98,20 @@
                 <tbody id="clients-body"></tbody>
               </table>
             </div>
+            <form class="onb" id="invite-form" novalidate>
+              <h3>Inviter un nouveau client</h3>
+              <p class="onb-save">Une fois le paiement reçu : le client reçoit son lien d'accès par mail et sa fiche est créée. Le reste se fait tout seul.</p>
+              <label>Nom de l'entreprise
+                <input name="nom" type="text" maxlength="120" required autocomplete="organization">
+              </label>
+              <label>Email du client
+                <input name="email" type="email" required autocomplete="email">
+              </label>
+              <div class="onb-actions">
+                <button class="btn" type="submit">Envoyer l'invitation</button>
+              </div>
+              <p class="onb-save" id="invite-msg" role="status"></p>
+            </form>
           </section>
 
           <section class="panel span-2" id="detail" aria-labelledby="t-detail" hidden>

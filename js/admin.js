@@ -132,6 +132,35 @@
     });
   }
 
+  // Invitation : la fonction Supabase vérifie la session admin, envoie le mail d'accès et crée la fiche.
+  $('invite-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, btn = f.querySelector('button'), msg = $('invite-msg');
+    var nom = f.nom.value.trim(), email = f.email.value.trim();
+    if (!nom || !email) { msg.textContent = 'Renseignez le nom et l\'email du client.'; return; }
+    btn.disabled = true;
+    msg.textContent = 'Invitation en cours…';
+    db.auth.getSession().then(function (s) {
+      var jeton = s.data.session ? s.data.session.access_token : '';
+      return fetch(SUPABASE_URL + '/functions/v1/inviter-client', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + jeton },
+        body: JSON.stringify({ nom: nom, email: email })
+      });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; });
+    }).then(function (res) {
+      btn.disabled = false;
+      if (!res.ok || !res.j.ok) { msg.textContent = res.j.erreur || 'Invitation impossible. Réessayez.'; return; }
+      msg.textContent = 'Invitation envoyée à ' + res.j.email + '. Sa fiche est créée.';
+      f.reset();
+      loadClients();
+    }).catch(function () {
+      btn.disabled = false;
+      msg.textContent = 'Connexion impossible. Réessayez.';
+    });
+  });
+
   var ONB = { a_remplir: ['', 'Questionnaire à remplir'], recu: ['warn', 'Questionnaire reçu'], en_service: ['ok', 'En service'] };
   var ONB_CHAMPS = [['nom_entreprise', 'Entreprise'], ['email_contact', 'Email de contact'], ['telephone', 'Téléphone'], ['adresse', 'Adresse'], ['siren', 'SIREN / SIRET'], ['mention_tva', 'Mention de TVA'], ['delai_paiement_jours', 'Délai de paiement (jours)'], ['iban', 'IBAN'], ['email_comptable', 'Email du comptable'], ['delai_reponse', 'Délai de réponse'], ['signature', 'Signature'], ['faq', 'Informations pour les clients'], ['avis_google_url', 'Lien d\'avis Google'], ['email_alertes', 'Adresse des alertes']];
 
