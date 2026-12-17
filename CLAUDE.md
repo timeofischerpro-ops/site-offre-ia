@@ -20,3 +20,17 @@ Si la fusion fast-forward n'est pas possible, ne pas forcer : signaler le confli
 - Les placeholders (`contact@exemple.fr`, champs entre crochets des mentions légales) ne sont remplacés qu'à la demande explicite du propriétaire.
 - Les textes des offres doivent rester identiques à ceux fournis par le propriétaire.
 - L'espace client (`espace-client.html`) reste une maquette à données fictives tant qu'aucun service de connexion n'est en place. Ne pas la présenter comme un espace réel.
+
+## Automatisations (Supabase + Make) — état et règles
+
+Rien de secret ici : aucune clé, aucun mot de passe, aucune URL de webhook (elles restent dans Make et Supabase).
+
+- **Architecture** : Supabase génère tous les documents (devis, factures, mails) via des fonctions SQL réservées à `service_role`. Les scénarios Make sont minces : dédéclencheur → appel de la fonction → brouillon ou envoi Gmail → enregistrement du passage. Seul l'identifiant du client change d'une copie à l'autre (module « Client concerné »), plus les connexions Gmail, Agenda et Drive.
+- **17 modèles « [Modèle] … »** dans Make : tri des mails, devis (brouillon, détection de l'envoi, relances, remerciement), factures (brouillon, impayés, fournisseurs, export comptable), dossiers (nouveau dossier avec dossier Drive, pièces manquantes, compte rendu, demande d'avis), rendez-vous (prise et rappel), point du matin, rapport hebdomadaire.
+- **Les 17 modèles restent désactivés tant qu'il n'y a pas de vrai client.** Ne jamais en activer un sur la boîte du propriétaire. Les deux scénarios de prospection du propriétaire (« Prospection continue » et « Prospection – réponses puis relances 7j ») restent actifs et ne sont jamais modifiés.
+- **Validation humaine** : les clients ne reçoivent que des brouillons à valider, sauf l'accusé de réception, le point du matin et le rapport hebdomadaire.
+- **Alertes d'erreur** : chaque modèle envoie un mail en français (automatisation, étape, cause probable, que faire) via `alerte_erreur`, une fois par automatisation et par 30 minutes. Destinataire : `clients.email_alertes`, sinon `clients.email_contact`. Jamais les messages d'erreur bruts de Make.
+- **Secrets** : ne jamais envoyer la clé `service_role`, le mot de passe de la base ni celui du compte de test. Ne jamais supprimer les vrais brouillons Gmail du propriétaire (candidatures), seulement mes propres brouillons de test par identifiant.
+- **Make** : « Too Many Requests » → attendre environ 70 secondes puis réessayer. Les relevés mesurés : une surveillance sans résultat coûte 0 opération ; un mail trié ≈ 9 ; environ 3 000 à 3 500 opérations par mois pour un client moyen (≈ 3 clients par plan Core).
+- **Avant le premier vrai client** : micro-entreprise et mentions légales du site, relecture comptable des mentions de facture, suppression du client et du compte de test, Supabase Pro, chaque client autorise lui-même Gmail, Agenda et Drive. Le détail est dans la checklist d'installation.
+- **Fin du pilote** : remettre les données de test à zéro et l'adresse du client fictif (`email_contact`) à une valeur factice.
