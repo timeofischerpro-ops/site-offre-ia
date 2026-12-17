@@ -15,6 +15,21 @@ const CORS = {
 const TYPE_VISIO_1 = 'https://api.calendly.com/event_types/2cc2024b-2184-487f-99e5-332362e98afc';
 const QUESTION_PREPARATION = 'Veuillez partager tout ce qui pourra être utile à la préparation de notre réunion.';
 
+// Blocs proposés sur le site (mêmes libellés que la base : tarifs et activation).
+const BLOCS = ['Devis et relances', 'Emails et demandes', 'Suivi et dossiers clients', 'Facturation en brouillon'];
+const CHAMPS_PROSPECT = ['fonction', 'entreprise', 'ville', 'cible', 'taille', 'messagerie', 'logiciels', 'besoin', 'priorite', 'volume_devis', 'delai', 'premier_echange', 'offre'];
+
+// Garde seulement les champs attendus, en texte court (le formulaire public n'écrit rien d'autre).
+function nettoyerProspect(brut: unknown): Record<string, string> {
+  const source = (brut && typeof brut === 'object') ? brut as Record<string, unknown> : {};
+  const propre: Record<string, string> = {};
+  for (const champ of CHAMPS_PROSPECT) {
+    propre[champ === 'cible' ? 'activite' : champ] = String(source[champ] ?? '').trim().slice(0, 1000);
+  }
+  propre.entreprise = propre.entreprise.slice(0, 200);
+  return propre;
+}
+
 const json = (corps: unknown, statut = 200) =>
   new Response(JSON.stringify(corps), { status: statut, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
@@ -25,7 +40,7 @@ Deno.serve(async (req: Request) => {
   const jeton = Deno.env.get('CALENDLY_TOKEN');
   if (!jeton) return json({ ok: false, erreur: 'Configuration Calendly absente.' }, 500);
 
-  let corps: { creneau?: unknown; nom?: unknown; email?: unknown; telephone?: unknown; besoin?: unknown; website?: unknown };
+  let corps: { creneau?: unknown; nom?: unknown; email?: unknown; telephone?: unknown; besoin?: unknown; website?: unknown; prospect?: unknown };
   try {
     corps = await req.json();
   } catch {
@@ -85,12 +100,23 @@ Deno.serve(async (req: Request) => {
     return json({ ok: false, erreur: 'Réservation impossible. Réessayez ou écrivez-moi directement.' }, 502);
   }
 
-  // 3. Trace dans le journal admin (et la feuille Google, via Make).
+  // 3. Trace dans le journal admin (et la feuille Google, via Make) et fiche prospect pour l'appel.
   const quand = debut.toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' });
   try {
     const svc = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+    const fiche = nettoyerProspect(corps.prospect);
+    const { error: erreurProspect } = await svc.from('prospects').insert({
+      creneau_appel: debut.toISOString(),
+      nom,
+      email,
+      telephone,
+      entreprise: fiche.entreprise || null,
+      blocs: BLOCS.filter((b) => (fiche.offre || '').includes(b)),
+      donnees: fiche,
+    });
+    if (erreurProspect) console.error('reserver-visio prospect', erreurProspect.message);
     await svc.rpc('journaliser', {
       p_categorie: 'Appel 1 réservé',
       p_client: null,

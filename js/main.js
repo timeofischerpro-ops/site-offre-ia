@@ -448,8 +448,8 @@
   }
 
   // Les noms de champs correspondent aux colonnes du Google Sheet des prospects.
-  async function sendToEndpoint(data) {
-    var payload = {
+  function construirePayload(data) {
+    return {
       nom: data.nom,
       fonction: data.fonction || '',
       email: data.email,
@@ -470,6 +470,10 @@
       statut: 'Nouveau',
       date: new Date().toISOString()
     };
+  }
+
+  async function sendToEndpoint(data) {
+    var payload = construirePayload(data);
 
     // Formspree : l'email reçu porte cet objet et permet de répondre directement au client.
     var isFormspree = /^https:\/\/formspree\.io\//.test(CONFIG.endpoint);
@@ -541,7 +545,9 @@
             email: data.email,
             telephone: data.telephone || '',
             besoin: data.besoin,
-            website: data.website || ''
+            website: data.website || '',
+            // Fiche prospect enregistrée côté serveur, pour préparer l'appel.
+            prospect: construirePayload(data)
           })
         });
         var resultatVisio = await reponseVisio.json().catch(function () { return {}; });
