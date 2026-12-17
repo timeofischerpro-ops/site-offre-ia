@@ -62,6 +62,49 @@
         </div>
       </section>
 
+      <section class="onb" id="onboarding" aria-labelledby="t-onb" hidden>
+        <div class="onb-card">
+          <h1 id="t-onb">Bienvenue. Dernière étape avant le démarrage</h1>
+          <p class="onb-intro">Ces informations servent à paramétrer vos devis, vos factures et vos mails. Comptez environ 10 minutes. Vous pourrez les corriger tant que la mise en service n'est pas terminée.</p>
+          <form id="onb-form" novalidate>
+            <fieldset>
+              <legend>Votre entreprise</legend>
+              <label>Nom de l'entreprise <input name="nom_entreprise" autocomplete="organization" maxlength="120" required></label>
+              <label>Adresse complète <span class="hint">Celle qui figurera sur vos devis et factures</span><input name="adresse" autocomplete="street-address" maxlength="300" required></label>
+              <label>SIREN ou SIRET <span class="hint">9 ou 14 chiffres</span><input name="siren" inputmode="numeric" maxlength="20" required></label>
+              <label>Téléphone <span class="hint">Affiché dans vos mails</span><input name="telephone" type="tel" autocomplete="tel" maxlength="30" required></label>
+              <label>Email de contact <span class="hint">Celui où vous recevez les messages de vos clients</span><input name="email_contact" type="email" autocomplete="email" maxlength="200" required></label>
+            </fieldset>
+            <fieldset>
+              <legend>Devis et facturation</legend>
+              <label>Mention de TVA <span class="hint">Par exemple « TVA non applicable, art. 293 B du CGI » ou « TVA 20 % »</span><input name="mention_tva" maxlength="200" required></label>
+              <label>Délai de paiement habituel, en jours <input name="delai_paiement_jours" type="number" min="0" max="120" inputmode="numeric" required></label>
+              <label>IBAN <span class="hint">Il figure sur vos factures pour le règlement</span><input name="iban" autocomplete="off" maxlength="40" required></label>
+              <label>Email de votre comptable <span class="hint">Facultatif : pour l'envoi mensuel, toujours en brouillon</span><input name="email_comptable" type="email" maxlength="200"></label>
+            </fieldset>
+            <fieldset>
+              <legend>Vos mails</legend>
+              <label>Votre signature <span class="hint">Telle qu'elle doit terminer chaque mail</span><textarea name="signature" rows="4" maxlength="600" required></textarea></label>
+              <label>Délai habituel de réponse <span class="hint">Par exemple « sous 24 heures ouvrées » : il figure dans l'accusé de réception</span><input name="delai_reponse" maxlength="120" required></label>
+              <label>Informations que l'on peut redonner telles quelles à vos clients <span class="hint">Horaires, zone d'intervention, délai d'un devis, règles de paiement. Rien d'autre ne sera annoncé : ni prix, ni date, ni promesse.</span><textarea name="faq" rows="5" maxlength="4000"></textarea></label>
+              <label>Lien de votre page d'avis Google <span class="hint">Facultatif : sert à demander un avis après un chantier terminé</span><input name="avis_google_url" type="url" maxlength="500" placeholder="https://"></label>
+              <label>Adresse qui reçoit les alertes techniques <span class="hint">Facultatif : par défaut, votre email de contact</span><input name="email_alertes" type="email" maxlength="200"></label>
+            </fieldset>
+            <fieldset>
+              <legend>Accès à autoriser ensemble</legend>
+              <p class="hint">Nous les autorisons avec vous, en 10 minutes. Vous les retirez quand vous voulez depuis votre compte Google.</p>
+              <label class="check"><input type="checkbox" name="acces" value="Gmail"> Gmail (tri des mails, brouillons)</label>
+              <label class="check"><input type="checkbox" name="acces" value="Agenda"> Agenda Google (rendez-vous, point du matin)</label>
+              <label class="check"><input type="checkbox" name="acces" value="Drive"> Google Drive (un dossier par dossier client)</label>
+              <label>Un message ou une précision ? <textarea name="message" rows="3" maxlength="1000"></textarea></label>
+            </fieldset>
+            <label class="check check-cgv"><input type="checkbox" name="cgv"> <span>J'ai lu et j'accepte les <a href="conditions-generales.html" target="_blank" rel="noopener">conditions générales</a> et la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
+            <div class="onb-errors" id="onb-errors" role="alert" hidden></div>
+            <button type="submit" class="onb-submit">Envoyer mes informations</button>
+          </form>
+        </div>
+      </section>
+
       <div class="demo-banner" role="note">
         <strong>Aperçu avec des données fictives.</strong>
         La connexion client n'est pas encore active : aucune donnée réelle n'est affichée sur cette page.
@@ -69,6 +112,12 @@
 
       <div class="dash-content" id="dash-content">
       <p class="live-error" id="live-error" role="alert" hidden></p>
+
+      <section class="onb-recu" id="onb-recu" role="status" hidden>
+        <strong>Questionnaire reçu, merci.</strong>
+        <span>Nous préparons vos automatisations et nous vous prévenons dès qu'elles sont en service.</span>
+        <button type="button" class="link-btn" id="onb-edit">Modifier mes réponses</button>
+      </section>
 
       <section class="dash-head">
         <p class="dash-kicker">Tableau de bord</p>

@@ -116,11 +116,12 @@
 
   function load(user) {
     var id = user.id;
+    $('onb-form')._uid = id;
     var now = new Date();
     var prefix = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
     var mois = prefix + '-01';
     Promise.all([
-      db.from('clients').select('nom_entreprise').eq('id', id).maybeSingle(),
+      db.from('clients').select('nom_entreprise,adresse,siren,telephone,email_contact,mention_tva,delai_paiement_jours,iban,email_comptable,signature,delai_reponse,faq,avis_google_url,email_alertes,onboarding_statut').eq('id', id).maybeSingle(),
       db.from('emails_tries').select('semaine_debut,nombre').eq('client_id', id).order('semaine_debut', { ascending: false }).limit(8),
       db.from('automatisations').select('nom,statut,dernier_passage,derniere_erreur').eq('client_id', id).order('nom'),
       db.from('documents').select('nom,date_doc,url').eq('client_id', id).order('date_doc', { ascending: false }).limit(20),
@@ -136,6 +137,7 @@
       }
       var d = r.map(function (x) { return x.data || []; });
       renderClient(r[0].data);
+      applyOnboarding(r[0].data);
       renderKpis(d, prefix, mois);
       renderBars(d[1]);
       renderAutos(d[2]);
@@ -148,6 +150,86 @@
       renderMatin(d[9]);
     });
   }
+
+
+  // Questionnaire de démarrage : affiché à la première connexion, puis modifiable jusqu'à la mise en service.
+  var CHAMPS = ['nom_entreprise', 'adresse', 'siren', 'telephone', 'email_contact', 'mention_tva', 'delai_paiement_jours', 'iban', 'email_comptable', 'signature', 'delai_reponse', 'faq', 'avis_google_url', 'email_alertes'];
+  var LIBELLES = { nom_entreprise: 'Nom de l\'entreprise', adresse: 'Adresse', siren: 'SIREN ou SIRET', telephone: 'Téléphone', email_contact: 'Email de contact', mention_tva: 'Mention de TVA', delai_paiement_jours: 'Délai de paiement', iban: 'IBAN', email_comptable: 'Email du comptable', signature: 'Signature', delai_reponse: 'Délai de réponse', faq: 'Informations pour vos clients', avis_google_url: 'Lien d\'avis Google', email_alertes: 'Adresse des alertes' };
+
+  function applyOnboarding(c) {
+    var statut = (c && c.onboarding_statut) || 'en_service';
+    var form = $('onb-form');
+    $('onb-recu').hidden = statut !== 'recu';
+    if (statut === 'a_remplir') showOnboarding(c);
+    else if (statut === 'recu') $('onb-edit').onclick = function () { showOnboarding(c); };
+    form._client = c;
+  }
+
+  function showOnboarding(c) {
+    var form = $('onb-form');
+    CHAMPS.forEach(function (k) {
+      var f = form.elements[k];
+      if (f && c && c[k] !== null && c[k] !== undefined && !f.value) f.value = c[k];
+    });
+    // « Nouveau client » est le nom provisoire créé à l'invitation : on le laisse vide.
+    if (form.elements.nom_entreprise.value === 'Nouveau client') form.elements.nom_entreprise.value = '';
+    $('onboarding').hidden = false;
+    document.body.classList.add('is-onboarding');
+    window.scrollTo(0, 0);
+  }
+
+  function showErrors(items, lead) {
+    var box = $('onb-errors');
+    box.textContent = '';
+    box.appendChild(el('strong', null, lead));
+    if (items.length) {
+      var ul = el('ul');
+      items.forEach(function (t) { ul.appendChild(el('li', null, t)); });
+      box.appendChild(ul);
+    }
+    box.hidden = false;
+    box.scrollIntoView({ block: 'center' });
+  }
+
+  $('onb-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var form = e.target, btn = form.querySelector('.onb-submit');
+    var rep = {}, problemes = [], acces = [];
+    Array.prototype.forEach.call(form.querySelectorAll('[aria-invalid]'), function (n) { n.removeAttribute('aria-invalid'); });
+    CHAMPS.concat(['message']).forEach(function (k) { rep[k] = form.elements[k].value.trim(); });
+    Array.prototype.forEach.call(form.querySelectorAll('input[name=acces]:checked'), function (n) { acces.push(n.value); });
+    rep.acces = acces.join(', ');
+    rep.cgv = form.elements.cgv.checked ? 'true' : 'false';
+    // Contrôle rapide côté page ; le serveur revalide tout.
+    Array.prototype.forEach.call(form.querySelectorAll('[required]'), function (n) {
+      if (!n.value.trim()) { n.setAttribute('aria-invalid', 'true'); problemes.push(LIBELLES[n.name] + ' : à compléter'); }
+    });
+    if (rep.cgv !== 'true') problemes.push('Acceptez les conditions générales pour continuer');
+    if (problemes.length) return showErrors(problemes, 'Quelques informations manquent :');
+    $('onb-errors').hidden = true;
+    btn.disabled = true;
+    db.rpc('soumettre_questionnaire', { p_reponses: rep }).then(function (r) {
+      btn.disabled = false;
+      var res = r.data;
+      if (r.error || !res) return showErrors([], 'L\'envoi a échoué. Vérifiez votre connexion et réessayez dans un instant.');
+      if (!res.ok) {
+        var liste = [];
+        (res.manquants || []).forEach(function (k) {
+          var f = form.elements[k]; if (f) f.setAttribute('aria-invalid', 'true');
+          liste.push((LIBELLES[k] || k) + ' : à compléter');
+        });
+        (res.ignores || []).forEach(function (x) {
+          var f = form.elements[x.champ]; if (f) f.setAttribute('aria-invalid', 'true');
+          liste.push((LIBELLES[x.champ] || x.champ) + ' : ' + x.raison);
+        });
+        return showErrors(liste, res.erreur || 'Certaines réponses sont à corriger.');
+      }
+      $('onboarding').hidden = true;
+      document.body.classList.remove('is-onboarding');
+      window.scrollTo(0, 0);
+      load({ id: form._uid });
+    });
+  });
 
   var DEVIS = { brouillon: ['', 'Brouillon'], envoye: ['', 'Envoyé'], signe: ['ok', 'Signé'], refuse: ['warn', 'Refusé'], en_attente: ['', 'En attente'] };
   var DOSSIER = { ouvert: ['', 'Ouvert'], en_cours: ['', 'En cours'], clos: ['ok', 'Clos'] };

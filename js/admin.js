@@ -32,7 +32,9 @@
   function moment(iso) { return iso ? fmtMoment.format(new Date(iso)) : 'Jamais'; }
 
   // Un client est « à vérifier » si : pas d'automatisation, une en erreur, ou une active sans passage depuis 4 jours.
-  function diagnostic(autos) {
+  function diagnostic(autos, client) {
+    if (client && client.onboarding_statut === 'recu') return { alerte: true, raison: 'Questionnaire reçu : à mettre en service' };
+    if (client && client.onboarding_statut === 'a_remplir') return { alerte: false, raison: 'En attente du questionnaire du client' };
     if (!autos.length) return { alerte: true, raison: 'Aucune automatisation enregistrée' };
     var erreurs = autos.filter(function (a) { return a.statut === 'erreur'; });
     if (erreurs.length) return { alerte: true, raison: erreurs.length + ' automatisation(s) en erreur' };
@@ -77,7 +79,7 @@
 
   function loadClients() {
     Promise.all([
-      db.from('clients').select('id,nom_entreprise').order('nom_entreprise'),
+      db.from('clients').select('id,nom_entreprise,onboarding_statut').order('nom_entreprise'),
       db.from('automatisations').select('client_id,nom,statut,dernier_passage')
     ]).then(function (r) {
       if (r[0].error || r[1].error) return fail('Impossible de charger les clients.');
@@ -87,7 +89,7 @@
       var lignes = clients.map(function (c) {
         var mes = autos.filter(function (a) { return a.client_id === c.id; });
         var dernier = mes.reduce(function (acc, a) { return a.dernier_passage && (!acc || a.dernier_passage > acc) ? a.dernier_passage : acc; }, null);
-        return { client: c, autos: mes, dernier: dernier, diag: diagnostic(mes) };
+        return { client: c, autos: mes, dernier: dernier, diag: diagnostic(mes, c) };
       });
 
       var alertes = lignes.filter(function (l) { return l.diag.alerte; }).length;
@@ -126,6 +128,58 @@
     });
   }
 
+  var ONB = { a_remplir: ['', 'Questionnaire à remplir'], recu: ['warn', 'Questionnaire reçu'], en_service: ['ok', 'En service'] };
+  var ONB_CHAMPS = [['nom_entreprise', 'Entreprise'], ['email_contact', 'Email de contact'], ['telephone', 'Téléphone'], ['adresse', 'Adresse'], ['siren', 'SIREN / SIRET'], ['mention_tva', 'Mention de TVA'], ['delai_paiement_jours', 'Délai de paiement (jours)'], ['iban', 'IBAN'], ['email_comptable', 'Email du comptable'], ['delai_reponse', 'Délai de réponse'], ['signature', 'Signature'], ['faq', 'Informations pour les clients'], ['avis_google_url', 'Lien d\'avis Google'], ['email_alertes', 'Adresse des alertes']];
+
+  function loadOnboarding(c) {
+    var box = $('d-onb');
+    box.textContent = '';
+    Promise.all([
+      db.from('clients').select('*').eq('id', c.id).maybeSingle(),
+      db.from('onboarding_reponses').select('reponses,soumis_le,cgv_acceptees_le,nb_envois').eq('client_id', c.id).maybeSingle()
+    ]).then(function (r) {
+      if (r[0].error || !r[0].data) return fail('Impossible de charger le questionnaire.');
+      var cl = r[0].data, rep = r[1].data;
+      var head = el('p');
+      head.appendChild(badge(ONB[cl.onboarding_statut] || ['', cl.onboarding_statut]));
+      if (rep) head.appendChild(el('span', 'muted', ' Reçu le ' + moment(rep.soumis_le) + ' · conditions acceptées le ' + moment(rep.cgv_acceptees_le) + ' · ' + rep.nb_envois + ' envoi(s)'));
+      box.appendChild(head);
+      if (rep) {
+        var dl = el('dl');
+        ONB_CHAMPS.forEach(function (k) {
+          var v = cl[k[0]];
+          if (k[0] === 'iban' && v) v = '…' + String(v).slice(-4) + ' (renseigné)';
+          dl.appendChild(el('dt', null, k[1]));
+          dl.appendChild(el('dd', null, v === null || v === undefined || v === '' ? '—' : String(v)));
+        });
+        dl.appendChild(el('dt', null, 'Accès à autoriser'));
+        dl.appendChild(el('dd', null, (rep.reponses && rep.reponses.acces) || '—'));
+        dl.appendChild(el('dt', null, 'Message du client'));
+        dl.appendChild(el('dd', null, (rep.reponses && rep.reponses.message) || '—'));
+        var wrap = el('div', 'onb-bloc');
+        wrap.appendChild(dl);
+        box.appendChild(wrap);
+      }
+      var actions = el('div', 'onb-actions');
+      function bouton(label, statut) {
+        var b = el('button', 'btn btn-small', label);
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          b.disabled = true;
+          db.rpc('admin_statut_onboarding', { p_client: c.id, p_statut: statut }).then(function (x) {
+            if (x.error || !x.data || !x.data.ok) { b.disabled = false; return fail('Le changement de statut a échoué.'); }
+            loadClients();
+            loadOnboarding(c);
+          });
+        });
+        actions.appendChild(b);
+      }
+      if (cl.onboarding_statut === 'recu') bouton('Passer en service', 'en_service');
+      if (cl.onboarding_statut === 'en_service') bouton('Rouvrir le questionnaire', 'a_remplir');
+      if (actions.childNodes.length) box.appendChild(actions);
+    });
+  }
+
   function loadDetail(c) {
     var id = c.id;
     var now = new Date();
@@ -133,6 +187,7 @@
     var mois = prefix + '-01';
     $('detail').hidden = false;
     $('t-detail').textContent = 'Dossier : ' + c.nom_entreprise;
+    loadOnboarding(c);
     Promise.all([
       db.from('automatisations').select('nom,statut,dernier_passage,derniere_erreur').eq('client_id', id).order('nom'),
       db.from('emails_tries').select('semaine_debut,nombre').eq('client_id', id).order('semaine_debut', { ascending: false }).limit(8),
