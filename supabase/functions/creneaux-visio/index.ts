@@ -25,20 +25,25 @@ Deno.serve(async (req: Request) => {
   const libres: string[] = [];
   try {
     for (let semaine = 0; semaine < 2; semaine++) {
-      const debut = new Date(Date.now() + semaine * 7 * 86400e3);
+      // Calendly refuse une date de début déjà passée au moment de la requête : on part d'une heure.
+      const debut = new Date(Date.now() + 3600e3 + semaine * 7 * 86400e3);
       const fin = new Date(debut.getTime() + 7 * 86400e3 - 60e3);
       const url = new URL('https://api.calendly.com/event_type_available_times');
       url.searchParams.set('event_type', TYPE_VISIO_1);
       url.searchParams.set('start_time', debut.toISOString());
       url.searchParams.set('end_time', fin.toISOString());
       const reponse = await fetch(url, { headers: { Authorization: `Bearer ${jeton}` } });
-      if (!reponse.ok) throw new Error(`Calendly ${reponse.status}`);
+      if (!reponse.ok) {
+        console.error('Calendly', reponse.status, await reponse.text());
+        throw new Error(`Calendly ${reponse.status}`);
+      }
       const donnees = await reponse.json();
       for (const c of donnees.collection ?? []) {
         if (c.status === 'available') libres.push(c.start_time);
       }
     }
-  } catch {
+  } catch (erreur) {
+    console.error('creneaux-visio', String(erreur));
     return json({ ok: false, erreur: 'Créneaux indisponibles pour le moment.' }, 502);
   }
   return json({ ok: true, creneaux: libres });

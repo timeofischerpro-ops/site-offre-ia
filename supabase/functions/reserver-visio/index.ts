@@ -46,7 +46,8 @@ Deno.serve(async (req: Request) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, erreur: 'Adresse email invalide.' }, 400);
 
   // 1. Le créneau est-il toujours libre ?
-  const fenetreDebut = new Date(debut.getTime() - 30 * 60e3).toISOString();
+  // Calendly refuse une date passée : la fenêtre commence au plus tôt dans une minute.
+  const fenetreDebut = new Date(Math.max(debut.getTime() - 30 * 60e3, Date.now() + 60e3)).toISOString();
   const fenetreFin = new Date(debut.getTime() + 30 * 60e3).toISOString();
   const url = new URL('https://api.calendly.com/event_type_available_times');
   url.searchParams.set('event_type', TYPE_VISIO_1);
