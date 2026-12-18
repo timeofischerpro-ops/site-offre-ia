@@ -29,12 +29,15 @@ Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet 
 |---|---|
 | `index.html`, `admin.html`, `espace-client.html`, `conditions-generales.html`, `confidentialite.html`, `documents-legaux.html`, `mentions-legales.html`, `robots.txt`, `sitemap.xml`, `site.webmanifest` | même nom |
 | `404.html` | `Page introuvable (404).html` |
+| `espace-client.webmanifest`, `admin.webmanifest`, `sw-appli.js`, `hors-ligne.html` | même nom (applis installables, voir `js/appli.js`) |
+| `css/appli.css` | `Mise en forme (css)/Mise en forme du bandeau d'installation.css` |
+| `js/appli.js` | `Scripts du site (js)/Appli installable (appli).js` |
 | `css/style.css` | `Mise en forme (css)/Mise en forme du site.css` |
 | `css/dashboard.css` | `Mise en forme (css)/Mise en forme du tableau de bord.css` |
 | `css/admin.css` | `Mise en forme (css)/Mise en forme de la vue admin.css` |
 | `css/espace-client.css` | `Mise en forme (css)/Mise en forme de l'espace client.css` |
 | `fonts/caveat-600.woff2`, `fonts/funnel-display.woff2`, `fonts/funnel-sans.woff2`, `fonts/OFL.txt`, `fonts/OFL-caveat.txt` | `Polices/` (même nom) |
-| `img/*` | `Images du site/` (même nom ; ne pas renommer `mise-en-service.gif`) |
+| `img/*` | `Images du site/` (même nom ; ne pas renommer `mise-en-service.gif` ; inclut les icônes `appli-*.png`) |
 | `documents/conditions-generales-de-prestation.pdf` | `Documents PDF (CGV)/conditions-generales-de-prestation.pdf` |
 | `js/main.js` | `Scripts du site (js)/Formulaire et réservation (main).js` |
 | `js/espace-client.js` | `Scripts du site (js)/Espace client (espace-client).js` |
@@ -54,6 +57,10 @@ Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet 
 **Non copiés** : `CLAUDE.md`, `README.md`, `apps-script/`, `.claude/skills/`, `_logos-prototypes/`.
 
 **Jamais dans la copie** : clés d'accès, mots de passe, adresses de webhook (même règle que le `LISEZMOI.md` du dossier Mac).
+
+## Applis installables (PWA)
+
+Seuls `espace-client.html` et `admin.html` sont installables (manifestes `espace-client.webmanifest` et `admin.webmanifest`, `scope` limité à la page). Le site public n'a ni manifeste ni service worker. `sw-appli.js` ne met en cache que `hors-ligne.html` : jamais de données Supabase, de scripts ni de pages de connexion. `js/appli.js` enregistre le service worker et affiche le bandeau « Installer l'appli ».
 
 ## Journal de bord
 

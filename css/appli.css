@@ -1,0 +1,58 @@
+/* Bandeau discret « Installer l'appli » (espace client et vue admin uniquement). */
+.appli-bandeau {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  padding: 8px 8px 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(160, 220, 235, .22);
+  background: rgba(10, 40, 56, .86);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 30px -14px rgba(0, 0, 0, .7);
+  color: #f4fbfd;
+  font-size: .9rem;
+  line-height: 1.35;
+}
+.appli-bandeau p { margin: 0; }
+.appli-bandeau strong { font-weight: 600; }
+.appli-bandeau button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  color: #fff;
+}
+.appli-installer {
+  flex: none;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #0c151d;
+  font-weight: 600;
+}
+.appli-installer:hover { background: #17232e; }
+.appli-fermer {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.appli-fermer:hover { background: rgba(255, 255, 255, .2); }
+.appli-bandeau button:focus-visible { outline: 3px solid #29b6e6; outline-offset: 2px; }
+/* Laisse la place au bandeau pour ne rien cacher en bas de page. */
+body.avec-bandeau-appli { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 520px) {
+  .appli-bandeau { width: calc(100vw - 24px); border-radius: 20px; }
+  .appli-bandeau p { flex: 1; }
+}
