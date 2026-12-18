@@ -247,7 +247,7 @@ language plpgsql
 set search_path = public
 as $$
 declare
-  v_email text := lower(trim(coalesce(p_email, '')));
+  v_email text := public.email_ok(p_email);   -- adresse extraite et normalisée, ou null
   v_nom text := nullif(left(trim(coalesce(p_nom, '')), 120), '');
   v_ent text; deja boolean; corps text;
 begin
@@ -256,23 +256,22 @@ begin
     return json_build_object('envoyer', false, 'raison', 'Client introuvable');
   end if;
   select nullif(trim(nom_entreprise), '') into v_ent from clients where id = p_client;
-  select exists (select 1 from candidatures where client_id = p_client and lower(email) = v_email
+  select v_email is not null and exists (select 1 from candidatures where client_id = p_client and email = v_email
                   and reponse_le > now() - interval '30 days') into deja;
 
   insert into candidatures (client_id, nom, email, objet, reponse_le)
-  values (p_client, v_nom, nullif(v_email, ''), left(nullif(trim(coalesce(p_objet, '')), ''), 200),
-          case when public.email_ok(v_email) and not deja then now() end);
+  values (p_client, v_nom, coalesce(v_email, left(nullif(trim(coalesce(p_email, '')), ''), 200)), left(nullif(trim(coalesce(p_objet, '')), ''), 200),
+          case when v_email is not null and not deja then now() end);
   perform public.enregistrer_passage(p_client, 'Réponse aux candidatures', 'emails', 0.1, 1, 'actif', null, null);
 
-  if not public.email_ok(v_email) or deja then
+  if v_email is null or deja then
     return json_build_object('envoyer', false, 'raison', case when deja then 'Déjà répondu' else 'Adresse invalide' end);
   end if;
 
   corps := 'Bonjour' || coalesce(' ' || public.h(v_nom), '') || ',<br><br>'
     || 'Nous avons bien reçu votre candidature et nous vous en remercions. '
-    || 'Nous l''étudions avec attention et nous reviendrons vers vous si votre profil correspond à nos besoins.<br><br>'
-    || 'Bien cordialement'
-    || '<br><br><span style="font-size:12px;color:#7a8794">Ce message est une réponse automatique.</span>';
+    || 'Nous l''étudions avec attention et nous reviendrons vers vous si votre profil correspond à nos besoins.'
+    || '<br><br><span style="font-size:12px;color:#7a8794">Ce message est une réponse automatique.</span>';  -- signature ajoutée par mail_client
   return json_build_object('envoyer', true, 'email', v_email,
     'objet', 'Candidature bien reçue' || coalesce(' – ' || v_ent, ''),
     'html', public.mail_client(p_client, corps));
@@ -313,7 +312,8 @@ begin
   foreach d in array deps loop parts := parts || ('code_departement="' || lpad(d, 2, '0') || '"'); end loop;
   w := w || ' and (' || array_to_string(parts, ' or ') || ')';
   parts := '{}';
-  foreach m in array mots loop parts := parts || ('search(objet,"' || m || '")'); end loop;
+  -- mot-clé cherché dans l'intitulé et dans les descripteurs BOAMP (« Plomberie », « Chauffage »...)
+  foreach m in array mots loop parts := parts || ('search(objet,"' || m || '")') || ('search(descripteur_libelle,"' || m || '")'); end loop;
   w := w || ' and (' || array_to_string(parts, ' or ') || ')';
   return json_build_object('actif', true, 'where', w, 'limit', 100, 'order_by', 'dateparution desc');
 end $$;
