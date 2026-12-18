@@ -2,7 +2,7 @@
  * Standard téléphonique : formulaire « Votre demande » + tableur + envoi vers Make.
  *
  * Chaîne complète :
- *   appel sans réponse → le téléphone (MacroDroid sur Android, ou numéro virtuel) prévient Make
+ *   appel sans réponse → le téléphone (MacroDroid, Android uniquement) prévient Make
  *   → Make note l'appel dans Supabase et renvoie le texte du SMS (avec le lien prérempli)
  *   → le téléphone envoie le SMS depuis le vrai numéro de l'artisan
  *   → l'appelant remplit le formulaire (nom, besoin, urgence, créneau de rappel)

@@ -111,7 +111,7 @@ language sql immutable set search_path = public, pg_temp as $$
 $$;
 
 -- ---------------------------------------------------------------------------
--- 3. Appel manqué reçu (MacroDroid sur Android, ou numéro virtuel) : texte du SMS
+-- 3. Appel manqué reçu (MacroDroid, Android uniquement) : texte du SMS
 --    envoyer = false si numéro masqué, lien non réglé, ou déjà prévenu dans les 2 dernières heures
 -- ---------------------------------------------------------------------------
 create or replace function public.enregistrer_appel_manque(p_client uuid, p_numero text)
