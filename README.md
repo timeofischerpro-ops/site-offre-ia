@@ -40,12 +40,20 @@ img/                       Icônes, image de partage, GIF du mail de mise en ser
 supabase/schema.sql                    Premières tables et règles de lecture (historique)
 supabase/automatisations-make.sql      Premières fonctions appelées par Make (historique)
 supabase/devis-prospects.sql           Devis des prospects après l'appel 1
-supabase/etat-production.sql           Instantané complet de la base en production (tables, règles, fonctions, droits)
+supabase/bilan-et-standard.sql         Bilan mensuel chiffré et standard téléphonique (appels manqués)
 supabase/functions/                    Fonctions Edge : creneaux-visio, reserver-visio, inviter-client
 ```
 
-`etat-production.sql` fait foi : il est régénéré depuis la base quand elle change. Il ne contient ni clé, ni adresse de webhook, ni donnée.
+Ces fichiers ne contiennent qu'une partie des fonctions en production : la base fait foi. Ils ne contiennent ni clé, ni adresse de webhook, ni donnée.
 Les adresses de webhook et l'adresse d'administration sont dans la table privée `reglages_internes`, jamais dans le dépôt.
+
+## Automatisations (Make)
+
+Modèles « [Modèle] … », tous inactifs tant qu'il n'y a pas de vrai client : tri des mails, devis et relances, factures, dossiers clients, rendez-vous, point du matin, rapport hebdomadaire, bilan mensuel chiffré (le 1er du mois) et standard téléphonique.
+
+Standard téléphonique (inclus dans le bloc « Emails et demandes », téléphone Android uniquement) : après un appel manqué, l'appli MacroDroid envoie depuis le numéro de l'artisan le SMS « Désolé, je ne suis pas disponible. Quelle est votre demande ? ». L'appelant répond par SMS, Claude classe la demande (urgent, devis, à rappeler) et l'artisan reçoit une alerte par mail. Le formulaire Google `apps-script/standard-telephonique.gs` est facultatif.
+
+Chaque installation comprend une formation d'une heure (prise en main, exercices, fiche mémo).
 
 ## Lancer en local
 
