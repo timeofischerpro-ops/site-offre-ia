@@ -38,6 +38,7 @@ Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet 
 | `css/espace-client.css` | `Mise en forme (css)/Mise en forme de l'espace client.css` |
 | `fonts/caveat-600.woff2`, `fonts/funnel-display.woff2`, `fonts/funnel-sans.woff2`, `fonts/OFL.txt`, `fonts/OFL-caveat.txt` | `Polices/` (même nom) |
 | `img/*` | `Images du site/` (même nom ; ne pas renommer `mise-en-service.gif` ; inclut les icônes `appli-*.png`) |
+| `videos/offre-marc-et-claude.mp4`, `videos/offre-marc-et-claude.vtt` | `Vidéos du site/` (même nom ; vidéo « L'offre en 2 minutes » de l'accueil et ses sous-titres) |
 | `documents/conditions-generales-de-prestation.pdf` | `Documents PDF (CGV)/conditions-generales-de-prestation.pdf` |
 | `css/liquid-glass.css` | `Mise en forme (css)/Mise en forme liquid glass (espace client et admin).css` |
 | `js/ville-3d.js` | `Scripts du site (js)/Vue 3D ville des clients (ville-3d).js` |

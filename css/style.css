@@ -3514,3 +3514,14 @@ svg {
 
 /* Logo : le f du header est le f de l'icône (SVG en ligne, couleur du texte). */
 .wm-f{display:inline-block;height:0.83em;width:auto;aspect-ratio:464/578;vertical-align:-0.06em;margin-right:0.01em}
+
+/* ---------- L'offre en vidéo ---------- */
+.video-offre__grid { display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: center; }
+.video-offre__texte { max-width: 34rem; }
+.video-offre__note { font-size: .9rem; color: var(--muted); margin: 0 0 1.25rem; }
+.video-offre__cadre { justify-self: center; width: min(100%, 340px); }
+.video-offre__cadre video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 24px; background: var(--night); box-shadow: 0 24px 60px rgba(11, 18, 32, .22); }
+@media (min-width: 860px) {
+  .video-offre__grid { grid-template-columns: 1.1fr .9fr; gap: 3.5rem; }
+  .video-offre__cadre { width: 360px; }
+}
