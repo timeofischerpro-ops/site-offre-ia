@@ -45,6 +45,8 @@ create or replace trigger facture_payee_le before insert or update of statut on 
 -- ---------------------------------------------------------------------------
 -- Lien du formulaire « Votre demande » du client (lien prérempli, NUMERO = numéro de l'appelant)
 alter table public.clients add column if not exists lien_demande_appel text;
+-- Message d'excuse réglable par l'artisan, repris dans le SMS (vide = texte par défaut)
+alter table public.clients add column if not exists message_absence text;
 
 create table if not exists public.appels_manques (
   id          bigint generated always as identity primary key,
@@ -137,8 +139,9 @@ begin
     return json_build_object('envoyer', false, 'motif', v_motif, 'appel_id', v_id);
   end if;
   v_lien := replace(v_lien, 'NUMERO', replace(public.tel_affiche(v_tel), ' ', '+'));
-  v_sms := 'Bonjour, ' || coalesce(nullif(trim(c.nom_entreprise),''), 'nous') ||
-           ' n''a pas pu décrocher (chantier en cours). Dites-nous votre besoin en 1 min, nous vous rappelons : ' || v_lien;
+  v_sms := 'Bonjour' || coalesce(', ici ' || nullif(trim(c.nom_entreprise),''), '') || '. ' ||
+           coalesce(nullif(trim(c.message_absence),''), 'Désolé, je ne suis pas disponible pour le moment, je vous rappelle dès que possible.') ||
+           ' Pour aller plus vite, décrivez votre besoin en 1 min : ' || v_lien;
   return json_build_object('envoyer', true, 'appel_id', v_id, 'numero', v_tel,
     'numero_international', '+33' || substr(v_tel, 2), 'sms', v_sms);
 end $$;

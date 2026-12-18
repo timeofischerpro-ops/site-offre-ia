@@ -12,7 +12,7 @@
  *
  * Installation (une seule fois, dans le compte Google de l'artisan) :
  *  1. script.google.com > Nouveau projet, coller ce fichier, enregistrer.
- *  2. Modifier NOM_ENTREPRISE ci-dessous.
+ *  2. Modifier NOM_ENTREPRISE et MESSAGE_EXCUSE ci-dessous.
  *  3. Exécuter « installer », accepter les autorisations.
  *  4. Paramètres du projet > Propriétés du script : ajouter
  *       WEBHOOK_MAKE = l'adresse du webhook du scénario Make du client
@@ -24,6 +24,9 @@
  */
 
 var NOM_ENTREPRISE = 'Plomberie Démo';
+// Message d'excuse, réglable par l'artisan. Reprendre le même texte dans la fiche client
+// (Supabase, colonne message_absence) pour qu'il figure aussi dans le SMS.
+var MESSAGE_EXCUSE = 'Désolé, je ne suis pas disponible pour le moment, je vous rappelle dès que possible.';
 
 var QUESTIONS = {
   nom: 'Votre nom et prénom',
@@ -49,10 +52,10 @@ function installer() {
 
   var form = FormApp.create('Votre demande – ' + NOM_ENTREPRISE);
   form.setTitle('Votre demande – ' + NOM_ENTREPRISE)
-    .setDescription('Nous n\'avons pas pu décrocher, sans doute sur un chantier. ' +
-      'Décrivez votre besoin en une minute : nous vous rappelons dès que possible.\n\n' +
+    .setDescription(MESSAGE_EXCUSE + '\n\n' +
+      'Décrivez votre besoin en une minute : votre demande arrive directement chez ' + NOM_ENTREPRISE + '.\n\n' +
       'Vos informations servent uniquement à traiter votre demande et ne sont pas utilisées à d\'autres fins.')
-    .setConfirmationMessage('Merci, votre demande est bien reçue. Nous vous rappelons dès que possible.')
+    .setConfirmationMessage('Merci, votre demande est bien reçue. ' + MESSAGE_EXCUSE)
     .setCollectEmail(false)
     .setAllowResponseEdits(false)
     .setShowLinkToRespondAgain(false);
