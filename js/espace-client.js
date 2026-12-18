@@ -141,17 +141,18 @@
     var now = new Date();
     var prefix = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
     var mois = prefix + '-01';
+    // Les lignes archivées (données de tests d'avant la mise en service) ne sont jamais montrées.
     Promise.all([
       db.from('clients').select('nom_entreprise,adresse,siren,telephone,email_contact,mention_tva,delai_paiement_jours,iban,email_comptable,signature,delai_reponse,faq,avis_google_url,email_alertes,feuille_echeances_url,onboarding_statut,sortie_demandee_le').eq('id', id).maybeSingle(),
-      db.from('emails_tries').select('semaine_debut,nombre').eq('client_id', id).order('semaine_debut', { ascending: false }).limit(8),
+      db.from('emails_tries').select('semaine_debut,nombre').eq('client_id', id).eq('archive', false).order('semaine_debut', { ascending: false }).limit(8),
       db.from('automatisations').select('nom,statut,dernier_passage,derniere_erreur').eq('client_id', id).order('nom'),
-      db.from('documents').select('nom,date_doc,url').eq('client_id', id).order('date_doc', { ascending: false }).limit(20),
-      db.from('factures').select('numero,type,montant_ttc,statut,date_emission').eq('client_id', id).order('date_emission', { ascending: false }).limit(50),
-      db.from('activite').select('date_evt,texte').eq('client_id', id).order('date_evt', { ascending: false }).limit(10),
-      db.from('devis').select('numero,destinataire,montant_ttc,statut,date_envoi,nb_relances,derniere_relance').eq('client_id', id).order('date_envoi', { ascending: false }).limit(20),
-      db.from('dossiers_clients').select('nom,statut,derniere_action,prochaine_etape').eq('client_id', id).order('date_action', { ascending: false }).limit(20),
-      db.from('heures_bloc').select('bloc,heures,mois').eq('client_id', id),
-      db.from('point_du_matin').select('date_envoi,elements_a_valider').eq('client_id', id).order('date_envoi', { ascending: false }).limit(7)
+      db.from('documents').select('nom,date_doc,url').eq('client_id', id).eq('archive', false).order('date_doc', { ascending: false }).limit(20),
+      db.from('factures').select('numero,type,montant_ttc,statut,date_emission').eq('client_id', id).eq('archive', false).order('date_emission', { ascending: false }).limit(50),
+      db.from('activite').select('date_evt,texte').eq('client_id', id).eq('archive', false).order('date_evt', { ascending: false }).limit(10),
+      db.from('devis').select('numero,destinataire,montant_ttc,statut,date_envoi,nb_relances,derniere_relance').eq('client_id', id).eq('archive', false).order('date_envoi', { ascending: false }).limit(20),
+      db.from('dossiers_clients').select('nom,statut,derniere_action,prochaine_etape').eq('client_id', id).eq('archive', false).order('date_action', { ascending: false }).limit(20),
+      db.from('heures_bloc').select('bloc,heures,mois').eq('client_id', id).eq('archive', false),
+      db.from('point_du_matin').select('date_envoi,elements_a_valider').eq('client_id', id).eq('archive', false).order('date_envoi', { ascending: false }).limit(7)
     ]).then(function (r) {
       if (r.some(function (x) { return x.error; })) {
         fail('Impossible de charger vos données pour le moment. Réessayez dans quelques minutes.');
