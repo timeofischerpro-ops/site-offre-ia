@@ -30,6 +30,7 @@ create table if not exists public.charges_recurrentes (
   montant          numeric(12,2) not null check (montant > 0),
   prochaine        date not null,                       -- prochaine date de sortie
   periodicite_mois integer not null default 1 check (periodicite_mois between 1 and 12),
+  actif            boolean not null default true,
   maj_le           timestamptz not null default now()
 );
 create index if not exists charges_recurrentes_client on public.charges_recurrentes (client_id);
@@ -79,8 +80,6 @@ begin
       execute format('create policy "Client : lire ses lignes" on public.%I for select to authenticated using (client_id = (select auth.uid()))', t);
       execute format('create policy "Admin : tout lire" on public.%I for select to authenticated using (public.est_admin())', t);
     end if;
-    execute format('revoke all on public.%I from anon', t);
-    execute format('revoke insert, update, delete, truncate, trigger, references on public.%I from authenticated', t);
   end loop;
 end $p$;
 
@@ -89,7 +88,8 @@ end $p$;
 -- ---------------------------------------------------------------------------
 -- Charges fixes : une ligne par charge, cellules séparées par une tabulation :
 --   Libellé | Montant | Prochaine date (jj/mm/aaaa) | Périodicité en mois (1 par défaut)
--- Remplace la liste du client (renseignée à l'installation, ou lue dans une feuille Google).
+-- Remplace la liste du client (renseignée à l'installation, ou lue dans une feuille Google) :
+-- les anciennes lignes passent inactives, jamais supprimées.
 create or replace function public.definir_charges_recurrentes(p_client uuid, p_texte text)
 returns json
 language plpgsql
@@ -97,10 +97,11 @@ set search_path = public
 as $$
 declare ligne text; c text[]; n int := 0; ignorees int := 0; v_m numeric; v_d date; v_p int;
 begin
+  if current_user not in ('service_role', 'postgres', 'supabase_admin') then raise exception 'Accès refusé'; end if;
   if not exists (select 1 from clients where id = p_client) then
     return json_build_object('ok', false, 'erreur', 'Client introuvable');
   end if;
-  delete from charges_recurrentes where client_id = p_client;
+  update charges_recurrentes set actif = false, maj_le = now() where client_id = p_client and actif;
   foreach ligne in array regexp_split_to_array(coalesce(p_texte, ''), E'\r?\n') loop
     if trim(replace(ligne, E'\t', '')) = '' then continue; end if;
     c := string_to_array(ligne, E'\t');
@@ -129,6 +130,7 @@ declare
   v_entrees numeric := 0; v_sorties numeric := 0; v_impayes numeric := 0; n_impayes int := 0;
   l_grosses text; corps text; v_ecart numeric;
 begin
+  if current_user not in ('service_role', 'postgres', 'supabase_admin') then raise exception 'Accès refusé'; end if;
   select * into c from clients where id = p_client;
 
   -- Encaissements attendus : factures clients émises, non payées, échéance dans les 30 jours (ou déjà passée sans être en retard)
@@ -151,7 +153,7 @@ begin
     select cr.libelle, cr.montant, d::date
       from charges_recurrentes cr,
            generate_series(cr.prochaine::timestamp, v_fin::timestamp, make_interval(months => cr.periodicite_mois)) d
-     where cr.client_id = p_client and d::date >= v_jour
+     where cr.client_id = p_client and cr.actif and d::date >= v_jour
   )
   select coalesce(sum(montant), 0),
          coalesce((select string_agg('<li style="margin:3px 0">' || to_char(g.quand, 'DD/MM') || ' – ' || public.h(g.libelle) || ' : ' || public.eur(g.montant) || '</li>', '' order by g.quand)
@@ -249,6 +251,7 @@ declare
   v_nom text := nullif(left(trim(coalesce(p_nom, '')), 120), '');
   v_ent text; deja boolean; corps text;
 begin
+  if current_user not in ('service_role', 'postgres', 'supabase_admin') then raise exception 'Accès refusé'; end if;
   if not exists (select 1 from clients where id = p_client) then
     return json_build_object('envoyer', false, 'raison', 'Client introuvable');
   end if;
@@ -291,6 +294,7 @@ as $$
 declare
   c clients%rowtype; deps text[]; mots text[]; w text; d text; m text; parts text[];
 begin
+  if current_user not in ('service_role', 'postgres', 'supabase_admin') then raise exception 'Accès refusé'; end if;
   select * into c from clients where id = p_client;
   if not found then return json_build_object('actif', false); end if;
   select coalesce(array_agg(distinct upper(x)), '{}') into deps
@@ -326,6 +330,7 @@ declare
   v_id text; v_obj text; v_ach text; v_lim date; v_url text; v_dep text; v_nat text; v_lim_txt text;
   n int := 0; l text := ''; corps text;
 begin
+  if current_user not in ('service_role', 'postgres', 'supabase_admin') then raise exception 'Accès refusé'; end if;
   select * into c from clients where id = p_client;
   if not found then return json_build_object('envoyer', false, 'nb', 0); end if;
 
@@ -382,6 +387,7 @@ set search_path = public
 as $$
 declare v_note int; v_ent text;
 begin
+  if current_user not in ('service_role', 'postgres', 'supabase_admin') then raise exception 'Accès refusé'; end if;
   if coalesce(trim(p_ref), '') = '' or not exists (select 1 from clients where id = p_client) then
     return json_build_object('a_traiter', false);
   end if;
@@ -406,6 +412,7 @@ set search_path = public
 as $$
 declare a avis_google%rowtype; c clients%rowtype; corps text; v_b text := trim(coalesce(p_brouillon, ''));
 begin
+  if current_user not in ('service_role', 'postgres', 'supabase_admin') then raise exception 'Accès refusé'; end if;
   select * into a from avis_google where client_id = p_client and avis_ref = p_ref;
   select * into c from clients where id = p_client;
   if a.id is null or c.id is null or v_b = '' then return json_build_object('envoyer', false); end if;
@@ -428,6 +435,10 @@ end $$;
 -- ---------------------------------------------------------------------------
 -- 6. Droits et exports
 -- ---------------------------------------------------------------------------
+-- Chaque nouvelle fonction refuse tout rôle autre que service_role (garde en tête de fonction),
+-- et les tables n'ont que des règles de lecture (RLS) : rien n'est modifiable depuis le site.
+-- Le retrait des droits ci-dessous (revoke) demande une confirmation dans Supabase : appliqué
+-- en migration séparée quand le propriétaire peut la valider (« droits_tresorerie_candidatures »).
 do $g$
 declare f text;
 begin
