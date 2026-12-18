@@ -1,0 +1,164 @@
+/* « Liquid glass » : couche commune à l'espace client (body.ec) et à la vue admin (body.adm).
+   Chargée en dernier par espace-client.html et admin.html. Apparence seulement : aucune fonction ni donnée.
+   - Fond : halos de couleur fixes (non animés, pour ménager la batterie des téléphones) que le verre déforme.
+   - Verre clair (cartes) : plus transparent, flou + saturation forte, bord en dégradé « reflet », lueurs internes.
+   - Verre sombre (en-tête, barre latérale, grand panneau) : plus transparent, mêmes reflets. */
+
+body.ec,
+body.adm { position: relative; isolation: isolate; }
+
+body.ec::before,
+body.adm::before {
+  content: "";
+  position: fixed;
+  inset: -8%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(30% 26% at 14% 20%, rgba(16, 185, 129, .55), transparent 70%),
+    radial-gradient(28% 26% at 86% 14%, rgba(41, 182, 230, .6), transparent 70%),
+    radial-gradient(24% 22% at 74% 72%, rgba(217, 119, 87, .38), transparent 70%),
+    radial-gradient(30% 28% at 22% 86%, rgba(99, 102, 241, .32), transparent 70%),
+    radial-gradient(22% 20% at 52% 46%, rgba(95, 208, 242, .28), transparent 70%);
+  filter: blur(24px);
+}
+
+/* ---------------------------------------------------------------- Verre clair : cartes */
+.ec .panel,
+.ec .kpi,
+.ec .onb-card,
+.ec .onb-recu,
+.adm .card {
+  --lg-reflet: linear-gradient(135deg, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, .22) 32%, rgba(255, 255, 255, .06) 58%, rgba(255, 255, 255, .55) 100%);
+  border: 1px solid transparent;
+  background:
+    radial-gradient(120% 70% at 0% 0%, rgba(255, 255, 255, .5), transparent 55%) padding-box,
+    linear-gradient(160deg, rgba(246, 252, 255, .66), rgba(226, 242, 248, .42)) padding-box,
+    var(--lg-reflet) border-box;
+  -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.06);
+  backdrop-filter: blur(26px) saturate(190%) brightness(1.06);
+  box-shadow:
+    0 22px 50px -26px rgba(2, 20, 30, .6),
+    inset 0 1px 1px rgba(255, 255, 255, .95),
+    inset 0 -1px 1px rgba(255, 255, 255, .3),
+    inset 0 0 26px rgba(255, 255, 255, .22);
+}
+.ec .kpi,
+.adm .kpi { transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease; }
+.ec .kpi:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow:
+    0 28px 56px -26px rgba(2, 20, 30, .7),
+    inset 0 1px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 1px rgba(255, 255, 255, .35),
+    inset 0 0 30px rgba(255, 255, 255, .32);
+}
+/* lisibilité sur un verre plus transparent */
+body.ec { --muted: #4b6474; --ink-soft: #33495a; }
+body.adm { --ink-3: #4f6675; }
+
+/* Blocs intérieurs des cartes : petites gouttes de verre */
+.ec .table-wrap,
+.ec .roi-results > div,
+.ec .b3d-zone,
+.ec .b3d-detail,
+.ec .b3d-chiffres div {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .34));
+  border-color: rgba(255, 255, 255, .75);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .9), 0 8px 20px -16px rgba(2, 20, 30, .45);
+}
+.ec.is-plan .b3d-zone, .is-plan .b3d-zone { background: var(--sol, #fff); }
+.ec .b3d-scene {
+  border: 1px solid rgba(255, 255, 255, .8);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, .9), 0 16px 36px -24px rgba(2, 20, 30, .6);
+}
+
+/* ---------------------------------------------------------------- Verre sombre */
+.ec .site-header,
+.ec .login-card,
+.adm .glass {
+  border: 1px solid transparent;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, .14), transparent 50%) padding-box,
+    linear-gradient(160deg, rgba(14, 52, 70, .42), rgba(8, 32, 46, .30)) padding-box,
+    linear-gradient(135deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .08) 35%, rgba(255, 255, 255, .04) 65%, rgba(160, 230, 250, .35)) border-box;
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  backdrop-filter: blur(28px) saturate(200%);
+  box-shadow:
+    0 20px 50px -22px rgba(2, 20, 30, .65),
+    inset 0 1px 1px rgba(255, 255, 255, .28),
+    inset 0 -1px 1px rgba(255, 255, 255, .06),
+    inset 0 0 30px rgba(120, 210, 240, .08);
+}
+
+/* Grand panneau central : le plus « liquide », presque transparent */
+.ec .dash > .container,
+.adm .stage {
+  border: 1px solid transparent;
+  background:
+    radial-gradient(90% 60% at 0% 0%, rgba(255, 255, 255, .07), transparent 55%) padding-box,
+    linear-gradient(160deg, rgba(20, 70, 92, .30), rgba(10, 45, 62, .18)) padding-box,
+    linear-gradient(135deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, .06) 30%, rgba(255, 255, 255, .03) 70%, rgba(170, 235, 250, .4)) border-box;
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    0 30px 70px -30px rgba(2, 20, 30, .6),
+    inset 0 1px 1px rgba(255, 255, 255, .35),
+    inset 0 0 50px rgba(150, 220, 245, .08);
+}
+.ec.is-live:not(.is-in) .dash > .container { background: none; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Titres blancs posés sur le verre : un léger relief pour rester lisibles */
+.ec .dash-kicker { color: #bff0ff; }
+.ec .dash-head h1,
+.ec .dash-sub,
+.adm .stage-head { text-shadow: 0 1px 12px rgba(2, 20, 30, .35); }
+
+/* ---------------------------------------------------------------- Pilules de verre */
+.ec .back-link,
+.adm .pill-ghost,
+.adm .icon-btn,
+.adm .search {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, .06));
+  border-color: rgba(255, 255, 255, .28);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .35), 0 6px 16px -10px rgba(0, 0, 0, .5);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+}
+.ec .back-link:hover,
+.adm .pill-ghost:hover,
+.adm .icon-btn:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .12)); }
+
+.ec .panel .btn:not(.btn-primary),
+.adm .card .pill:not(.pill-dark) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .5));
+  border-color: rgba(255, 255, 255, .95);
+  box-shadow: inset 0 1px 1px #fff, 0 6px 14px -10px rgba(2, 20, 30, .5);
+}
+.ec .btn-primary,
+.ec .onb-submit,
+.ec .login-card button[type=submit],
+.ec .b3d-lien,
+.adm .pill-dark {
+  background: linear-gradient(180deg, #24313c, #0c151d);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .25), 0 10px 22px -12px rgba(0, 0, 0, .75);
+}
+
+/* Navigation admin : élément actif en goutte de verre */
+.adm .nav-link.is-active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .08));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .4), 0 6px 16px -10px rgba(0, 0, 0, .5);
+}
+
+/* Statuts en petites capsules de verre */
+.ec .status,
+.adm .status {
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .7);
+}
+
+/* Navigateurs sans backdrop-filter : verre plus opaque pour garder la lisibilité */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ec .panel, .ec .kpi, .ec .onb-card, .ec .onb-recu, .adm .card {
+    background: rgba(240, 248, 251, .94);
+  }
+}

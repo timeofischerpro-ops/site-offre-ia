@@ -39,6 +39,7 @@ Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet 
 | `fonts/caveat-600.woff2`, `fonts/funnel-display.woff2`, `fonts/funnel-sans.woff2`, `fonts/OFL.txt`, `fonts/OFL-caveat.txt` | `Polices/` (même nom) |
 | `img/*` | `Images du site/` (même nom ; ne pas renommer `mise-en-service.gif` ; inclut les icônes `appli-*.png`) |
 | `documents/conditions-generales-de-prestation.pdf` | `Documents PDF (CGV)/conditions-generales-de-prestation.pdf` |
+| `css/liquid-glass.css` | `Mise en forme (css)/Mise en forme liquid glass (espace client et admin).css` |
 | `js/bureau-3d.js` | `Scripts du site (js)/Vue 3D du bureau (bureau-3d).js` |
 | `css/bureau-3d.css` | `Mise en forme (css)/Mise en forme de la vue 3D du bureau.css` |
 | `js/vendor/three-bureau.min.js`, `js/vendor/LICENSE-three.txt` | `Scripts du site (js)/Bibliothèque externe/Bibliothèque three.js (vue 3D).js` et `Licence de la bibliothèque three.js.txt` |
