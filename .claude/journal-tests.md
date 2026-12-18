@@ -127,6 +127,16 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
 3. Décider où ranger l'export complet de la base (hors dépôt public de préférence).
 4. Supprimer les 2 événements d'agenda de test du 17/12.
 
+## Semaine de simulation — 18/12/2026 (passage 1)
+
+- Outils : « [Simulation] Pilote » (9272055) et copie du tri sur la boîte +sim (9272069), inactifs entre les passages.
+- Tri de 8 mails : devis, fuite d'eau urgente, devis en anglais, question horaires/zone, client en colère avec injection (ignorée, aucune promesse de remboursement), attestation syndic OK ; spam et facture fournisseur sans brouillon (correct). 97 opérations.
+- Devis (3 cas : montant « 1,250.00 », TVA 5,5 %, montant illisible sans email), facture, 2 RDV (fuseau Paris correct), 2 dossiers, standard SMS : OK.
+- Changement : devis (9242213) et facture (9242233) joignent maintenant un PDF au brouillon (Drive → Google Doc → PDF, fichier temporaire mis à la corbeille), 8 opérations au lieu de 5.
+- Bugs de mes outils (pas du produit) : adresse transformée en lien par Gmail (jeton à la place), filtre de l'accusé de réception corrigé (à retester).
+- Mineur : trait d'union conditionnel (U+00AD) dans un brouillon du tri ; SMS « ballon bruyant » classé urgent (à surveiller).
+- Nettoyage : brouillons et mails de test supprimés, 2 brouillons exemples PDF gardés pour relecture de Fischer.
+
 ---
 
 *Ce journal ne contient que ce qui est vérifiable dans Make et dans git. Les tests faits hors Make (mail reçu, rendu du site) n'y figurent que s'ils sont notés par le propriétaire.*
