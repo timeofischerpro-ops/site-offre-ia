@@ -40,6 +40,8 @@ Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet 
 | `img/*` | `Images du site/` (même nom ; ne pas renommer `mise-en-service.gif` ; inclut les icônes `appli-*.png`) |
 | `documents/conditions-generales-de-prestation.pdf` | `Documents PDF (CGV)/conditions-generales-de-prestation.pdf` |
 | `css/liquid-glass.css` | `Mise en forme (css)/Mise en forme liquid glass (espace client et admin).css` |
+| `js/ville-3d.js` | `Scripts du site (js)/Vue 3D ville des clients (ville-3d).js` |
+| `css/ville-3d.css` | `Mise en forme (css)/Mise en forme de la ville des clients (admin).css` |
 | `js/bureau-3d.js` | `Scripts du site (js)/Vue 3D du bureau (bureau-3d).js` |
 | `css/bureau-3d.css` | `Mise en forme (css)/Mise en forme de la vue 3D du bureau.css` |
 | `js/vendor/three-bureau.min.js`, `js/vendor/LICENSE-three.txt` | `Scripts du site (js)/Bibliothèque externe/Bibliothèque three.js (vue 3D).js` et `Licence de la bibliothèque three.js.txt` |

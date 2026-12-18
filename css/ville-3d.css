@@ -1,0 +1,83 @@
+/* Vue 3D « ville » de la vue admin (js/ville-3d.js) : une tour par client. Chargée seulement par admin.html. */
+
+.ville[hidden] { display: none; }
+.v3d-scene {
+  position: relative;
+  height: clamp(360px, 50vw, 560px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #cfe6f1 0%, #b9d6e4 60%, #a7c8d8 100%);
+  border: 1px solid rgba(255, 255, 255, .8);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, .9), 0 16px 36px -24px rgba(2, 20, 30, .6);
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.is-plan .v3d-scene { display: none; }
+.v3d-canvas { display: block; width: 100%; height: 100%; }
+.v3d-calque { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.v3d-note { margin: 10px 0 12px; font-size: 13px; }
+
+.v3d-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 999px;
+  background: rgba(12, 21, 29, .85);
+  color: #f4fbfd;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(6, 30, 40, .28), inset 0 1px 1px rgba(255, 255, 255, .2);
+}
+.v3d-tag i { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .25); flex: none; }
+.v3d-tag span { font-weight: 700; }
+.v3d-tag b { font-weight: 500; opacity: .75; }
+.v3d-tag.is-recu i { background: #f2c14e; box-shadow: 0 0 0 3px rgba(242, 193, 78, .3); }
+.v3d-tag.is-a_remplir i { background: #c9d2d8; box-shadow: none; }
+.v3d-tag.is-alerte { background: #b8361f; }
+.v3d-tag.is-alerte i { background: #fff; box-shadow: none; }
+.v3d-tag.is-libre { background: rgba(255, 255, 255, .88); color: #3f5566; }
+.v3d-tag.is-libre i { background: #f2b632; box-shadow: none; }
+
+.v3d-ctl { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 2; }
+.v3d-ctl button {
+  width: 36px; height: 36px; border: 0; border-radius: 50%;
+  background: rgba(12, 21, 29, .82); color: #fff; font-size: 17px; line-height: 1; cursor: pointer;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .25);
+}
+.v3d-ctl button:hover { background: #0a7d57; }
+
+/* Liste des clients : légende sous la 3D, et seule vue sans WebGL */
+.v3d-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.v3d-client {
+  width: 100%;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  text-align: left;
+  font: inherit;
+  color: var(--ink, #0e1b26);
+  border: 1px solid rgba(255, 255, 255, .75);
+  border-left: 5px solid #10b981;
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .34));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .9);
+  cursor: pointer;
+}
+.v3d-client:hover { background: #fff; }
+.v3d-client.is-recu { border-left-color: #f2c14e; }
+.v3d-client.is-a_remplir { border-left-color: #c9d2d8; }
+.v3d-client.is-alerte { border-left-color: #e0533d; }
+.v3d-client span { font-size: 13px; }
+.v3d-client small { font-size: 12px; color: var(--ink-3, #4f6675); }
+
+@media (max-width: 760px) {
+  .v3d-scene { height: 400px; }
+  .v3d-tag { font-size: 11px; padding: 4px 8px 4px 7px; }
+  .v3d-tag b { display: none; }
+}

@@ -17,6 +17,7 @@
   <link rel="preload" href="fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/appli.css">
+  <link rel="stylesheet" href="css/ville-3d.css">
   <link rel="stylesheet" href="css/liquid-glass.css">
 </head>
 <body class="adm">
@@ -115,6 +116,19 @@
         </section>
 
         <div id="admin-grid" hidden>
+
+          <!-- Vue 3D « ville » (js/ville-3d.js) : une tour par client, un clic ouvre sa fiche -->
+          <section class="card ville" id="ville" aria-labelledby="t-ville" hidden>
+            <div class="card-head">
+              <div>
+                <h3 id="t-ville">Vos clients, vus du ciel</h3>
+                <p class="muted">Chaque tour est un client : plus elle est haute et éclairée, plus il a d'automatisations actives. Touchez une tour pour ouvrir sa fiche.</p>
+              </div>
+            </div>
+            <div class="v3d-scene"></div>
+            <p class="muted v3d-note">Enseigne verte : en service. Jaune : questionnaire reçu. Grise : questionnaire à remplir. Balise rouge : à vérifier. Les grues marquent les places des prochains pilotes ; les autres immeubles sont du décor.</p>
+            <ul class="v3d-liste" aria-label="Clients"></ul>
+          </section>
 
           <section class="grid-2" aria-labelledby="t-graphs">
             <h2 class="sr-only" id="t-graphs">Rapports</h2>
@@ -316,5 +330,6 @@
   <script src="js/vendor/supabase.js" defer></script>
   <script src="js/admin.js" defer></script>
   <script src="js/appli.js" defer></script>
+  <script type="module" src="js/ville-3d.js"></script>
 </body>
 </html>

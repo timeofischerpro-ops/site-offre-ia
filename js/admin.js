@@ -172,6 +172,7 @@
       $('goal-txt').textContent = Math.min(enService, OBJECTIF_PILOTES) + ' sur ' + OBJECTIF_PILOTES;
       $('goal-bar').style.width = Math.min(100, Math.round(enService / OBJECTIF_PILOTES * 100)) + '%';
       dessinerAnneau(autos);
+      villeDonnees(lignes);
 
       var body = $('clients-body');
       body.textContent = '';
@@ -205,6 +206,30 @@
       filtrer();
     });
   }
+
+  // Vue 3D « ville » (js/ville-3d.js) : une tour par client, un clic ouvre sa fiche.
+  var clientsParId = {};
+  function villeDonnees(lignes) {
+    clientsParId = {};
+    window.__villeData = {
+      objectif: OBJECTIF_PILOTES,
+      clients: lignes.map(function (l) {
+        clientsParId[l.client.id] = l.client;
+        return {
+          id: l.client.id, nom: l.client.nom_entreprise, statut: l.client.onboarding_statut || 'en_service',
+          total: l.autos.length, actives: l.autos.filter(function (a) { return a.statut === 'actif'; }).length,
+          dernier: l.dernier, alerte: !!l.diag.alerte, raison: l.diag.raison || ''
+        };
+      })
+    };
+    window.dispatchEvent(new Event('ville:donnees'));
+  }
+  window.__adminOuvrirClient = function (id) {
+    var c = clientsParId[id];
+    if (!c) return;
+    loadDetail(c);
+    $('detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   // Journal des actions (table journal_admin, lecture réservée à l'administrateur).
   function loadJournal() {
