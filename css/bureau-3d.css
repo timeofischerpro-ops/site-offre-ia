@@ -183,7 +183,7 @@
   overflow: auto;
   padding: 14px 16px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, .96);
+  background: #fff;
   border-top: 4px solid #d97757;
   z-index: 3;
   box-shadow: 0 12px 30px rgba(6, 30, 40, .25);
