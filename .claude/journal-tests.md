@@ -109,6 +109,7 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
 - Dernier commit de la vérification de nuit : `3e7f11e`.
 - 18/12/2026 : vue admin (`admin.html`) redessinée dans le style de la vidéo de référence envoyée par le propriétaire (verre dépoli sur fond bleu-vert, barre latérale, graphique d'activité, anneau des automatisations). Nouvelle feuille `css/admin.css`, propre à la vue admin. Même adresse, mêmes fonctions et mêmes règles d'accès ; l'espace client n'est pas modifié.
 - 18/12/2026 (décision du propriétaire) : l'espace client prend le même style que la vue admin. Nouvelle feuille `css/espace-client.css`, chargée en dernier : seule l'apparence change (connexion, questionnaire, tableau de bord), aucune fonction ni donnée.
+- 18/12/2026 : vue téléphone améliorée (demande du propriétaire). Vue admin : raccourcis en ligne défilante, recherche pleine largeur, clients et journal en cartes, indicateurs sur 2 colonnes, champs 16 px et boutons de 44 px ; un élément masqué élargissait la page sur téléphone (corrigé). Espace client : tableaux de l'aperçu en cartes, boutons plus grands, marges réduites.
 - Derniers commits de la branche `claude/epic-ramanujan-zm1tl1` :
   - `c523069` Devis prospects : calcul après l'appel 1, validation avant tout envoi
   - `615cfba` CGV : remise de 10 % sur chaque bloc, PDF généré

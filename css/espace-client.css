@@ -158,7 +158,38 @@ html:has(body.ec) { background: #0b2f40; }
 
 @media (max-width: 760px) {
   .ec .site-header { inset: 8px 8px auto; }
-  .ec .dash > .container { padding: 18px; border-radius: 22px; width: calc(100% - 16px); }
+  .ec .dash { padding: calc(var(--header-h) + 34px) 0 56px; }
+  .ec .dash > .container { padding: 14px; border-radius: 22px; width: calc(100% - 16px); }
+  .ec .dash-head h1 { font-size: 1.9rem; }
+  .ec .kpis { gap: 10px; }
+  .ec .kpi { padding: 14px; }
+  .ec .kpi-value { font-size: 1.7rem; }
+  .ec .panel { padding: 16px; border-radius: 18px; }
+  .ec .dash-grid { gap: 12px; }
+  .ec .btn, .ec .onb-submit, .ec .login-card button[type=submit] { min-height: 46px; }
+  .ec .todo-actions { gap: 8px; }
+  .ec .todo-actions .btn { flex: 1; }
+  .ec .login-card, .ec .onb-card { padding: 22px 18px; }
+  .ec .login-card input, .ec .onb input:not([type=checkbox]), .ec .onb textarea, .ec .roi-form input { font-size: 16px; }
+  .ec .site-footer { padding: 24px 0 28px; }
+  .ec .footer-simple { flex-direction: column; align-items: flex-start; gap: 10px; }
+
+  /* Tableaux de l'aperçu : une carte par ligne */
+  .ec .table-wrap { overflow: visible; background: none; border: 0; }
+  .ec .auto-table, .ec .auto-table tbody, .ec .auto-table tr, .ec .auto-table td,
+  .ec .invoices, .ec .invoices tbody, .ec .invoices tr, .ec .invoices td { display: block; width: 100%; }
+  .ec .auto-table thead, .ec .invoices thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ec .auto-table tr, .ec .invoices tr { margin-bottom: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .5); border: 1px solid rgba(255, 255, 255, .8); }
+  .ec .auto-table td, .ec .invoices td { padding: 3px 0; border: 0; text-align: left; }
+  .ec .auto-table td:first-child { font-weight: 700; }
+  .ec .auto-table td:nth-child(3)::before { content: "Dernière action : "; color: var(--muted); }
+  .ec .auto-table td.num::before { content: "Ce mois : "; color: var(--muted); font-weight: 400; }
+  .ec .auto-table td.num { text-align: left; }
+  .ec .invoices td:first-child { font-weight: 700; }
+}
+@media (max-width: 400px) {
+  .ec .kpi-label { font-size: .8rem; }
+  .ec .kpi-delta { font-size: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ec .kpi { transition: none; }
