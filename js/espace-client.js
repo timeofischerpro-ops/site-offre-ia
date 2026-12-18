@@ -142,7 +142,7 @@
     var prefix = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
     var mois = prefix + '-01';
     Promise.all([
-      db.from('clients').select('nom_entreprise,adresse,siren,telephone,email_contact,mention_tva,delai_paiement_jours,iban,email_comptable,signature,delai_reponse,faq,avis_google_url,email_alertes,onboarding_statut,sortie_demandee_le').eq('id', id).maybeSingle(),
+      db.from('clients').select('nom_entreprise,adresse,siren,telephone,email_contact,mention_tva,delai_paiement_jours,iban,email_comptable,signature,delai_reponse,faq,avis_google_url,email_alertes,feuille_echeances_url,onboarding_statut,sortie_demandee_le').eq('id', id).maybeSingle(),
       db.from('emails_tries').select('semaine_debut,nombre').eq('client_id', id).order('semaine_debut', { ascending: false }).limit(8),
       db.from('automatisations').select('nom,statut,dernier_passage,derniere_erreur').eq('client_id', id).order('nom'),
       db.from('documents').select('nom,date_doc,url').eq('client_id', id).order('date_doc', { ascending: false }).limit(20),
@@ -227,8 +227,8 @@
   });
 
   // Questionnaire de démarrage : affiché à la première connexion, puis modifiable jusqu'à la mise en service.
-  var CHAMPS = ['nom_entreprise', 'adresse', 'siren', 'telephone', 'email_contact', 'mention_tva', 'delai_paiement_jours', 'iban', 'email_comptable', 'signature', 'delai_reponse', 'faq', 'avis_google_url', 'email_alertes'];
-  var LIBELLES = { nom_entreprise: 'Nom de l\'entreprise', adresse: 'Adresse', siren: 'SIREN ou SIRET', telephone: 'Téléphone', email_contact: 'Email de contact', mention_tva: 'Mention de TVA', delai_paiement_jours: 'Délai de paiement', iban: 'IBAN', email_comptable: 'Email du comptable', signature: 'Signature', delai_reponse: 'Délai de réponse', faq: 'Informations pour vos clients', avis_google_url: 'Lien d\'avis Google', email_alertes: 'Adresse des alertes' };
+  var CHAMPS = ['nom_entreprise', 'adresse', 'siren', 'telephone', 'email_contact', 'mention_tva', 'delai_paiement_jours', 'iban', 'email_comptable', 'signature', 'delai_reponse', 'faq', 'avis_google_url', 'email_alertes', 'feuille_echeances_url'];
+  var LIBELLES = { nom_entreprise: 'Nom de l\'entreprise', adresse: 'Adresse', siren: 'SIREN ou SIRET', telephone: 'Téléphone', email_contact: 'Email de contact', mention_tva: 'Mention de TVA', delai_paiement_jours: 'Délai de paiement', iban: 'IBAN', email_comptable: 'Email du comptable', signature: 'Signature', delai_reponse: 'Délai de réponse', faq: 'Informations pour vos clients', avis_google_url: 'Lien d\'avis Google', email_alertes: 'Adresse des alertes', feuille_echeances_url: 'Lien de la feuille d\'échéances' };
   var saveTimer = null;
 
   function applyOnboarding(c) {

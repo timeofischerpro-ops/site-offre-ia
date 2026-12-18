@@ -242,3 +242,80 @@ begin
     end if;
   end loop;
 end $x$;
+
+-- ---------------------------------------------------------------------------
+-- 6. Questionnaire : lien de la feuille « Échéances » (décision du propriétaire du 18/12)
+--    et bilan mensuel : nombre de rappels d'entretien et de contrats préparés
+-- ---------------------------------------------------------------------------
+alter table public.clients add column if not exists feuille_echeances_url text;
+
+do $x$
+declare d text;
+begin
+  -- configurer_client : lien Google Sheets en https uniquement, champ facultatif
+  d := pg_get_functiondef('public.configurer_client(uuid, jsonb)'::regprocedure);
+  if position('feuille_echeances_url' in d) = 0 then
+    d := replace(d, $a$  select * into c from clients where id = p_client;$a$,
+$a$  -- Lien de la feuille « Échéances » (rappels d'entretien) : Google Sheets en https uniquement
+  if r ? 'feuille_echeances_url' then
+    v := trim(coalesce(r->>'feuille_echeances_url',''));
+    if v = '' then update clients set feuille_echeances_url = null where id = p_client; appl := appl || 'feuille_echeances_url'::text;
+    elsif v ~* '^https://docs\.google\.com/spreadsheets/[^[:space:]<>"]+$' and length(v) <= 500 then update clients set feuille_echeances_url = v where id = p_client; appl := appl || 'feuille_echeances_url'::text;
+    else ign := ign || jsonb_build_object('champ','feuille_echeances_url','raison','lien Google Sheets attendu'); end if;
+  end if;
+
+  select * into c from clients where id = p_client;$a$);
+    d := replace(d, $a$  if c.email_alertes is null then facul := facul || 'email_alertes'::text; end if;$a$,
+$a$  if c.email_alertes is null then facul := facul || 'email_alertes'::text; end if;
+  if c.feuille_echeances_url is null then facul := facul || 'feuille_echeances_url'::text; end if;$a$);
+    if position('lien Google Sheets attendu' in d) = 0 or position('facul || ''feuille_echeances_url''' in d) = 0 then
+      raise exception 'configurer_client : remplacement non appliqué';
+    end if;
+    execute d;
+  end if;
+
+  -- bilan_mensuel_chiffres : rappels préparés dans le mois
+  d := pg_get_functiondef('public.bilan_mensuel_chiffres(uuid, date)'::regprocedure);
+  if position('rappels_entretien' in d) = 0 then
+    d := replace(d, $a$    'demandes_urgentes',$a$,
+$a$    'rappels_entretien', (select count(*) from echeances_entretien where client_id = p_client and rappel_le >= d and rappel_le < f),
+    'demandes_urgentes',$a$);
+    if position('rappels_entretien' in d) = 0 then raise exception 'bilan_mensuel_chiffres : remplacement non appliqué'; end if;
+    execute d;
+  end if;
+
+  -- bilan_mensuel : une ligne « Rappels d'entretien et de contrats préparés »
+  d := pg_get_functiondef('public.bilan_mensuel(uuid, date)'::regprocedure);
+  if position('rappels_entretien' in d) = 0 then
+    d := replace(d, $a$  function_rien := v_lignes = '' and v_h = 0;$a$,
+$a$  if coalesce((k->>'rappels_entretien')::int, 0) > 0 then
+    v_lignes := v_lignes || format(ligne, 'Rappels d''entretien et de contrats préparés', '', k->>'rappels_entretien');
+  end if;
+  function_rien := v_lignes = '' and v_h = 0;$a$);
+    if position('rappels_entretien' in d) = 0 then raise exception 'bilan_mensuel : remplacement non appliqué'; end if;
+    execute d;
+  end if;
+end $x$;
+
+do $x$
+declare d text;
+begin
+  -- soumettre_questionnaire et sauver_brouillon_questionnaire : accepter le nouveau champ
+  d := pg_get_functiondef('public.soumettre_questionnaire(jsonb)'::regprocedure);
+  if position('feuille_echeances_url' in d) = 0 then
+    d := replace(d, $a$'avis_google_url','email_alertes'];$a$, $a$'avis_google_url','email_alertes','feuille_echeances_url'];$a$);
+    d := replace(d, $a$          (14,'Adresse des alertes', coalesce(c.email_alertes,'identique au contact')),$a$,
+$a$          (14,'Adresse des alertes', coalesce(c.email_alertes,'identique au contact')),
+          (14.5,'Feuille des échéances d''entretien', coalesce(c.feuille_echeances_url,'—')),$a$);
+    if position('''feuille_echeances_url''];' in d) = 0 or position('Feuille des échéances' in d) = 0 then
+      raise exception 'soumettre_questionnaire : remplacement non appliqué';
+    end if;
+    execute d;
+  end if;
+  d := pg_get_functiondef('public.sauver_brouillon_questionnaire(jsonb)'::regprocedure);
+  if position('feuille_echeances_url' in d) = 0 then
+    d := replace(d, $a$'avis_google_url','email_alertes','acces','message'];$a$, $a$'avis_google_url','email_alertes','feuille_echeances_url','acces','message'];$a$);
+    if position('feuille_echeances_url' in d) = 0 then raise exception 'sauver_brouillon_questionnaire : remplacement non appliqué'; end if;
+    execute d;
+  end if;
+end $x$;
