@@ -4,7 +4,7 @@
 --
 --   Idée                         | Bloc                       | Où
 --   -----------------------------+----------------------------+------------------------------------------
---   Trésorerie à 30 jours        | inclus (point du matin)    | preparer_point_du_matin + tresorerie_30j
+--   Trésorerie à 30 jours        | Facturation en brouillon   | preparer_point_du_matin + tresorerie_30j
 --   Réponse aux candidatures     | Emails et demandes         | modèle « tri » (catégorie Candidature)
 --   Veille des marchés publics   | Devis et relances          | modèle « Devis – veille des marchés publics »
 --   Réponse aux avis Google      | Suivi et dossiers clients  | modèle « Suivi – réponse aux avis Google »
@@ -182,7 +182,8 @@ begin
   return json_build_object('a_afficher', true, 'entrees', v_entrees, 'sorties', v_sorties, 'impayes', v_impayes, 'ecart', v_ecart, 'html', corps);
 end $$;
 
--- Point du matin : même contenu qu'avant, plus les candidatures reçues et la trésorerie à 30 jours.
+-- Point du matin : même contenu qu'avant, plus les candidatures reçues et, si le client a le bloc
+-- « Facturation en brouillon » (clients.briques), la trésorerie à 30 jours.
 create or replace function public.preparer_point_du_matin(p_client uuid, p_rdv text default '')
 returns json
 language plpgsql
@@ -207,7 +208,11 @@ begin
   select count(*), coalesce(string_agg('<li style="margin:3px 0">' || public.h(coalesce(nullif(trim(nom),''), email, '?')) || coalesce(' : ' || public.h(nullif(trim(objet),'')), '') || '</li>', '' order by recu_le), '')
     into n_cand, l_cand from candidatures where client_id = p_client and (signale_le is null or signale_le = v_jour);
   update candidatures set signale_le = v_jour where client_id = p_client and signale_le is null;
-  tr := public.tresorerie_30j(p_client);
+  if 'Facturation en brouillon' = any(coalesce(c.briques, '{}')) then
+    tr := public.tresorerie_30j(p_client);
+  else
+    tr := json_build_object('a_afficher', false, 'html', '');
+  end if;
   total := n_devis + n_urg + n_fact;
 
   insert into point_du_matin (client_id, date_envoi, elements_a_valider) values (p_client, v_jour, total)
