@@ -124,7 +124,6 @@ begin
   v_lien := nullif(trim(coalesce(c.lien_demande_appel,'')), '');
   if v_tel is null then v_motif := 'numéro masqué ou invalide';
   elsif v_tel !~ '^0[67]' then v_motif := 'numéro fixe : pas de SMS possible';
-  elsif v_lien is null then v_motif := 'lien du formulaire non réglé';
   elsif exists (select 1 from appels_manques where client_id = p_client and numero = v_tel and sms_envoye and appele_le > now() - interval '2 hours')
     then v_motif := 'déjà prévenu il y a moins de 2 heures';
   elsif exists (select 1 from demandes_appel where client_id = p_client and public.tel_fr(telephone) = v_tel and recue_le > now() - interval '24 hours')
@@ -138,10 +137,11 @@ begin
   if v_motif is not null then
     return json_build_object('envoyer', false, 'motif', v_motif, 'appel_id', v_id);
   end if;
-  v_lien := replace(v_lien, 'NUMERO', replace(public.tel_affiche(v_tel), ' ', '+'));
+  -- SMS d'excuse : l'appelant répond directement par SMS (formulaire facultatif, seulement si un lien est réglé)
   v_sms := 'Bonjour' || coalesce(', ici ' || nullif(trim(c.nom_entreprise),''), '') || '. ' ||
-           coalesce(nullif(trim(c.message_absence),''), 'Désolé, je ne suis pas disponible pour le moment, je vous rappelle dès que possible.') ||
-           ' Pour aller plus vite, décrivez votre besoin en 1 min : ' || v_lien;
+           coalesce(nullif(trim(c.message_absence),''), 'Désolé, je ne suis pas disponible.') ||
+           ' Quelle est votre demande ? Répondez simplement à ce SMS, je vous rappelle dès que possible.' ||
+           coalesce(' Vous pouvez aussi la décrire ici : ' || replace(v_lien, 'NUMERO', replace(public.tel_affiche(v_tel), ' ', '+')), '');
   return json_build_object('envoyer', true, 'appel_id', v_id, 'numero', v_tel,
     'numero_international', '+33' || substr(v_tel, 2), 'sms', v_sms);
 end $$;
@@ -169,7 +169,7 @@ declare c clients%rowtype; v_prio text; v_id bigint; v_tel text; v_appel bigint;
 begin
   select * into c from clients where id = p_client;
   if not found then return json_build_object('ok', false, 'erreur', 'client inconnu'); end if;
-  v_nom := left(coalesce(nullif(trim(p_nom),''), 'Nom non précisé'), 120);
+  v_nom := left(coalesce(nullif(trim(p_nom),''), 'Appelant ' || public.tel_affiche(p_telephone)), 120);
   v_besoin := left(coalesce(trim(p_besoin),''), 2000);
   v_resume := left(nullif(trim(regexp_replace(coalesce(p_resume,''), '[[:cntrl:]]+', ' ', 'g')),''), 300);
   v_prio := public.priorite_demande(p_priorite, p_urgence);
@@ -201,9 +201,9 @@ begin
     format(ligne, 'Téléphone', case when v_tel is not null
         then '<a href="tel:+33' || substr(v_tel,2) || '" style="color:#0b1220;font-weight:700">' || public.tel_affiche(v_tel) || '</a>'
         else public.h(p_telephone) end) ||
-    format(ligne, 'Commune', public.h(coalesce(p_commune,''))) ||
+    case when nullif(trim(p_commune),'') is not null then format(ligne, 'Commune', public.h(p_commune)) else '' end ||
     format(ligne, 'Besoin', replace(public.h(v_besoin), E'\n', '<br>')) ||
-    format(ligne, 'Urgence (appelant)', public.h(coalesce(p_urgence,''))) ||
+    case when nullif(trim(p_urgence),'') is not null then format(ligne, 'Urgence (appelant)', public.h(p_urgence)) else '' end ||
     format(ligne, 'Rappel souhaité', public.h(coalesce(nullif(p_rappel,''),'Peu importe'))) ||
     '</table>';
   dest := coalesce(public.email_ok(c.email_alertes), public.email_ok(c.email_contact));
@@ -212,6 +212,36 @@ begin
     'objet', case v_prio when 'urgent' then '[URGENT] ' else '' end || 'Demande après appel manqué – ' || v_nom,
     'html', public.mail_interne('Nouvelle demande : ' || v_label, v_corps));
 end $$;
+
+-- ---------------------------------------------------------------------------
+-- 4 bis. Réponse de l'appelant par SMS (sans formulaire)
+--    Acceptée seulement si ce numéro a reçu le SMS d'excuse dans les 48 dernières heures
+--    (les autres SMS de l'artisan ne sont ni enregistrés ni triés).
+--    Un 2e SMS dans les 2 heures complète la même demande, sans nouvelle alerte.
+-- ---------------------------------------------------------------------------
+create or replace function public.enregistrer_reponse_sms(
+  p_client uuid, p_numero text, p_texte text, p_priorite text default null, p_resume text default null)
+returns json language plpgsql set search_path = public as $$
+declare v_tel text; d demandes_appel%rowtype; r json;
+begin
+  v_tel := public.tel_fr(p_numero);
+  if v_tel is null or not exists (select 1 from appels_manques where client_id = p_client and numero = v_tel
+                                  and sms_envoye and appele_le > now() - interval '48 hours') then
+    return json_build_object('accepte', false, 'alerter', false);
+  end if;
+  select * into d from demandes_appel where client_id = p_client and public.tel_fr(telephone) = v_tel
+    and recue_le > now() - interval '2 hours' order by recue_le desc limit 1;
+  if found then
+    update demandes_appel set besoin = left(coalesce(besoin,'') || E'\n' || coalesce(trim(p_texte),''), 2000),
+      priorite = case when public.priorite_demande(p_priorite, null) = 'urgent' then 'urgent' else priorite end
+      where id = d.id;
+    return json_build_object('accepte', true, 'alerter', false, 'id', d.id);
+  end if;
+  r := public.enregistrer_demande_appel(p_client, null, v_tel, null, p_texte, null, null, p_priorite, p_resume);
+  return (r::jsonb || jsonb_build_object('accepte', true, 'alerter', r->>'email' is not null))::json;
+end $$;
+revoke all on function public.enregistrer_reponse_sms(uuid, text, text, text, text) from public, anon, authenticated;
+grant execute on function public.enregistrer_reponse_sms(uuid, text, text, text, text) to service_role;
 
 -- ---------------------------------------------------------------------------
 -- 5. Bilan mensuel chiffré (mois précédent par défaut)

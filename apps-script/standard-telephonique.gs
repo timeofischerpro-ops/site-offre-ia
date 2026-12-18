@@ -26,7 +26,7 @@
 var NOM_ENTREPRISE = 'Plomberie Démo';
 // Message d'excuse, réglable par l'artisan. Reprendre le même texte dans la fiche client
 // (Supabase, colonne message_absence) pour qu'il figure aussi dans le SMS.
-var MESSAGE_EXCUSE = 'Désolé, je ne suis pas disponible pour le moment, je vous rappelle dès que possible.';
+var MESSAGE_EXCUSE = 'Désolé, je ne suis pas disponible. Quelle est votre demande ?';
 
 var QUESTIONS = {
   nom: 'Votre nom et prénom',
@@ -55,7 +55,7 @@ function installer() {
     .setDescription(MESSAGE_EXCUSE + '\n\n' +
       'Décrivez votre besoin en une minute : votre demande arrive directement chez ' + NOM_ENTREPRISE + '.\n\n' +
       'Vos informations servent uniquement à traiter votre demande et ne sont pas utilisées à d\'autres fins.')
-    .setConfirmationMessage('Merci, votre demande est bien reçue. ' + MESSAGE_EXCUSE)
+    .setConfirmationMessage('Merci, votre demande est bien reçue. Je vous rappelle dès que possible.')
     .setCollectEmail(false)
     .setAllowResponseEdits(false)
     .setShowLinkToRespondAgain(false);
