@@ -73,6 +73,7 @@
         <a class="nav-link" href="#t-graphs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Rapports</a>
         <p class="nav-title">Clients</p>
         <a class="nav-link" href="#t-clients"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3 2.4 3.5 5.2"/></svg>Clients<span class="nav-count" id="nav-clients">0</span></a>
+        <a class="nav-link" href="#t-prospects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>Prospects<span class="nav-count" id="nav-prospects">0</span></a>
         <a class="nav-link" href="#invite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Inviter un client</a>
         <a class="nav-link" href="#detail" id="nav-detail" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg>Dossier ouvert</a>
         <p class="nav-title">Système</p>
@@ -210,6 +211,29 @@
                 <tbody id="clients-body"></tbody>
               </table>
             </div>
+          </section>
+
+          <section class="card prospects" id="prospects" aria-labelledby="t-prospects">
+            <div class="card-head">
+              <div>
+                <h2 id="t-prospects">Prospects</h2>
+                <p class="muted">Demandes du site. Après l'appel 1 : compte rendu, devis (sans engagement par défaut), puis votre validation. Le devis part au prospect seulement après le clic « Valider et envoyer », avec les conditions générales en PDF.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th scope="col">Prospect</th>
+                    <th scope="col">Étape</th>
+                    <th scope="col">Appel 1</th>
+                    <th scope="col"><span class="sr-only">Action</span></th>
+                  </tr>
+                </thead>
+                <tbody id="prospects-body"></tbody>
+              </table>
+            </div>
+            <div class="prospect-fiche" id="prospect-fiche" hidden></div>
           </section>
 
           <section class="card invite" id="invite" aria-labelledby="t-invite">

@@ -135,6 +135,7 @@
       $('admin-grid').hidden = false;
       saluer();
       loadClients();
+      loadProspects();
       loadActivite();
     });
   }
@@ -320,12 +321,21 @@
     }
     dl.appendChild(el('dt', null, 'Installation à payer'));
     dl.appendChild(el('dd', null, eur(d.installation_nette)));
-    dl.appendChild(el('dt', null, 'Maintenance par mois'));
+    dl.appendChild(el('dt', null, 'Abonnement par mois'));
     dl.appendChild(el('dd', null, eur(d.maintenance_mensuelle) + ' (sans remise)'));
-    dl.appendChild(el('dt', null, 'Engagement ' + d.engagement_mois + ' mois'));
-    dl.appendChild(el('dd', null, d.mois_factures + ' mois facturés, ' + d.mois_offerts + ' offert(s)'));
-    dl.appendChild(el('dt', null, 'Total sur l’engagement'));
-    dl.appendChild(el('dd', null, eur(d.total_engagement)));
+    if (d.formule === 'engagement') {
+      dl.appendChild(el('dt', null, 'Engagement ' + d.engagement_mois + ' mois'));
+      dl.appendChild(el('dd', null, d.mois_factures + ' mois facturés, ' + d.mois_offerts + ' offert(s)'));
+      dl.appendChild(el('dt', null, 'Total sur l’engagement'));
+      dl.appendChild(el('dd', null, eur(d.total_engagement)));
+    } else {
+      dl.appendChild(el('dt', null, 'Formule'));
+      dl.appendChild(el('dd', null, 'Sans engagement'));
+      if (d.option_engagement) {
+        dl.appendChild(el('dt', null, 'Option proposée'));
+        dl.appendChild(el('dd', null, d.option_engagement.mois + ' mois dont ' + d.option_engagement.mois_offerts + ' offert(s) : ' + eur(d.option_engagement.total) + ' au total'));
+      }
+    }
     dl.appendChild(el('dt', null, 'Paiement'));
     dl.appendChild(el('dd', null, eur(d.paiement.a_la_commande) + ' à la commande, ' + eur(d.paiement.a_la_mise_en_service) + ' à la mise en service'));
     dl.appendChild(el('dt', null, 'Point du matin'));
@@ -396,7 +406,7 @@
 
       // Devis : calculé à partir des blocs cochés ci-dessus (ou déjà enregistrés).
       var devisBox = el('div', 'onb-bloc');
-      devisBox.appendChild(el('p', 'muted', 'Devis à partir des blocs cochés ci-dessus : remise de 10 % sur l’installation seulement si les 4 blocs sont cochés, maintenance sans remise, 12 mois dont 1 offert.'));
+      devisBox.appendChild(el('p', 'muted', 'Devis à partir des blocs cochés ci-dessus : remise de 10 % sur l’installation seulement si les 4 blocs sont cochés, abonnement sans remise, sans engagement (option 12 mois dont 1 offert affichée à part).'));
       var devisBtn = el('button', 'btn btn-small', 'Calculer le devis');
       devisBtn.type = 'button';
       var devisOut = el('div');
@@ -431,6 +441,191 @@
       if (cl.onboarding_statut === 'en_service') bouton('Rouvrir le questionnaire', 'a_remplir');
       if (actions.childNodes.length) box.appendChild(actions);
     });
+  }
+
+  // Prospects : compte rendu de l'appel 1, devis, validation (l'envoi part de Make après le clic).
+  var ETAPES = {
+    appel_prevu: ['', 'Appel 1 prévu'],
+    appel_fait: ['warn', 'Appel fait : devis à préparer'],
+    devis_a_envoyer: ['warn', 'Devis à valider'],
+    devis_envoye: ['ok', 'Devis envoyé'],
+    accepte: ['ok', 'Accepté'],
+    perdu: ['', 'Perdu']
+  };
+  var prospectOuvert = null;
+
+  function loadProspects() {
+    db.from('prospects').select('*').order('created_at', { ascending: false }).limit(100).then(function (r) {
+      var body = $('prospects-body');
+      body.textContent = '';
+      if (r.error) {
+        var tr = el('tr'), td = el('td', null, 'Prospects indisponibles pour le moment.');
+        td.colSpan = 4; tr.appendChild(td); body.appendChild(tr);
+        return;
+      }
+      var ouverts = r.data.filter(function (p) { return p.statut !== 'perdu' && p.statut !== 'accepte'; });
+      $('nav-prospects').textContent = String(ouverts.length);
+      if (!r.data.length) {
+        var tr0 = el('tr'), td0 = el('td', null, 'Aucune demande pour le moment.');
+        td0.colSpan = 4; tr0.appendChild(td0); body.appendChild(tr0);
+        return;
+      }
+      r.data.forEach(function (p) {
+        var tr = el('tr');
+        var tdN = el('td');
+        tdN.appendChild(el('strong', null, p.entreprise || p.nom || 'Sans nom'));
+        if (p.donnees && p.donnees.test) tdN.appendChild(el('span', 'status', ' Test'));
+        tdN.appendChild(el('div', 'muted', (p.nom || '') + ' · ' + (p.email || '')));
+        tr.appendChild(tdN);
+        var tdE = el('td');
+        var etape = ETAPES[p.statut] || ['', p.statut];
+        if (p.statut === 'devis_a_envoyer' && p.devis_valide_le) etape = ['ok', 'Validé, envoi en cours'];
+        tdE.appendChild(badge(etape));
+        tr.appendChild(tdE);
+        tr.appendChild(el('td', null, p.creneau_appel ? moment(p.creneau_appel) : '—'));
+        var tdA = el('td');
+        var b = el('button', 'pill pill-light', 'Ouvrir');
+        b.type = 'button';
+        b.addEventListener('click', function () { ouvrirProspect(p); });
+        tdA.appendChild(b);
+        tr.appendChild(tdA);
+        body.appendChild(tr);
+        if (prospectOuvert === p.id) ouvrirProspect(p);
+      });
+    });
+  }
+
+  function ouvrirProspect(p) {
+    prospectOuvert = p.id;
+    var box = $('prospect-fiche');
+    box.textContent = '';
+    box.hidden = false;
+    var titre = el('h3', null, (p.entreprise || p.nom || 'Prospect') + (p.donnees && p.donnees.test ? ' (test)' : ''));
+    box.appendChild(titre);
+    var dn = p.donnees || {};
+    var dl = el('dl');
+    [['Contact', p.nom], ['Email', p.email], ['Téléphone', p.telephone], ['Ville', dn.ville], ['Activité', dn.activite],
+     ['Besoin', dn.besoin], ['Blocs demandés', (p.blocs || []).join(', ')], ['Délai', dn.delai],
+     ['Appel 1', p.creneau_appel ? moment(p.creneau_appel) : '—']].forEach(function (k) {
+      dl.appendChild(el('dt', null, k[0]));
+      dl.appendChild(el('dd', null, k[1] ? String(k[1]) : '—'));
+    });
+    box.appendChild(dl);
+
+    var msg = el('p', 'muted', '');
+    msg.setAttribute('role', 'status');
+    var clos = ['devis_envoye', 'accepte', 'perdu'].indexOf(p.statut) !== -1;
+    var valide = !!p.devis_valide_le;
+
+    // 1. Compte rendu de l'appel 1.
+    var cr = el('div', 'onb-bloc');
+    cr.appendChild(el('p', null, '1. Compte rendu de l’appel 1'));
+    var ta = document.createElement('textarea');
+    ta.rows = 8; ta.maxLength = 20000; ta.value = p.compte_rendu || '';
+    ta.setAttribute('aria-label', 'Compte rendu de l’appel 1');
+    ta.style.width = '100%';
+    ta.disabled = clos || valide;
+    cr.appendChild(ta);
+    if (!clos && !valide) {
+      var bCr = el('button', 'btn btn-small', 'Enregistrer le compte rendu');
+      bCr.type = 'button';
+      bCr.addEventListener('click', function () {
+        bCr.disabled = true;
+        db.rpc('admin_compte_rendu_prospect', { p_prospect: p.id, p_texte: ta.value }).then(function (x) {
+          bCr.disabled = false;
+          if (x.error || !x.data || !x.data.ok) { msg.textContent = (x.data && x.data.erreur) || 'Enregistrement impossible.'; return; }
+          msg.textContent = 'Compte rendu enregistré.';
+          loadProspects();
+        });
+      });
+      cr.appendChild(bCr);
+    }
+    box.appendChild(cr);
+
+    // 2. Devis : sans engagement par défaut.
+    var dv = el('div', 'onb-bloc');
+    dv.appendChild(el('p', null, '2. Devis'));
+    var out = el('div');
+    if (p.devis) {
+      if (p.devis_numero) dv.appendChild(el('p', 'muted', 'Devis n° ' + p.devis_numero));
+      afficherDevis(out, p.devis);
+    }
+    if (!clos && !valide) {
+      var lab = el('label', 'bloc-choix');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = !!p.engagement;
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(' Le prospect choisit l’option engagement 12 mois (1 mois offert)'));
+      dv.appendChild(lab);
+      var bDv = el('button', 'btn btn-small', p.devis ? 'Recalculer le devis' : 'Préparer le devis');
+      bDv.type = 'button';
+      bDv.addEventListener('click', function () {
+        if (!p.compte_rendu && !ta.value.trim()) { msg.textContent = 'Enregistrez d’abord le compte rendu de l’appel 1.'; return; }
+        bDv.disabled = true;
+        db.rpc('preparer_devis_prospect', { p_prospect: p.id, p_engagement: cb.checked }).then(function (x) {
+          bDv.disabled = false;
+          if (x.error || !x.data || !x.data.ok) { msg.textContent = (x.data && x.data.erreur) || 'Calcul impossible.'; return; }
+          msg.textContent = 'Devis prêt. Relisez-le puis validez.';
+          loadProspects();
+        });
+      });
+      dv.appendChild(bDv);
+    }
+    dv.appendChild(out);
+    box.appendChild(dv);
+
+    // 3. Validation, puis suite.
+    var act = el('div', 'onb-actions');
+    if (p.statut === 'devis_a_envoyer' && !valide) {
+      var bV = el('button', 'pill pill-dark', 'Valider et envoyer le devis');
+      bV.type = 'button';
+      bV.addEventListener('click', function () {
+        if (!window.confirm('Envoyer ce devis à ' + p.email + ' avec les conditions générales ?')) return;
+        bV.disabled = true;
+        db.rpc('valider_devis_prospect', { p_prospect: p.id }).then(function (x) {
+          if (x.error || !x.data || !x.data.ok) { bV.disabled = false; msg.textContent = (x.data && x.data.erreur) || 'Validation impossible.'; return; }
+          msg.textContent = x.data.envoi_demande ? 'Validé. Le devis part dans quelques secondes.' : 'Validé, mais l’envoi n’a pas pu être demandé : vérifiez le scénario Make.';
+          window.setTimeout(loadProspects, 8000);
+          loadProspects();
+        });
+      });
+      act.appendChild(bV);
+    }
+    if (p.statut === 'devis_a_envoyer' && valide) {
+      act.appendChild(el('span', 'muted', 'Validé le ' + moment(p.devis_valide_le) + ', envoi en cours.'));
+    }
+    if (p.statut === 'devis_envoye') {
+      act.appendChild(el('span', 'muted', 'Envoyé le ' + moment(p.devis_envoye_le) + '. '));
+      var bA = el('button', 'pill pill-dark', 'Accepté : virement reçu, inviter');
+      bA.type = 'button';
+      bA.addEventListener('click', function () {
+        bA.disabled = true;
+        db.rpc('admin_statut_prospect', { p_prospect: p.id, p_statut: 'accepte' }).then(function (x) {
+          bA.disabled = false;
+          if (x.error || !x.data || !x.data.ok) { msg.textContent = 'Changement impossible.'; return; }
+          var f = $('invite-form');
+          f.elements.nom.value = p.entreprise || p.nom || '';
+          f.elements.email.value = p.email || '';
+          $('invite-msg').textContent = 'Formulaire prérempli depuis le prospect : vérifiez puis envoyez l’invitation.';
+          $('invite').scrollIntoView({ behavior: 'smooth' });
+          loadProspects();
+        });
+      });
+      act.appendChild(bA);
+    }
+    if (p.statut !== 'perdu' && p.statut !== 'accepte') {
+      var bP = el('button', 'pill pill-light', 'Marquer perdu');
+      bP.type = 'button';
+      bP.addEventListener('click', function () {
+        db.rpc('admin_statut_prospect', { p_prospect: p.id, p_statut: 'perdu' }).then(function (x) {
+          if (x.error || !x.data || !x.data.ok) { msg.textContent = 'Changement impossible.'; return; }
+          loadProspects();
+        });
+      });
+      act.appendChild(bP);
+    }
+    if (act.childNodes.length) box.appendChild(act);
+    box.appendChild(msg);
   }
 
   // Sortie de client : export des données (portabilité) et suppression (effacement).

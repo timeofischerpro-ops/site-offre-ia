@@ -1,13 +1,156 @@
--- Devis des prospects : calcul après l'appel 1, validation par le propriétaire.
--- Appliqué sur le projet Supabase (migration « devis_prospect_validation »).
--- Rien n'est envoyé par ces fonctions : l'envoi (PDF + CGV) ne se fait qu'après
--- valider_devis_prospect. Fonctions réservées à service_role et à l'admin.
+-- Devis des prospects : calcul après l'appel 1, validation par le propriétaire, envoi par Make.
+-- Appliqué sur le projet Supabase (migrations « devis_prospect_validation » puis
+-- « devis_prospect_envoi_sans_engagement », 18/12/2026).
+-- Les montants ne sont jamais ici : ils viennent de la table privée « tarifs ».
+--
+-- Parcours :
+--   1. Appel 1 fait → admin_compte_rendu_prospect (statut appel_fait).
+--   2. preparer_devis_prospect (statut devis_a_envoyer). Sans engagement par défaut.
+--   3. valider_devis_prospect (clic du propriétaire dans admin.html) → appel du webhook
+--      Make « Prospect – envoi du devis validé » (adresse dans reglages_internes,
+--      clé webhook_devis_prospect, jamais dans le dépôt).
+--   4. Make lit devis_prospect_mail, envoie le mail avec le PDF des CGV, puis appelle
+--      noter_devis_prospect_envoye (statut devis_envoye).
+-- Sans validation, devis_prospect_mail ne renvoie rien : aucun devis ne peut partir.
 
 alter table public.prospects add column if not exists devis jsonb;
 alter table public.prospects add column if not exists devis_valide_le timestamptz;
+alter table public.prospects add column if not exists engagement boolean not null default false;
+alter table public.prospects add column if not exists devis_numero text;
 
--- Calcule le devis d'un prospect à partir des blocs choisis et le met en attente.
-create or replace function public.preparer_devis_prospect(p_prospect uuid)
+-- Calcul du devis. Par défaut sans engagement ; l'option 12 mois (avec mois offerts)
+-- est toujours calculée à part, pour être proposée dans le devis.
+drop function if exists public.calculer_devis(text[], uuid);
+create or replace function public.calculer_devis(p_briques text[], p_client uuid, p_engagement boolean default false)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  noms text[] := array['Devis et relances','Emails et demandes','Facturation en brouillon','Suivi et dossiers clients'];
+  codes text[] := array['bloc_devis','bloc_emails','bloc_facturation','bloc_suivi'];
+  choisies text[] := '{}';
+  lignes json[] := '{}';
+  prix numeric;
+  brut numeric := 0;
+  nb int;
+  taux numeric;
+  remise numeric;
+  net numeric;
+  maint numeric;
+  duree int;
+  offerts int;
+  i int;
+  c_nom text; c_adresse text; c_siren text;
+  client_json json := null;
+  option_json json;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' and not public.est_admin() then
+    return json_build_object('ok', false, 'erreur', 'Accès refusé.');
+  end if;
+
+  for i in 1..4 loop
+    if noms[i] = any(coalesce(p_briques, '{}')) then
+      select valeur into prix from public.tarifs where code = codes[i];
+      choisies := choisies || noms[i];
+      lignes := lignes || json_build_object('libelle', noms[i], 'montant', prix);
+      brut := brut + prix;
+    end if;
+  end loop;
+
+  nb := coalesce(array_length(choisies, 1), 0);
+  if nb = 0 then
+    return json_build_object('ok', false, 'erreur', 'Aucun bloc choisi.');
+  end if;
+
+  select valeur into taux from public.tarifs where code = 'remise_installation';
+  select valeur into duree from public.tarifs where code = 'engagement_mois';
+  select valeur into offerts from public.tarifs where code = 'mois_offerts';
+  if nb <= 2 then
+    select valeur into maint from public.tarifs where code = 'maintenance_1_2';
+  else
+    select valeur into maint from public.tarifs where code = 'maintenance_3_4';
+  end if;
+
+  -- Remise sur l'installation uniquement si les 4 blocs sont pris ensemble (CGV art. 5) ;
+  -- jamais de remise sur l'abonnement.
+  if nb < 4 then
+    taux := 0;
+  end if;
+  remise := round(brut * taux / 100, 2);
+  net := brut - remise;
+
+  option_json := json_build_object(
+    'mois', duree,
+    'mois_offerts', offerts,
+    'mois_factures', duree - offerts,
+    'total', net + maint * (duree - offerts)
+  );
+
+  if p_client is not null then
+    select nom_entreprise, adresse, siren into c_nom, c_adresse, c_siren
+    from public.clients where id = p_client;
+    if not found then
+      return json_build_object('ok', false, 'erreur', 'Client introuvable.');
+    end if;
+    client_json := json_build_object('nom', c_nom, 'adresse', c_adresse, 'siren', c_siren);
+  end if;
+
+  return json_build_object(
+    'ok', true,
+    'briques', array_to_json(choisies),
+    'lignes', array_to_json(lignes),
+    'installation_brute', brut,
+    'remise_pourcent', taux,
+    'remise', remise,
+    'installation_nette', net,
+    'maintenance_mensuelle', maint,
+    'formule', case when p_engagement then 'engagement' else 'sans_engagement' end,
+    'engagement_mois', case when p_engagement then duree else 0 end,
+    'mois_offerts', case when p_engagement then offerts else 0 end,
+    'mois_factures', case when p_engagement then duree - offerts else null end,
+    'total_engagement', case when p_engagement then net + maint * (duree - offerts) else null end,
+    'option_engagement', option_json,
+    'paiement', json_build_object(
+      'a_la_commande', round(net / 2, 2),
+      'a_la_mise_en_service', net - round(net / 2, 2)
+    ),
+    'point_du_matin', 'Inclus dans l''abonnement',
+    'client', client_json
+  );
+end $$;
+
+revoke execute on function public.calculer_devis(text[], uuid, boolean) from public, anon;
+grant execute on function public.calculer_devis(text[], uuid, boolean) to authenticated, service_role;
+
+-- Compte rendu de l'appel 1, saisi par le propriétaire.
+create or replace function public.admin_compte_rendu_prospect(p_prospect uuid, p_texte text)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.est_admin() and coalesce(auth.role(), '') <> 'service_role' then
+    return json_build_object('ok', false, 'erreur', 'Accès refusé.');
+  end if;
+  if trim(coalesce(p_texte, '')) = '' then
+    return json_build_object('ok', false, 'erreur', 'Le compte rendu est vide.');
+  end if;
+  update public.prospects
+     set compte_rendu = left(p_texte, 20000),
+         statut = case when statut = 'appel_prevu' then 'appel_fait' else statut end
+   where id = p_prospect;
+  if not found then
+    return json_build_object('ok', false, 'erreur', 'Prospect introuvable.');
+  end if;
+  return json_build_object('ok', true);
+end $$;
+
+-- Calcule le devis d'un prospect à partir des blocs choisis et le met en attente de validation.
+drop function if exists public.preparer_devis_prospect(uuid);
+create or replace function public.preparer_devis_prospect(p_prospect uuid, p_engagement boolean default false)
 returns json
 language plpgsql
 security definer
@@ -30,14 +173,16 @@ begin
     return json_build_object('ok', false, 'erreur', 'Devis déjà envoyé ou prospect clos.');
   end if;
 
-  v_devis := public.calculer_devis(v_blocs, null);
+  v_devis := public.calculer_devis(v_blocs, null, coalesce(p_engagement, false));
   if (v_devis->>'ok')::boolean is not true then
     return v_devis;
   end if;
 
   update public.prospects
      set devis = v_devis,
+         engagement = coalesce(p_engagement, false),
          devis_valide_le = null,
+         devis_numero = coalesce(devis_numero, 'D' || to_char(now() at time zone 'Europe/Paris', 'YYYYMMDD') || '-' || upper(left(id::text, 4))),
          statut = 'devis_a_envoyer',
          devis_a_envoyer_le = now()
    where id = p_prospect;
@@ -46,12 +191,16 @@ begin
 end $$;
 
 -- Validation par le propriétaire : seul moment où le devis peut partir.
+-- Prévient le scénario Make d'envoi (best effort : la validation reste enregistrée).
 create or replace function public.valider_devis_prospect(p_prospect uuid)
 returns json
 language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  v_url text;
+  v_envoi boolean := false;
 begin
   if coalesce(auth.role(), '') <> 'service_role' and not public.est_admin() then
     return json_build_object('ok', false, 'erreur', 'Accès refusé.');
@@ -64,10 +213,169 @@ begin
   if not found then
     return json_build_object('ok', false, 'erreur', 'Aucun devis en attente de validation pour ce prospect.');
   end if;
+
+  begin
+    select valeur into v_url from public.reglages_internes where cle = 'webhook_devis_prospect';
+    if v_url is not null then
+      perform net.http_post(url := v_url,
+        body := jsonb_build_object('prospect', p_prospect),
+        headers := '{"Content-Type":"application/json"}'::jsonb);
+      v_envoi := true;
+    end if;
+  exception when others then
+    v_envoi := false;
+  end;
+
+  perform public.journaliser('Devis prospect', null,
+    'Devis validé' || case when v_envoi then ', envoi demandé' else ', envoi NON demandé (webhook absent)' end);
+  return json_build_object('ok', true, 'envoi_demande', v_envoi);
+end $$;
+
+-- Mail du devis, lu par Make. Ne renvoie rien tant que le devis n'est pas validé,
+-- ni une fois qu'il est envoyé (un appel répété du webhook n'envoie rien de plus).
+create or replace function public.devis_prospect_mail(p_prospect uuid)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  p public.prospects%rowtype;
+  d jsonb;
+  l jsonb;
+  lignes text := '';
+  test boolean;
+  objet text;
+  html text;
+  m text;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' then
+    return json_build_object('ok', false, 'erreur', 'Accès refusé.');
+  end if;
+  select * into p from public.prospects where id = p_prospect;
+  if not found or p.devis_valide_le is null or p.devis_envoye_le is not null or p.devis is null then
+    return json_build_object('ok', false, 'erreur', 'Aucun devis validé à envoyer.');
+  end if;
+  if p.email is null or p.email !~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
+    return json_build_object('ok', false, 'erreur', 'Adresse du prospect invalide.');
+  end if;
+
+  d := p.devis;
+  test := coalesce((p.donnees->>'test')::boolean, false);
+
+  for l in select * from jsonb_array_elements(d->'lignes') loop
+    lignes := lignes || '<tr><td style="padding:6px 0">Installation – ' || public.esc_html(l->>'libelle')
+      || '</td><td style="padding:6px 0;text-align:right;white-space:nowrap">' || public.montant_fr((l->>'montant')::numeric) || '</td></tr>';
+  end loop;
+  if (d->>'remise')::numeric > 0 then
+    lignes := lignes || '<tr><td style="padding:6px 0">Remise ' || (d->>'remise_pourcent') || ' % (4 blocs)</td><td style="padding:6px 0;text-align:right">− '
+      || public.montant_fr((d->>'remise')::numeric) || '</td></tr>';
+  end if;
+  lignes := lignes || '<tr><td style="padding:8px 0;border-top:1px solid #d9e2ec"><strong>Installation (une fois)</strong></td><td style="padding:8px 0;border-top:1px solid #d9e2ec;text-align:right;white-space:nowrap"><strong>'
+    || public.montant_fr((d->>'installation_nette')::numeric) || '</strong></td></tr>'
+    || '<tr><td style="padding:6px 0"><strong>Abonnement mensuel</strong> (suivi, maintenance, point du matin et rapport hebdomadaire inclus)</td><td style="padding:6px 0;text-align:right;white-space:nowrap"><strong>'
+    || public.montant_fr((d->>'maintenance_mensuelle')::numeric) || ' / mois</strong></td></tr>';
+
+  if p.engagement then
+    m := '<p>Formule choisie : engagement de ' || (d->>'engagement_mois') || ' mois, dont ' || (d->>'mois_offerts')
+      || ' offert. Total sur la durée : ' || public.montant_fr((d->>'total_engagement')::numeric) || '.</p>';
+  else
+    m := '<p>Abonnement <strong>sans engagement</strong> : vous arrêtez quand vous voulez, à la fin du mois en cours.<br>'
+      || 'Option possible : engagement de ' || (d->'option_engagement'->>'mois') || ' mois avec '
+      || (d->'option_engagement'->>'mois_offerts') || ' mois offert. Dites-le-moi en répondant à ce mail.</p>';
+  end if;
+
+  objet := case when test then '[TEST] ' else '' end || 'Votre devis fischer. automate – ' || coalesce(nullif(trim(p.entreprise), ''), p.nom)
+    || ' (n° ' || coalesce(p.devis_numero, '') || ')';
+
+  html := '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1f2933;max-width:600px">'
+    || case when test then '<p style="background:#fff4d6;padding:8px 12px;border-radius:8px"><strong>Test interne</strong> : devis fictif, sans valeur commerciale.</p>' else '' end
+    || '<p>Bonjour ' || public.esc_html(p.nom) || ',</p>'
+    || '<p>Merci pour notre échange. Voici le devis pour les automatisations dont nous avons parlé'
+    || coalesce(' pour ' || public.esc_html(nullif(trim(p.entreprise), '')), '') || '.</p>'
+    || '<p style="margin:18px 0 6px"><strong>Devis n° ' || public.esc_html(coalesce(p.devis_numero, '')) || '</strong> – '
+    || to_char(now() at time zone 'Europe/Paris', 'DD/MM/YYYY') || ' – valable 30 jours</p>'
+    || '<table style="width:100%;border-collapse:collapse;font-size:15px">' || lignes || '</table>'
+    || m
+    || '<p>Paiement de l''installation par virement : ' || public.montant_fr((d->'paiement'->>'a_la_commande')::numeric)
+    || ' à la commande, ' || public.montant_fr((d->'paiement'->>'a_la_mise_en_service')::numeric) || ' à la mise en service. '
+    || 'L''abonnement commence à la mise en service.</p>'
+    || '<p>Ce qui est compris : installation sur vos propres outils, tests sur vos vraies données, formation d''une heure, '
+    || 'brouillons d''abord (rien ne part sans votre validation), alerte en cas de panne et 30 jours de corrections.</p>'
+    || '<p>Les conditions générales de prestation sont jointes à ce mail.</p>'
+    || '<p><strong>Pour accepter</strong>, répondez simplement « Bon pour accord » à ce mail. Je vous envoie alors les coordonnées pour le virement, '
+    || 'puis l''invitation à votre espace client.</p>'
+    || '<p>Une question ? Répondez à ce mail.</p>'
+    || '<p>Bien cordialement,<br>Timéo Fischer<br>fischer. automate</p></div>';
+
+  return json_build_object('ok', true, 'to', p.email, 'objet', objet, 'html', html,
+    'nom_pdf', 'conditions-generales-de-prestation.pdf');
+end $$;
+
+-- Appelé par Make une fois le mail parti.
+create or replace function public.noter_devis_prospect_envoye(p_prospect uuid)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare v_nom text;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' then
+    return json_build_object('ok', false, 'erreur', 'Accès refusé.');
+  end if;
+  update public.prospects
+     set statut = 'devis_envoye', devis_envoye_le = now()
+   where id = p_prospect and devis_valide_le is not null and devis_envoye_le is null
+   returning coalesce(nullif(trim(entreprise), ''), nom) into v_nom;
+  if not found then
+    return json_build_object('ok', false, 'erreur', 'Devis déjà noté comme envoyé ou non validé.');
+  end if;
+  perform public.journaliser('Devis prospect', null, 'Devis envoyé à ' || v_nom);
   return json_build_object('ok', true);
 end $$;
 
-revoke execute on function public.preparer_devis_prospect(uuid) from public, anon;
+-- Suite du prospect : accepté (virement attendu, puis invitation) ou perdu.
+create or replace function public.admin_statut_prospect(p_prospect uuid, p_statut text)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.est_admin() and coalesce(auth.role(), '') <> 'service_role' then
+    return json_build_object('ok', false, 'erreur', 'Accès refusé.');
+  end if;
+  if p_statut not in ('accepte', 'perdu', 'devis_envoye') then
+    return json_build_object('ok', false, 'erreur', 'Statut non autorisé.');
+  end if;
+  update public.prospects set statut = p_statut where id = p_prospect;
+  if not found then
+    return json_build_object('ok', false, 'erreur', 'Prospect introuvable.');
+  end if;
+  perform public.journaliser('Devis prospect', null, 'Prospect passé en ' || p_statut);
+  return json_build_object('ok', true);
+end $$;
+
+-- Montant en français : 1 234,50 €.
+create or replace function public.montant_fr(n numeric)
+returns text
+language sql
+immutable
+set search_path = public
+as $$
+  select replace(replace(replace(to_char(coalesce(n, 0), 'FM999,999,990.00'), ',', ' '), '.', ','), ',00', '') || ' €'
+$$;
+
+revoke execute on function public.preparer_devis_prospect(uuid, boolean) from public, anon;
 revoke execute on function public.valider_devis_prospect(uuid) from public, anon;
-grant execute on function public.preparer_devis_prospect(uuid) to authenticated, service_role;
+revoke execute on function public.admin_compte_rendu_prospect(uuid, text) from public, anon;
+revoke execute on function public.admin_statut_prospect(uuid, text) from public, anon;
+revoke execute on function public.devis_prospect_mail(uuid) from public, anon, authenticated;
+revoke execute on function public.noter_devis_prospect_envoye(uuid) from public, anon, authenticated;
+grant execute on function public.preparer_devis_prospect(uuid, boolean) to authenticated, service_role;
 grant execute on function public.valider_devis_prospect(uuid) to authenticated, service_role;
+grant execute on function public.admin_compte_rendu_prospect(uuid, text) to authenticated, service_role;
+grant execute on function public.admin_statut_prospect(uuid, text) to authenticated, service_role;
+grant execute on function public.devis_prospect_mail(uuid) to service_role;
+grant execute on function public.noter_devis_prospect_envoye(uuid) to service_role;

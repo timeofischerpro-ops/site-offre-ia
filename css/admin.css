@@ -347,3 +347,12 @@ h1, h2, h3 { font-family: var(--font-d); letter-spacing: -.01em; margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Prospects : fiche ouverte sous le tableau (compte rendu, devis, validation). */
+.prospect-fiche { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(15, 23, 42, .08); }
+.prospect-fiche > h3 { margin: 0 0 10px; font-size: 17px; }
+.prospect-fiche > dl { margin: 0 0 14px; display: grid; grid-template-columns: minmax(120px, 30%) 1fr; gap: 6px 14px; font-size: 14px; }
+.prospect-fiche > dl dt { color: var(--ink-3); }
+.prospect-fiche > dl dd { margin: 0; overflow-wrap: anywhere; }
+.prospect-fiche textarea { font: inherit; font-size: 14px; border-radius: 10px; border: 1px solid rgba(15, 23, 42, .15); padding: 10px; margin-bottom: 8px; background: rgba(255, 255, 255, .8); }
+.prospect-fiche .onb-bloc > p:first-child { font-weight: 600; font-size: 14px; }
