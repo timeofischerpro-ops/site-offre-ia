@@ -43,6 +43,7 @@ supabase/devis-prospects.sql           Devis des prospects après l'appel 1
 supabase/bilan-et-standard.sql         Bilan mensuel chiffré et standard téléphonique (appels manqués)
 supabase/rappels-entretien.sql         Rappels d'entretien annuel et d'échéances de contrats (bloc Suivi)
 supabase/tresorerie-candidatures-marches-avis.sql  Trésorerie à 30 jours, réponse aux candidatures, veille BOAMP, réponse aux avis Google
+supabase/alerte-mauvais-payeurs.sql    Alerte « mauvais payeurs » à l'artisan (bloc Facturation)
 supabase/functions/                    Fonctions Edge : creneaux-visio, reserver-visio, inviter-client
 ```
 
@@ -51,7 +52,7 @@ Les adresses de webhook et l'adresse d'administration sont dans la table privée
 
 ## Automatisations (Make)
 
-Modèles « [Modèle] … », tous inactifs tant qu'il n'y a pas de vrai client : tri des mails, devis et relances, factures, dossiers clients, rendez-vous, point du matin, rapport hebdomadaire, bilan mensuel chiffré (le 1er du mois), standard téléphonique, veille des marchés publics (BOAMP, le lundi) et brouillon de réponse aux avis Google. Le point du matin inclut la trésorerie à 30 jours et les candidatures reçues (accusé de réception automatique, jamais d'entretien fixé sans le client).
+Modèles « [Modèle] … », tous inactifs tant qu'il n'y a pas de vrai client : tri des mails, devis et relances, factures, dossiers clients, rendez-vous, point du matin, rapport hebdomadaire, bilan mensuel chiffré (le 1er du mois), standard téléphonique, veille des marchés publics (BOAMP, le lundi), alerte sur les clients qui paient souvent en retard (le lundi, à l'artisan seul) et brouillon de réponse aux avis Google. Le point du matin inclut la trésorerie à 30 jours et les candidatures reçues (accusé de réception automatique, jamais d'entretien fixé sans le client).
 
 Standard téléphonique (inclus dans le bloc « Emails et demandes », téléphone Android uniquement) : après un appel manqué, l'appli MacroDroid envoie depuis le numéro de l'artisan le SMS « Désolé, je ne suis pas disponible. Quelle est votre demande ? ». L'appelant répond par SMS, Claude classe la demande (urgent, devis, à rappeler) et l'artisan reçoit une alerte par mail. Le formulaire Google `apps-script/standard-telephonique.gs` est facultatif.
 
