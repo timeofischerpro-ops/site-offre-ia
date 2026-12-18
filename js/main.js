@@ -253,6 +253,25 @@
      Configurateur d'offre : blocs sélectionnés, chiffrage sur devis
      ------------------------------------------------------------------ */
   var cards = Array.prototype.slice.call(document.querySelectorAll('.service'));
+
+  // Téléphone : texte des blocs replié, bouton « Lire la suite » (sans cocher le bloc)
+  cards.forEach(function (card) {
+    var desc = card.querySelector('.service-desc');
+    if (!desc) return;
+    var more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'service-more';
+    more.textContent = 'Lire la suite';
+    more.setAttribute('aria-expanded', 'false');
+    more.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var open = card.classList.toggle('is-open');
+      more.textContent = open ? 'Réduire' : 'Lire la suite';
+      more.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    desc.insertAdjacentElement('afterend', more);
+  });
   var recapList = document.getElementById('recap-list');
   var recapTotal = document.getElementById('recap-total');
   var recapCount = document.getElementById('recap-count');

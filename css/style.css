@@ -3525,3 +3525,105 @@ svg {
   .video-offre__grid { grid-template-columns: 1.1fr .9fr; gap: 3.5rem; }
   .video-offre__cadre { width: 360px; }
 }
+
+/* Téléphone : page plus courte et aérée (la version ordi ne change pas) */
+.service-more { display: none; }
+
+@media (max-width: 720px) {
+  .section { padding: 56px 0; }
+  #video { padding-top: calc(140px + 64px); }
+  #changements { padding-top: 56px; }
+  .section-head { margin-bottom: 24px; }
+  h2 { font-size: 1.9rem; line-height: 1.12; }
+  .section-lead { font-size: 1rem; }
+
+  /* Bouton du bas : petite pastille verte au lieu de la grande barre */
+  .mobile-cta {
+    left: auto;
+    right: 16px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .mobile-cta .btn {
+    min-height: 44px;
+    padding: 0 20px;
+    font-size: 0.95rem;
+    border: 0;
+    background: var(--green, #0a7d57);
+    color: #fff;
+    box-shadow: 0 10px 24px -8px rgba(10, 125, 87, 0.6);
+  }
+
+  /* Carrousels horizontaux : blocs, étapes, garde-fous */
+  .bricks,
+  .steps,
+  .guards {
+    display: flex;
+    gap: 12px;
+    margin: 0 -20px;
+    padding: 4px 20px 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 20px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .bricks::-webkit-scrollbar,
+  .steps::-webkit-scrollbar,
+  .guards::-webkit-scrollbar { display: none; }
+  .bricks > *,
+  .guards li { flex: 0 0 84%; scroll-snap-align: start; }
+  .guards li { padding: 22px 20px; }
+
+  .service-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .service.is-open .service-desc { display: block; -webkit-line-clamp: unset; }
+  .service-more {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--green, #0a7d57);
+    cursor: pointer;
+  }
+
+  .steps::before,
+  .steps::after { display: none; }
+  .steps .step {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 22px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg, 20px);
+    background: var(--sheet, #fff);
+  }
+  .steps .step:last-child { padding-bottom: 22px; }
+  .steps .step-num { width: 44px; height: 44px; font-size: 1.05rem; }
+  .js .steps .step > div { opacity: 1; padding-top: 0; }
+  .steps .step h3 { font-size: 1.2rem; }
+  .steps .step p { font-size: 0.95rem; }
+  .method-head .btn { display: none; }
+
+  /* Prix : l'exemple de devis illustré est réservé à l'ordi */
+  .quote-doc { display: none; }
+  .price-factors li { margin-bottom: 8px; }
+  .included-note { padding: 16px 18px; font-size: 0.95rem; }
+
+  .video-offre__cadre { max-width: 280px; }
+  .nots { padding: 20px 18px; }
+}
