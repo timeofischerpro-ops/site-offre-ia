@@ -271,11 +271,11 @@ begin
   test := coalesce((p.donnees->>'test')::boolean, false);
 
   for l in select * from jsonb_array_elements(d->'lignes') loop
-    lignes := lignes || '<tr><td style="padding:8px;border-bottom:1px solid #d9e2ec">Installation – ' || public.esc_html(l->>'libelle')
-      || '</td><td style="padding:8px;border-bottom:1px solid #d9e2ec;text-align:right;white-space:nowrap">' || public.montant_fr((l->>'montant')::numeric) || '</td></tr>';
+    lignes := lignes || '<tr><td style="padding:5px 8px;border-bottom:1px solid #d9e2ec">Installation – ' || public.esc_html(l->>'libelle')
+      || '</td><td style="padding:5px 8px;border-bottom:1px solid #d9e2ec;text-align:right;white-space:nowrap">' || public.montant_fr((l->>'montant')::numeric) || '</td></tr>';
   end loop;
   if (d->>'remise')::numeric > 0 then
-    lignes := lignes || '<tr><td style="padding:8px;border-bottom:1px solid #d9e2ec">Remise ' || (d->>'remise_pourcent') || ' % (4 blocs)</td><td style="padding:8px;border-bottom:1px solid #d9e2ec;text-align:right">− '
+    lignes := lignes || '<tr><td style="padding:5px 8px;border-bottom:1px solid #d9e2ec">Remise ' || (d->>'remise_pourcent') || ' % (4 blocs)</td><td style="padding:5px 8px;border-bottom:1px solid #d9e2ec;text-align:right">− '
       || public.montant_fr((d->>'remise')::numeric) || '</td></tr>';
   end if;
 
@@ -291,8 +291,8 @@ begin
   doc := '<div style="font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#0b1220">'
     || case when test then '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr><td bgcolor="#fdf0e1" style="background-color:#fdf0e1;padding:8px 14px;color:#a14b06;font-size:9pt;text-align:center"><strong>EXEMPLE DE TEST</strong> – document fictif, sans valeur commerciale</td></tr></table>' else '' end
     || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr>'
-    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;padding:14px 20px;color:#0b1220"><span style="font-size:20pt;font-weight:bold;color:#0b1220">fischer</span><span style="font-size:20pt;font-weight:bold;color:#0a7d57">.</span><span style="font-size:20pt;color:#0b1220"> automate</span><br><span style="font-size:9pt;color:#5d6779">Automatisation IA pour artisans et TPE</span></td>'
-    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;padding:14px 20px;text-align:right;color:#0b1220"><span style="font-size:22pt;font-weight:bold;color:#0a7d57">DEVIS</span><br><span style="font-size:10pt;color:#0b1220">N° ' || public.esc_html(num) || '</span><br><span style="font-size:9pt;color:#5d6779">' || to_char(now() at time zone 'Europe/Paris', 'DD/MM/YYYY') || ' · valable 30 jours</span></td>'
+    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;padding:10px 16px;color:#0b1220"><span style="font-size:16pt;font-weight:bold;color:#0b1220">fischer</span><span style="font-size:16pt;font-weight:bold;color:#0a7d57">.</span><span style="font-size:16pt;color:#0b1220"> automate</span><br><span style="font-size:9pt;color:#5d6779">Automatisation IA pour artisans et TPE</span></td>'
+    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;padding:10px 16px;text-align:right;color:#0b1220"><span style="font-size:18pt;font-weight:bold;color:#0a7d57">DEVIS</span><br><span style="font-size:10pt;color:#0b1220">N° ' || public.esc_html(num) || '</span><br><span style="font-size:9pt;color:#5d6779">' || to_char(now() at time zone 'Europe/Paris', 'DD/MM/YYYY') || ' · valable 30 jours</span></td>'
     || '</tr></table>'
     || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr><td bgcolor="#10b981" style="background-color:#10b981;font-size:3pt;line-height:3pt;height:5px">&nbsp;</td></tr></table>'
     || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:6px"><tr>'
@@ -305,10 +305,10 @@ begin
     || '<td bgcolor="#e3f5ec" style="background-color:#e3f5ec;padding:9px 12px;color:#066446;font-weight:bold;font-size:9pt;text-align:right">MONTANT</td></tr>'
     || lignes || '</table>'
     || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:8px"><tr>'
-    || '<td bgcolor="#0a7d57" style="background-color:#0a7d57;padding:14px 16px;color:#ffffff;font-size:12pt"><strong>Installation à régler (une fois)</strong></td>'
-    || '<td bgcolor="#0a7d57" style="background-color:#0a7d57;padding:14px 16px;color:#ffffff;font-size:14pt;text-align:right;white-space:nowrap"><strong>' || public.montant_fr((d->>'installation_nette')::numeric) || '</strong></td></tr>'
-    || '<tr><td bgcolor="#e3f5ec" style="background-color:#e3f5ec;padding:12px 16px;color:#066446"><strong>Abonnement mensuel</strong><br><span style="font-size:9pt">Suivi, maintenance, point du matin et rapport hebdomadaire inclus</span></td>'
-    || '<td bgcolor="#e3f5ec" style="background-color:#e3f5ec;padding:12px 16px;color:#066446;font-size:12pt;text-align:right;white-space:nowrap"><strong>' || public.montant_fr((d->>'maintenance_mensuelle')::numeric) || ' / mois</strong></td></tr></table>'
+    || '<td bgcolor="#0a7d57" style="background-color:#0a7d57;padding:10px 14px;color:#ffffff;font-size:12pt"><strong>Installation à régler (une fois)</strong></td>'
+    || '<td bgcolor="#0a7d57" style="background-color:#0a7d57;padding:10px 14px;color:#ffffff;font-size:14pt;text-align:right;white-space:nowrap"><strong>' || public.montant_fr((d->>'installation_nette')::numeric) || '</strong></td></tr>'
+    || '<tr><td bgcolor="#e3f5ec" style="background-color:#e3f5ec;padding:9px 14px;color:#066446"><strong>Abonnement mensuel</strong><br><span style="font-size:9pt">Suivi, maintenance, point du matin et rapport hebdomadaire inclus</span></td>'
+    || '<td bgcolor="#e3f5ec" style="background-color:#e3f5ec;padding:9px 14px;color:#066446;font-size:12pt;text-align:right;white-space:nowrap"><strong>' || public.montant_fr((d->>'maintenance_mensuelle')::numeric) || ' / mois</strong></td></tr></table>'
     || m
     || '<p style="margin:6px 0 2px"><span style="font-size:8pt;font-weight:bold;color:#0a7d57;letter-spacing:1px">PAIEMENT</span><br>Installation réglée par virement : ' || public.montant_fr((d->'paiement'->>'a_la_commande')::numeric)
     || ' à la commande, ' || public.montant_fr((d->'paiement'->>'a_la_mise_en_service')::numeric) || ' à la mise en service. L''abonnement commence à la mise en service.</p>'
