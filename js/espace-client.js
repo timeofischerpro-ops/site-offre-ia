@@ -148,7 +148,7 @@
       db.from('automatisations').select('nom,statut,dernier_passage,derniere_erreur').eq('client_id', id).order('nom'),
       db.from('documents').select('nom,date_doc,url').eq('client_id', id).eq('archive', false).order('date_doc', { ascending: false }).limit(20),
       db.from('factures').select('numero,type,montant_ttc,statut,date_emission').eq('client_id', id).eq('archive', false).order('date_emission', { ascending: false }).limit(50),
-      db.from('activite').select('date_evt,texte').eq('client_id', id).eq('archive', false).order('date_evt', { ascending: false }).limit(10),
+      db.from('activite').select('date_evt,texte').eq('client_id', id).eq('archive', false).order('date_evt', { ascending: false }).limit(60),
       db.from('devis').select('numero,destinataire,montant_ttc,statut,date_envoi,nb_relances,derniere_relance').eq('client_id', id).eq('archive', false).order('date_envoi', { ascending: false }).limit(20),
       db.from('dossiers_clients').select('nom,statut,derniere_action,prochaine_etape').eq('client_id', id).eq('archive', false).order('date_action', { ascending: false }).limit(20),
       db.from('heures_bloc').select('bloc,heures,mois').eq('client_id', id).eq('archive', false),
@@ -166,11 +166,30 @@
       renderAutos(d[2]);
       renderDocs(d[3]);
       renderBills(d[4]);
-      renderActivity(d[5]);
+      renderActivity(d[5].slice(0, 10));
       renderDevis(d[6]);
       renderDossiers(d[7]);
       renderHeures(d[8], mois);
       renderMatin(d[9]);
+      bureau3d(id, r[0].data, d, prefix, mois);
+    });
+  }
+
+  // Vue 3D du bureau (js/bureau-3d.js) : reçoit les données déjà chargées, plus le standard et les échéances.
+  // Ces trois tables n'ont pas de colonne « archive » ; un échec de lecture laisse simplement la pièce vide.
+  function bureau3d(id, c, d, prefix, mois) {
+    var depuis = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+    Promise.all([
+      db.from('appels_manques').select('appele_le,sms_envoye').eq('client_id', id).gte('appele_le', depuis).order('appele_le', { ascending: false }).limit(200),
+      db.from('demandes_appel').select('recue_le,priorite,traitee').eq('client_id', id).gte('recue_le', depuis).order('recue_le', { ascending: false }).limit(200),
+      db.from('echeances_entretien').select('actif,prochaine,rappel_le').eq('client_id', id).limit(500)
+    ]).then(function (x) {
+      window.__bureauData = {
+        entreprise: (c && c.nom_entreprise) || '', prefix: prefix, mois: mois,
+        emails: d[1], autos: d[2], factures: d[4], activite: d[5], devis: d[6], dossiers: d[7], heures: d[8], matin: d[9],
+        appels: x[0].data || [], demandes: x[1].data || [], echeances: x[2].data || []
+      };
+      window.dispatchEvent(new Event('bureau:donnees'));
     });
   }
 

@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/espace-client.css">
   <link rel="stylesheet" href="css/appli.css">
+  <link rel="stylesheet" href="css/bureau-3d.css">
 </head>
 <body class="ec">
 
@@ -180,6 +181,18 @@
           <strong class="kpi-value" id="k-relances">—</strong>
           <span class="kpi-delta" id="k-relances-d"></span>
         </article>
+      </section>
+
+      <!-- Vue 3D du bureau (js/bureau-3d.js) : affichée seulement avec les vraies données du client connecté -->
+      <section class="panel bureau" id="bureau" aria-labelledby="t-bureau" hidden>
+        <div class="panel-head">
+          <h2 id="t-bureau">Votre bureau, vu d'en haut</h2>
+          <p><span class="b3d-entreprise"></span> · chaque pièce est une automatisation. Touchez une pièce pour le détail.</p>
+        </div>
+        <div class="b3d-scene"></div>
+        <p class="fine b3d-note">Le cube vert, c'est l'IA : il passe dans les pièces où il a travaillé récemment. Faites glisser pour tourner.</p>
+        <ul class="b3d-zones" aria-label="Pièces du bureau"></ul>
+        <div class="b3d-detail" aria-live="polite" hidden></div>
       </section>
 
       <div class="dash-grid">
@@ -469,5 +482,6 @@
   <script src="js/vendor/supabase.js" defer></script>
   <script src="js/espace-client.js" defer></script>
   <script src="js/appli.js" defer></script>
+  <script type="module" src="js/bureau-3d.js"></script>
 </body>
 </html>
