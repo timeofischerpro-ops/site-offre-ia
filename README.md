@@ -41,6 +41,7 @@ supabase/schema.sql                    Premières tables et règles de lecture (
 supabase/automatisations-make.sql      Premières fonctions appelées par Make (historique)
 supabase/devis-prospects.sql           Devis des prospects après l'appel 1
 supabase/bilan-et-standard.sql         Bilan mensuel chiffré et standard téléphonique (appels manqués)
+supabase/rappels-entretien.sql         Rappels d'entretien annuel et d'échéances de contrats (bloc Suivi)
 supabase/functions/                    Fonctions Edge : creneaux-visio, reserver-visio, inviter-client
 ```
 
