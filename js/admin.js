@@ -123,6 +123,8 @@
 
   function enter(user) {
     $('login').hidden = true;
+    $('reset').hidden = true;
+    $('shell').hidden = false;
     $('logout').hidden = false;
     db.from('admins').select('user_id').eq('user_id', user.id).maybeSingle().then(function (r) {
       if (r.error) return fail('Impossible de vérifier vos droits pour le moment.');
@@ -131,7 +133,9 @@
       }
       $('admin-head').hidden = false;
       $('admin-grid').hidden = false;
+      saluer();
       loadClients();
+      loadActivite();
     });
   }
 
@@ -153,12 +157,21 @@
 
       var alertes = lignes.filter(function (l) { return l.diag.alerte; }).length;
       var dernierGlobal = autos.reduce(function (acc, a) { return a.dernier_passage && (!acc || a.dernier_passage > acc) ? a.dernier_passage : acc; }, null);
+      var enService = clients.filter(function (c) { return c.onboarding_statut === 'en_service'; }).length;
+      var recus = clients.filter(function (c) { return c.onboarding_statut === 'recu'; }).length;
+      var aRemplir = clients.filter(function (c) { return c.onboarding_statut === 'a_remplir'; }).length;
       $('b-clients').textContent = clients.length;
+      $('b-clients-d').textContent = aRemplir ? aRemplir + ' questionnaire(s) en attente' : 'Comptes créés';
       $('b-alertes').textContent = alertes;
       $('b-alertes-d').textContent = alertes ? 'À regarder en premier' : 'Rien à corriger';
-      $('b-autos').textContent = autos.length;
-      $('b-autos-d').textContent = autos.filter(function (a) { return a.statut === 'erreur'; }).length + ' en erreur';
+      $('b-alertes-tag').hidden = !alertes;
+      $('b-service').textContent = enService;
+      $('b-autos-d').textContent = recus ? recus + ' à mettre en service' : 'Clients en service';
       $('b-dernier').textContent = dernierGlobal ? fmtMoment.format(new Date(dernierGlobal)) : '—';
+      $('nav-clients').textContent = clients.length;
+      $('goal-txt').textContent = Math.min(enService, OBJECTIF_PILOTES) + ' sur ' + OBJECTIF_PILOTES;
+      $('goal-bar').style.width = Math.min(100, Math.round(enService / OBJECTIF_PILOTES * 100)) + '%';
+      dessinerAnneau(autos);
 
       var body = $('clients-body');
       body.textContent = '';
@@ -170,7 +183,12 @@
       lignes.sort(function (a, b) { return (b.diag.alerte ? 1 : 0) - (a.diag.alerte ? 1 : 0); });
       lignes.forEach(function (l) {
         var tr = el('tr');
-        tr.appendChild(el('td', null, l.client.nom_entreprise));
+        var tdN = el('td');
+        var cell = el('span', 'client-cell');
+        cell.appendChild(el('span', 'mini-av', initiales(l.client.nom_entreprise)));
+        cell.appendChild(el('span', null, l.client.nom_entreprise));
+        tdN.appendChild(cell);
+        tr.appendChild(tdN);
         var tdE = el('td');
         tdE.appendChild(l.diag.alerte ? badge(['warn', 'À vérifier']) : badge(['ok', 'OK']));
         tr.appendChild(tdE);
@@ -184,6 +202,7 @@
         tr.appendChild(tdB);
         body.appendChild(tr);
       });
+      filtrer();
     });
   }
 
@@ -214,11 +233,14 @@
       r.data.forEach(function (j) {
         var ligne = el('tr');
         ligne.appendChild(el('td', null, fmtMoment.format(new Date(j.cree_le))));
-        ligne.appendChild(el('td', null, j.categorie));
+        var tdC = el('td');
+        tdC.appendChild(el('span', 'cat', j.categorie));
+        ligne.appendChild(tdC);
         ligne.appendChild(el('td', null, j.nom_client || '—'));
         ligne.appendChild(el('td', null, j.detail));
         body.appendChild(ligne);
       });
+      filtrer();
     });
   }
 
@@ -437,6 +459,7 @@
     var prefix = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
     var mois = prefix + '-01';
     $('detail').hidden = false;
+    $('nav-detail').hidden = false;
     $('t-detail').textContent = 'Dossier : ' + c.nom_entreprise;
     loadOnboarding(c);
     renderRgpd(c);
@@ -556,6 +579,162 @@
       $('detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
+
+  // ---------- Habillage du tableau de bord (graphiques, recherche, navigation) ----------
+
+  var OBJECTIF_PILOTES = 3;
+  var semaines = 8;
+  var datesJournal = [];
+  var fmtSemaine = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
+  var fmtJour = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  function initiales(nom) {
+    var mots = String(nom || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/);
+    return ((mots[0] || '?').charAt(0) + (mots[1] ? mots[1].charAt(0) : '')).toUpperCase();
+  }
+
+  function saluer() {
+    var h = new Date().getHours();
+    $('greeting').textContent = h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour';
+    var j = fmtJour.format(new Date());
+    $('today').textContent = j.charAt(0).toUpperCase() + j.slice(1) + ' · vos clients et leurs automatisations';
+  }
+
+  // Anneau : automatisations par état (données réelles, tous clients).
+  function dessinerAnneau(autos) {
+    var parts = [
+      ['actif', 'Actives', '#1fb6e8'],
+      ['pause', 'En pause', '#f2a627'],
+      ['erreur', 'En erreur', '#e0533d']
+    ];
+    var autres = autos.filter(function (a) { return ['actif', 'pause', 'erreur'].indexOf(a.statut) === -1; }).length;
+    if (autres) parts.push(['autre', 'Autres', '#8aa1ae']);
+    var total = autos.length;
+    var svg = $('donut');
+    var NS = 'http://www.w3.org/2000/svg';
+    svg.textContent = '';
+    var fond = document.createElementNS(NS, 'circle');
+    fond.setAttribute('cx', 21); fond.setAttribute('cy', 21); fond.setAttribute('r', 15.9155);
+    fond.setAttribute('stroke', 'rgba(14,27,38,.08)');
+    svg.appendChild(fond);
+    var legend = $('legend');
+    legend.textContent = '';
+    var offset = 0;
+    parts.forEach(function (p) {
+      var n = p[0] === 'autre' ? autres : autos.filter(function (a) { return a.statut === p[0]; }).length;
+      if (total && n) {
+        var pct = n / total * 100;
+        var c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', 21); c.setAttribute('cy', 21); c.setAttribute('r', 15.9155);
+        c.setAttribute('stroke', p[2]);
+        c.setAttribute('stroke-dasharray', Math.max(pct - 1.2, 0.5) + ' ' + (100 - Math.max(pct - 1.2, 0.5)));
+        c.setAttribute('stroke-dashoffset', String(-offset));
+        c.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(c);
+        offset += pct;
+      }
+      var li = el('li');
+      var dot = el('i'); dot.style.background = p[2];
+      li.appendChild(dot);
+      li.appendChild(el('span', null, p[1]));
+      li.appendChild(el('b', null, String(n)));
+      legend.appendChild(li);
+    });
+    $('b-autos').textContent = total;
+  }
+
+  // Barres : actions du journal par semaine (lundi → dimanche).
+  function loadActivite() {
+    var depuis = new Date(Date.now() - 12 * 7 * 86400000).toISOString();
+    db.from('journal_admin').select('cree_le').gte('cree_le', depuis).order('cree_le', { ascending: false }).limit(2000).then(function (r) {
+      datesJournal = r.error ? null : (r.data || []).map(function (x) { return new Date(x.cree_le); });
+      dessinerBarres();
+    });
+  }
+
+  function lundi(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+    return x;
+  }
+
+  function dessinerBarres() {
+    var box = $('bars');
+    box.textContent = '';
+    if (datesJournal === null) { box.appendChild(el('p', 'bars-empty', 'Activité indisponible pour le moment.')); return; }
+    var debut = lundi(new Date());
+    var cols = [];
+    for (var i = semaines - 1; i >= 0; i--) {
+      var s = new Date(debut); s.setDate(s.getDate() - i * 7);
+      var e = new Date(s); e.setDate(e.getDate() + 7);
+      cols.push({ s: s, n: datesJournal.filter(function (d) { return d >= s && d < e; }).length });
+    }
+    var max = Math.max.apply(null, cols.map(function (c) { return c.n; }));
+    var haut = Math.max(4, Math.ceil(max / 4) * 4);
+    var axe = el('div', 'bars-y');
+    [haut, haut * 3 / 4, haut / 2, haut / 4, 0].forEach(function (v) { axe.appendChild(el('span', null, String(Math.round(v)))); });
+    box.appendChild(axe);
+    var total = 0;
+    cols.forEach(function (c, idx) {
+      total += c.n;
+      var b = el('div', 'bar' + (idx === cols.length - 1 ? ' is-last' : ''));
+      var i2 = el('i'); i2.style.height = '0%';
+      b.appendChild(el('b', null, c.n ? String(c.n) : ''));
+      b.appendChild(i2);
+      b.appendChild(el('span', null, fmtSemaine.format(c.s)));
+      b.title = c.n + ' action(s), semaine du ' + fmtSemaine.format(c.s);
+      box.appendChild(b);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { i2.style.height = (c.n / haut * 100) + '%'; }); });
+    });
+    $('chart-sub').textContent = total + ' action(s) du journal sur ' + semaines + ' semaines';
+    box.setAttribute('aria-label', total + ' actions du journal sur ' + semaines + ' semaines');
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (x) { x.classList.toggle('is-on', x === b); });
+      semaines = Number(b.getAttribute('data-weeks')) || 8;
+      dessinerBarres();
+    });
+  });
+
+  // Recherche : filtre les lignes des clients et du journal (dans la page, rien n'est envoyé).
+  function filtrer() {
+    var q = $('search').value.trim().toLowerCase();
+    ['clients-body', 'journal-body'].forEach(function (id) {
+      Array.prototype.forEach.call($(id).rows, function (tr) {
+        if (tr.cells.length < 2) return;
+        tr.hidden = !!q && tr.textContent.toLowerCase().indexOf(q) === -1;
+      });
+    });
+  }
+  $('search').addEventListener('input', filtrer);
+  document.addEventListener('keydown', function (e) {
+    var t = e.target.tagName;
+    if (e.key === '/' && t !== 'INPUT' && t !== 'TEXTAREA' && !$('shell').hidden) { e.preventDefault(); $('search').focus(); }
+  });
+
+  $('refresh').addEventListener('click', function () {
+    var b = $('refresh');
+    b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
+    $('admin-error').hidden = true;
+    loadClients();
+    loadActivite();
+  });
+
+  $('detail-close').addEventListener('click', function () {
+    $('detail').hidden = true;
+    $('nav-detail').hidden = true;
+    $('t-clients').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // Barre latérale : met en avant la section visible.
+  var liens = Array.prototype.slice.call(document.querySelectorAll('.nav-link[href^="#"]'));
+  liens.forEach(function (a) {
+    a.addEventListener('click', function () {
+      liens.forEach(function (x) { x.classList.toggle('is-active', x === a); });
+    });
+  });
 
   document.title = 'Vue admin | fischer.';
   db.auth.getSession().then(function (r) {

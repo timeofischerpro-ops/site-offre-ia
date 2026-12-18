@@ -107,6 +107,7 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
 
 - Site : https://timeofischerpro-ops.github.io/site-offre-ia/ (GitHub Pages publie depuis la branche `claude/epic-ramanujan-zm1tl1`, alignée sur `main`).
 - Dernier commit de la vérification de nuit : `3e7f11e`.
+- 18/12/2026 : vue admin (`admin.html`) redessinée dans le style de la vidéo de référence envoyée par le propriétaire (verre dépoli sur fond bleu-vert, barre latérale, graphique d'activité, anneau des automatisations). Nouvelle feuille `css/admin.css`, propre à la vue admin. Même adresse, mêmes fonctions et mêmes règles d'accès ; l'espace client n'est pas modifié.
 - Derniers commits de la branche `claude/epic-ramanujan-zm1tl1` :
   - `c523069` Devis prospects : calcul après l'appel 1, validation avant tout envoi
   - `615cfba` CGV : remise de 10 % sur chaque bloc, PDF généré

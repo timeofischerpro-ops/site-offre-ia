@@ -6,101 +6,176 @@
   <title>Vue admin | fischer.</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#f3f5f7">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/dashboard.css">
+  <meta name="theme-color" content="#0b2f40">
+  <link rel="preload" href="fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/admin.css">
 </head>
-<body>
+<body class="adm">
 
   <a class="skip-link" href="#contenu">Aller au contenu</a>
 
-  <header class="site-header site-header--solid">
-    <div class="container header-inner">
-      <a class="brand" href="index.html">
-        <span class="wordmark">fischer<span class="wordmark-dot">.</span></span>
-      </a>
-      <span class="who">Vue admin</span>
-      <a class="back-link" href="#" id="logout" hidden>Se déconnecter</a>
+  <!-- Écrans de connexion (avant la session admin) -->
+  <section class="adm-login" id="login" aria-labelledby="t-login" hidden>
+    <div class="glass login-card">
+      <p class="brand-row"><span class="logo-mark" aria-hidden="true">f.</span><span><strong>fischer.</strong><small>Vue admin</small></span></p>
+      <h1 id="t-login">Connexion</h1>
+      <p>Réservé à l'éditeur. Connectez-vous avec votre compte administrateur.</p>
+      <form id="login-form" novalidate>
+        <label>Email
+          <input type="email" name="email" autocomplete="username" required>
+        </label>
+        <label>Mot de passe
+          <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button type="submit" class="pill pill-dark pill-wide">Se connecter</button>
+        <p class="login-msg" id="login-msg" role="alert"></p>
+      </form>
+      <p class="login-links"><button type="button" class="link-btn" id="forgot">Mot de passe oublié ?</button></p>
     </div>
-  </header>
+  </section>
 
-  <main class="dash" id="contenu">
-    <div class="container">
+  <section class="adm-login" id="reset" aria-labelledby="t-reset" hidden>
+    <div class="glass login-card">
+      <p class="brand-row"><span class="logo-mark" aria-hidden="true">f.</span><span><strong>fischer.</strong><small>Vue admin</small></span></p>
+      <h1 id="t-reset">Nouveau mot de passe</h1>
+      <p>Choisissez un mot de passe d'au moins 8 caractères.</p>
+      <form id="reset-form" novalidate>
+        <label>Nouveau mot de passe
+          <input type="password" name="password" minlength="8" autocomplete="new-password" required>
+        </label>
+        <button type="submit" class="pill pill-dark pill-wide">Enregistrer</button>
+        <p class="login-msg" id="reset-msg" role="alert"></p>
+      </form>
+    </div>
+  </section>
 
-      <section class="login" id="login" aria-labelledby="t-login" hidden>
-        <div class="login-card">
-          <h1 id="t-login">Vue admin</h1>
-          <p>Réservé à l'éditeur. Connectez-vous avec votre compte administrateur.</p>
-          <form id="login-form" novalidate>
-            <label>Email
-              <input type="email" name="email" autocomplete="username" required>
-            </label>
-            <label>Mot de passe
-              <input type="password" name="password" autocomplete="current-password" required>
-            </label>
-            <button type="submit">Se connecter</button>
-            <p class="login-msg" id="login-msg" role="alert"></p>
-          </form>
-          <p class="login-links"><button type="button" class="link-btn" id="forgot">Mot de passe oublié ?</button></p>
+  <!-- Tableau de bord (après vérification des droits admin) -->
+  <div class="shell" id="shell" hidden>
+
+    <aside class="glass sidebar" aria-label="Navigation">
+      <a class="brand-row" href="#vue">
+        <span class="logo-mark" aria-hidden="true">f.</span>
+        <span><strong>fischer. admin</strong><small>Automatisations</small></span>
+      </a>
+      <nav>
+        <p class="nav-title">Tableau de bord</p>
+        <a class="nav-link is-active" href="#vue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Vue d'ensemble</a>
+        <a class="nav-link" href="#t-graphs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Rapports</a>
+        <p class="nav-title">Clients</p>
+        <a class="nav-link" href="#t-clients"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3 2.4 3.5 5.2"/></svg>Clients<span class="nav-count" id="nav-clients">0</span></a>
+        <a class="nav-link" href="#invite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Inviter un client</a>
+        <a class="nav-link" href="#detail" id="nav-detail" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg>Dossier ouvert</a>
+        <p class="nav-title">Système</p>
+        <a class="nav-link" href="#t-journal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Journal des actions</a>
+        <a class="nav-link" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg>Retour au site</a>
+      </nav>
+      <div class="side-goal">
+        <p><span>Pilotes en service</span><strong id="goal-txt">0 sur 3</strong></p>
+        <div class="goal-bar"><i id="goal-bar"></i></div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="glass topbar">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="sr-only">Rechercher un client</span>
+          <input type="search" id="search" placeholder="Rechercher un client, une action du journal…" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <div class="top-right">
+          <button type="button" class="icon-btn" id="refresh" title="Actualiser" aria-label="Actualiser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
+          <span class="avatar" aria-hidden="true">FI</span>
+          <span class="who"><strong>Administrateur</strong><small>Propriétaire</small></span>
+          <a href="#" class="pill pill-ghost" id="logout" hidden>Se déconnecter</a>
         </div>
-      </section>
+      </header>
 
-      <section class="login" id="reset" aria-labelledby="t-reset" hidden>
-        <div class="login-card">
-          <h1 id="t-reset">Nouveau mot de passe</h1>
-          <p>Choisissez un mot de passe d'au moins 8 caractères.</p>
-          <form id="reset-form" novalidate>
-            <label>Nouveau mot de passe
-              <input type="password" name="password" minlength="8" autocomplete="new-password" required>
-            </label>
-            <button type="submit">Enregistrer</button>
-            <p class="login-msg" id="reset-msg" role="alert"></p>
-          </form>
-        </div>
-      </section>
+      <main class="glass stage" id="contenu">
+        <p class="live-error" id="admin-error" role="alert" hidden></p>
 
-      <p class="live-error" id="admin-error" role="alert" hidden></p>
-
-      <section class="dash-head" id="admin-head" hidden>
-        <p class="dash-kicker">Vue admin</p>
-        <h1>Vos clients</h1>
-        <p class="dash-sub">Une ligne par client. Un client est <strong>à vérifier</strong> si une automatisation est en erreur, si elle n'a pas tourné depuis 4 jours, ou si aucune automatisation n'est enregistrée.</p>
-      </section>
-
-      <div id="admin-grid" hidden>
-
-        <section class="kpis" aria-label="Bilan">
-          <article class="kpi">
-            <span class="kpi-label">Clients</span>
-            <strong class="kpi-value" id="b-clients">—</strong>
-            <span class="kpi-delta">Comptes actifs</span>
-          </article>
-          <article class="kpi">
-            <span class="kpi-label">À vérifier</span>
-            <strong class="kpi-value" id="b-alertes">—</strong>
-            <span class="kpi-delta" id="b-alertes-d"></span>
-          </article>
-          <article class="kpi">
-            <span class="kpi-label">Automatisations</span>
-            <strong class="kpi-value" id="b-autos">—</strong>
-            <span class="kpi-delta" id="b-autos-d"></span>
-          </article>
-          <article class="kpi">
-            <span class="kpi-label">Dernier passage</span>
-            <strong class="kpi-value kpi-value--small" id="b-dernier">—</strong>
-            <span class="kpi-delta">Toutes entreprises</span>
-          </article>
+        <section class="stage-head" id="admin-head" hidden>
+          <div id="vue">
+            <h1 id="greeting">Bonjour</h1>
+            <p class="sub" id="today"></p>
+          </div>
+          <div class="head-actions">
+            <a class="pill pill-light" href="#t-journal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Journal</a>
+            <a class="pill pill-dark" href="#invite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Inviter un client</a>
+          </div>
         </section>
 
-        <div class="dash-grid">
+        <div id="admin-grid" hidden>
 
-          <section class="panel span-2" aria-labelledby="t-clients">
-            <div class="panel-head">
-              <h2 id="t-clients">Clients</h2>
-              <p>Cliquez sur « Ouvrir » pour voir leur tableau de bord</p>
+          <section class="grid-2" aria-labelledby="t-graphs">
+            <h2 class="sr-only" id="t-graphs">Rapports</h2>
+            <article class="card chart-card">
+              <div class="card-head">
+                <div>
+                  <h3>Activité</h3>
+                  <p class="muted" id="chart-sub">Actions du journal, semaine par semaine</p>
+                </div>
+                <div class="seg" role="group" aria-label="Période">
+                  <button type="button" data-weeks="4">4 sem.</button>
+                  <button type="button" data-weeks="8" class="is-on">8 sem.</button>
+                  <button type="button" data-weeks="12">12 sem.</button>
+                </div>
+              </div>
+              <div class="bars" id="bars" role="img" aria-label="Actions par semaine"></div>
+            </article>
+            <article class="card donut-card">
+              <div class="card-head">
+                <div>
+                  <h3>Automatisations</h3>
+                  <p class="muted">Par état, tous clients</p>
+                </div>
+              </div>
+              <div class="donut-wrap">
+                <svg class="donut" viewBox="0 0 42 42" id="donut" role="img" aria-label="Répartition des automatisations"></svg>
+                <div class="donut-center"><strong id="b-autos">—</strong><span>au total</span></div>
+              </div>
+              <ul class="legend" id="legend"></ul>
+            </article>
+          </section>
+
+          <section class="kpis" aria-label="Bilan">
+            <article class="card kpi">
+              <span class="kpi-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/></svg></span>
+              <strong class="kpi-value" id="b-clients">—</strong>
+              <span class="kpi-label">Clients</span>
+              <span class="kpi-delta" id="b-clients-d">Comptes créés</span>
+            </article>
+            <article class="card kpi">
+              <span class="kpi-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+              <span class="kpi-tag" id="b-alertes-tag" hidden>À traiter</span>
+              <strong class="kpi-value" id="b-alertes">—</strong>
+              <span class="kpi-label">À vérifier</span>
+              <span class="kpi-delta" id="b-alertes-d"></span>
+            </article>
+            <article class="card kpi">
+              <span class="kpi-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <strong class="kpi-value" id="b-service">—</strong>
+              <span class="kpi-label">En service</span>
+              <span class="kpi-delta" id="b-autos-d"></span>
+            </article>
+            <article class="card kpi">
+              <span class="kpi-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <strong class="kpi-value kpi-value--small" id="b-dernier">—</strong>
+              <span class="kpi-label">Dernier passage</span>
+              <span class="kpi-delta">Toutes entreprises</span>
+            </article>
+          </section>
+
+          <section class="card" aria-labelledby="t-clients">
+            <div class="card-head">
+              <div>
+                <h2 id="t-clients">Clients</h2>
+                <p class="muted">Un client est <strong>à vérifier</strong> si une automatisation est en erreur, si le point du matin n'a pas tourné depuis 4 jours, ou si aucune automatisation n'est enregistrée.</p>
+              </div>
             </div>
             <div class="table-wrap">
-              <table class="auto-table">
+              <table class="tbl">
                 <thead>
                   <tr>
                     <th scope="col">Entreprise</th>
@@ -113,30 +188,39 @@
                 <tbody id="clients-body"></tbody>
               </table>
             </div>
-            <form class="onb" id="invite-form" novalidate>
-              <h3>Inviter un nouveau client</h3>
-              <p class="onb-save">Quand le virement est reçu, validez ici : le client reçoit son lien d'accès par mail et sa fiche est créée.</p>
-              <label>Nom de l'entreprise
-                <input name="nom" type="text" maxlength="120" required autocomplete="organization">
-              </label>
-              <label>Email du client
-                <input name="email" type="email" required autocomplete="email">
-              </label>
-              <div class="onb-actions">
-                <button class="btn" type="submit">Virement reçu : envoyer l'invitation</button>
+          </section>
+
+          <section class="card invite" id="invite" aria-labelledby="t-invite">
+            <form id="invite-form" novalidate>
+              <div class="card-head">
+                <div>
+                  <h2 id="t-invite">Inviter un nouveau client</h2>
+                  <p class="muted">Quand le virement est reçu, validez ici : le client reçoit son lien d'accès par mail et sa fiche est créée.</p>
+                </div>
               </div>
-              <p class="onb-save" id="invite-msg" role="status"></p>
+              <div class="invite-row">
+                <label>Nom de l'entreprise
+                  <input name="nom" type="text" maxlength="120" required autocomplete="organization">
+                </label>
+                <label>Email du client
+                  <input name="email" type="email" required autocomplete="email">
+                </label>
+                <button class="pill pill-dark" type="submit">Virement reçu : envoyer l'invitation</button>
+              </div>
+              <p class="muted" id="invite-msg" role="status"></p>
             </form>
           </section>
 
-          <section class="panel span-2" aria-labelledby="t-journal">
-            <div class="panel-head">
-              <h2 id="t-journal">Journal des actions</h2>
-              <p>Invitations, questionnaires, mails envoyés aux clients, documents, relances, mises en service. Les 100 dernières, et toutes dans la feuille Google.</p>
-              <p><a class="btn btn-small" id="journal-feuille" target="_blank" rel="noopener" hidden>Ouvrir la feuille Google</a></p>
+          <section class="card" aria-labelledby="t-journal">
+            <div class="card-head">
+              <div>
+                <h2 id="t-journal">Journal des actions</h2>
+                <p class="muted">Invitations, questionnaires, mails envoyés aux clients, documents, relances, mises en service. Les 100 dernières, et toutes dans la feuille Google.</p>
+              </div>
+              <a class="pill pill-light" id="journal-feuille" target="_blank" rel="noopener" hidden>Ouvrir la feuille Google</a>
             </div>
-            <div class="table-wrap">
-              <table class="auto-table">
+            <div class="table-wrap journal-wrap">
+              <table class="tbl">
                 <thead>
                   <tr>
                     <th scope="col">Date</th>
@@ -150,64 +234,76 @@
             </div>
           </section>
 
-          <section class="panel span-2" id="detail" aria-labelledby="t-detail" hidden>
-            <div class="panel-head">
-              <h2 id="t-detail">Dossier</h2>
-              <p>Lecture seule : ce que voit le client</p>
+          <section class="card detail" id="detail" aria-labelledby="t-detail" hidden>
+            <div class="card-head">
+              <div>
+                <h2 id="t-detail">Dossier</h2>
+                <p class="muted">Lecture seule : ce que voit le client</p>
+              </div>
+              <button type="button" class="pill pill-light" id="detail-close">Fermer</button>
             </div>
 
-            <h3 class="detail-h">Mise en service</h3>
-            <p class="detail-note">Questionnaire rempli par le client et statut de démarrage.</p>
-            <div id="d-onb"></div>
-            <div class="onb-actions" id="d-rgpd"></div>
+            <div class="sub-card">
+              <h3 class="detail-h">Mise en service</h3>
+              <p class="detail-note">Questionnaire rempli par le client et statut de démarrage.</p>
+              <div id="d-onb"></div>
+              <div class="onb-actions" id="d-rgpd"></div>
+            </div>
 
-            <h3 class="detail-h">1. Automatisations</h3>
-            <p class="detail-note">État de chaque automatisation. « Attention » = erreur à corriger.</p>
-            <ul class="billing" id="d-auto"></ul>
+            <div class="detail-grid">
+              <div class="sub-card">
+                <h3 class="detail-h">Automatisations</h3>
+                <p class="detail-note">État de chaque automatisation. « Attention » = erreur à corriger.</p>
+                <ul class="billing" id="d-auto"></ul>
+              </div>
+              <div class="sub-card">
+                <h3 class="detail-h">Heures économisées ce mois</h3>
+                <p class="detail-note">Par bloc d'automatisation.</p>
+                <ul class="hbars" id="d-heures"></ul>
+              </div>
+              <div class="sub-card">
+                <h3 class="detail-h">Emails triés</h3>
+                <p class="detail-note">Nombre d'emails triés, semaine par semaine.</p>
+                <ul class="billing" id="d-emails"></ul>
+              </div>
+              <div class="sub-card">
+                <h3 class="detail-h">Devis et relances</h3>
+                <p class="detail-note">Devis envoyés et relances faites.</p>
+                <ul class="billing" id="d-devis"></ul>
+              </div>
+              <div class="sub-card">
+                <h3 class="detail-h">Dossiers clients</h3>
+                <p class="detail-note">Dossiers suivis et prochaines étapes.</p>
+                <ul class="billing" id="d-dossiers"></ul>
+              </div>
+              <div class="sub-card">
+                <h3 class="detail-h">Point du matin</h3>
+                <p class="detail-note">Derniers envois et éléments à valider.</p>
+                <ul class="timeline" id="d-matin"></ul>
+              </div>
+              <div class="sub-card">
+                <h3 class="detail-h">Factures</h3>
+                <p class="detail-note">Factures saisies par les automatisations.</p>
+                <ul class="billing" id="d-bill"></ul>
+              </div>
+              <div class="sub-card">
+                <h3 class="detail-h">Documents</h3>
+                <p class="detail-note">Documents mis à disposition du client.</p>
+                <ul class="docs" id="d-docs"></ul>
+              </div>
+            </div>
 
-            <h3 class="detail-h">2. Emails triés</h3>
-            <p class="detail-note">Nombre d'emails triés, semaine par semaine.</p>
-            <ul class="billing" id="d-emails"></ul>
-
-            <h3 class="detail-h">3. Devis et relances</h3>
-            <p class="detail-note">Devis envoyés et relances faites.</p>
-            <ul class="billing" id="d-devis"></ul>
-
-            <h3 class="detail-h">4. Dossiers clients</h3>
-            <p class="detail-note">Dossiers suivis et prochaines étapes.</p>
-            <ul class="billing" id="d-dossiers"></ul>
-
-            <h3 class="detail-h">5. Heures économisées ce mois</h3>
-            <p class="detail-note">Par bloc d'automatisation.</p>
-            <ul class="hbars" id="d-heures"></ul>
-
-            <h3 class="detail-h">6. Point du matin</h3>
-            <p class="detail-note">Derniers envois et éléments à valider.</p>
-            <ul class="timeline" id="d-matin"></ul>
-
-            <h3 class="detail-h">7. Factures</h3>
-            <p class="detail-note">Factures saisies par les automatisations.</p>
-            <ul class="billing" id="d-bill"></ul>
-
-            <h3 class="detail-h">8. Documents</h3>
-            <p class="detail-note">Documents mis à disposition du client.</p>
-            <ul class="docs" id="d-docs"></ul>
-
-            <h3 class="detail-h">9. Activité récente</h3>
-            <p class="detail-note">Dernières actions des automatisations.</p>
-            <ul class="timeline" id="d-activity"></ul>
+            <div class="sub-card">
+              <h3 class="detail-h">Activité récente</h3>
+              <p class="detail-note">Dernières actions des automatisations.</p>
+              <ul class="timeline" id="d-activity"></ul>
+            </div>
           </section>
 
         </div>
-      </div>
+      </main>
     </div>
-  </main>
-
-  <footer class="site-footer site-footer--simple">
-    <div class="container footer-simple">
-      <p>© 2026 fischer.</p>
-    </div>
-  </footer>
+  </div>
 
   <script src="js/vendor/supabase.js" defer></script>
   <script src="js/admin.js" defer></script>
