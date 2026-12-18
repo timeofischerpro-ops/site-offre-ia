@@ -9,7 +9,8 @@
 --   3. valider_devis_prospect (clic du propriétaire dans admin.html) → appel du webhook
 --      Make « Prospect – envoi du devis validé » (adresse dans reglages_internes,
 --      clé webhook_devis_prospect, jamais dans le dépôt).
---   4. Make lit devis_prospect_mail, envoie le mail avec le PDF des CGV, puis appelle
+--   4. Make lit devis_prospect_mail, fabrique le PDF du devis (Drive), envoie le mail avec
+--      le devis et les CGV en PDF joints, puis appelle
 --      noter_devis_prospect_envoye (statut devis_envoye).
 -- Sans validation, devis_prospect_mail ne renvoie rien : aucun devis ne peut partir.
 
@@ -231,8 +232,9 @@ begin
   return json_build_object('ok', true, 'envoi_demande', v_envoi);
 end $$;
 
--- Mail du devis, lu par Make. Ne renvoie rien tant que le devis n'est pas validé,
--- ni une fois qu'il est envoyé (un appel répété du webhook n'envoie rien de plus).
+-- Mail du devis, lu par Make. Le devis est un DOCUMENT PDF (html_devis converti par Make via
+-- Drive) joint au mail avec les CGV : jamais écrit dans le corps du mail.
+-- Ne renvoie rien tant que le devis n'est pas validé, ni une fois qu'il est envoyé.
 create or replace function public.devis_prospect_mail(p_prospect uuid)
 returns json
 language plpgsql
@@ -246,8 +248,10 @@ declare
   lignes text := '';
   test boolean;
   objet text;
+  doc text;
   html text;
   m text;
+  num text;
 begin
   if coalesce(auth.role(), '') <> 'service_role' then
     return json_build_object('ok', false, 'erreur', 'Accès refusé.');
@@ -261,55 +265,59 @@ begin
   end if;
 
   d := p.devis;
+  num := coalesce(p.devis_numero, '');
   test := coalesce((p.donnees->>'test')::boolean, false);
 
   for l in select * from jsonb_array_elements(d->'lignes') loop
-    lignes := lignes || '<tr><td style="padding:6px 0">Installation – ' || public.esc_html(l->>'libelle')
-      || '</td><td style="padding:6px 0;text-align:right;white-space:nowrap">' || public.montant_fr((l->>'montant')::numeric) || '</td></tr>';
+    lignes := lignes || '<tr><td style="padding:8px;border-bottom:1px solid #d9e2ec">Installation – ' || public.esc_html(l->>'libelle')
+      || '</td><td style="padding:8px;border-bottom:1px solid #d9e2ec;text-align:right;white-space:nowrap">' || public.montant_fr((l->>'montant')::numeric) || '</td></tr>';
   end loop;
   if (d->>'remise')::numeric > 0 then
-    lignes := lignes || '<tr><td style="padding:6px 0">Remise ' || (d->>'remise_pourcent') || ' % (4 blocs)</td><td style="padding:6px 0;text-align:right">− '
+    lignes := lignes || '<tr><td style="padding:8px;border-bottom:1px solid #d9e2ec">Remise ' || (d->>'remise_pourcent') || ' % (4 blocs)</td><td style="padding:8px;border-bottom:1px solid #d9e2ec;text-align:right">− '
       || public.montant_fr((d->>'remise')::numeric) || '</td></tr>';
   end if;
-  lignes := lignes || '<tr><td style="padding:8px 0;border-top:1px solid #d9e2ec"><strong>Installation (une fois)</strong></td><td style="padding:8px 0;border-top:1px solid #d9e2ec;text-align:right;white-space:nowrap"><strong>'
+  lignes := lignes || '<tr><td style="padding:8px"><strong>Total installation (une fois)</strong></td><td style="padding:8px;text-align:right;white-space:nowrap"><strong>'
     || public.montant_fr((d->>'installation_nette')::numeric) || '</strong></td></tr>'
-    || '<tr><td style="padding:6px 0"><strong>Abonnement mensuel</strong> (suivi, maintenance, point du matin et rapport hebdomadaire inclus)</td><td style="padding:6px 0;text-align:right;white-space:nowrap"><strong>'
+    || '<tr><td style="padding:8px"><strong>Abonnement mensuel</strong><br>suivi, maintenance, point du matin et rapport hebdomadaire inclus</td><td style="padding:8px;text-align:right;white-space:nowrap"><strong>'
     || public.montant_fr((d->>'maintenance_mensuelle')::numeric) || ' / mois</strong></td></tr>';
 
   if p.engagement then
     m := '<p>Formule choisie : engagement de ' || (d->>'engagement_mois') || ' mois, dont ' || (d->>'mois_offerts')
       || ' offert. Total sur la durée : ' || public.montant_fr((d->>'total_engagement')::numeric) || '.</p>';
   else
-    m := '<p>Abonnement <strong>sans engagement</strong> : vous arrêtez quand vous voulez, à la fin du mois en cours.<br>'
-      || 'Option possible : engagement de ' || (d->'option_engagement'->>'mois') || ' mois avec '
-      || (d->'option_engagement'->>'mois_offerts') || ' mois offert. Dites-le-moi en répondant à ce mail.</p>';
+    m := '<p>Abonnement <strong>sans engagement</strong> : arrêt possible à tout moment, à la fin du mois en cours.<br>'
+      || 'Option : engagement de ' || (d->'option_engagement'->>'mois') || ' mois avec '
+      || (d->'option_engagement'->>'mois_offerts') || ' mois offert.</p>';
   end if;
 
+  doc := '<div style="font-family:Arial,Helvetica,sans-serif;font-size:12pt;color:#1f2933">'
+    || '<h1 style="font-size:22pt;margin:0">DEVIS</h1>'
+    || '<p>N° ' || public.esc_html(num) || ' – ' || to_char(now() at time zone 'Europe/Paris', 'DD/MM/YYYY') || ' – valable 30 jours'
+    || case when test then '<br><strong>EXEMPLE DE TEST, sans valeur commerciale</strong>' else '' end || '</p>'
+    || '<p><strong>fischer. automate</strong><br>Automatisation IA pour artisans et TPE</p>'
+    || '<p><strong>Client</strong><br>' || public.esc_html(coalesce(nullif(trim(p.entreprise), ''), p.nom))
+    || '<br>À l''attention de ' || public.esc_html(p.nom) || '</p>'
+    || '<table style="width:100%;border-collapse:collapse"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid #1f2933">Désignation</th><th style="text-align:right;padding:8px;border-bottom:2px solid #1f2933">Montant</th></tr>'
+    || lignes || '</table>' || m
+    || '<p>Paiement de l''installation par virement : ' || public.montant_fr((d->'paiement'->>'a_la_commande')::numeric)
+    || ' à la commande, ' || public.montant_fr((d->'paiement'->>'a_la_mise_en_service')::numeric) || ' à la mise en service. L''abonnement commence à la mise en service.</p>'
+    || '<p>Compris : installation sur vos outils, tests sur vos vraies données, formation d''une heure, brouillons d''abord, alerte en cas de panne, 30 jours de corrections.</p>'
+    || '<p>Conditions générales de prestation jointes. Bon pour accord : date, nom et signature.</p></div>';
+
   objet := case when test then '[TEST] ' else '' end || 'Votre devis fischer. automate – ' || coalesce(nullif(trim(p.entreprise), ''), p.nom)
-    || ' (n° ' || coalesce(p.devis_numero, '') || ')';
+    || ' (n° ' || num || ')';
 
   html := '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1f2933;max-width:600px">'
     || case when test then '<p style="background:#fff4d6;padding:8px 12px;border-radius:8px"><strong>Test interne</strong> : devis fictif, sans valeur commerciale.</p>' else '' end
     || '<p>Bonjour ' || public.esc_html(p.nom) || ',</p>'
-    || '<p>Merci pour notre échange. Voici le devis pour les automatisations dont nous avons parlé'
-    || coalesce(' pour ' || public.esc_html(nullif(trim(p.entreprise), '')), '') || '.</p>'
-    || '<p style="margin:18px 0 6px"><strong>Devis n° ' || public.esc_html(coalesce(p.devis_numero, '')) || '</strong> – '
-    || to_char(now() at time zone 'Europe/Paris', 'DD/MM/YYYY') || ' – valable 30 jours</p>'
-    || '<table style="width:100%;border-collapse:collapse;font-size:15px">' || lignes || '</table>'
-    || m
-    || '<p>Paiement de l''installation par virement : ' || public.montant_fr((d->'paiement'->>'a_la_commande')::numeric)
-    || ' à la commande, ' || public.montant_fr((d->'paiement'->>'a_la_mise_en_service')::numeric) || ' à la mise en service. '
-    || 'L''abonnement commence à la mise en service.</p>'
-    || '<p>Ce qui est compris : installation sur vos propres outils, tests sur vos vraies données, formation d''une heure, '
-    || 'brouillons d''abord (rien ne part sans votre validation), alerte en cas de panne et 30 jours de corrections.</p>'
-    || '<p>Les conditions générales de prestation sont jointes à ce mail.</p>'
-    || '<p><strong>Pour accepter</strong>, répondez simplement « Bon pour accord » à ce mail. Je vous envoie alors les coordonnées pour le virement, '
-    || 'puis l''invitation à votre espace client.</p>'
-    || '<p>Une question ? Répondez à ce mail.</p>'
+    || '<p>Merci pour notre échange. Vous trouverez en pièces jointes le devis n° ' || public.esc_html(num)
+    || ' et les conditions générales de prestation, au format PDF.</p>'
+    || '<p><strong>Pour accepter</strong>, répondez « Bon pour accord » à ce mail. Je vous envoie alors les coordonnées pour le virement, puis l''invitation à votre espace client.</p>'
+    || '<p>Une question ? Répondez simplement à ce mail.</p>'
     || '<p>Bien cordialement,<br>Timéo Fischer<br>fischer. automate</p></div>';
 
-  return json_build_object('ok', true, 'to', p.email, 'objet', objet, 'html', html,
-    'nom_pdf', 'conditions-generales-de-prestation.pdf');
+  return json_build_object('ok', true, 'to', p.email, 'objet', objet, 'html', html, 'html_devis', doc,
+    'nom_pdf_devis', 'Devis ' || num || '.pdf', 'nom_pdf_cgv', 'conditions-generales-de-prestation.pdf');
 end $$;
 
 -- Appelé par Make une fois le mail parti.
