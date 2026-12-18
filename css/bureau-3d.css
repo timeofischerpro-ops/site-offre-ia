@@ -21,7 +21,7 @@
 }
 .is-plan .b3d-scene { display: none; }
 .b3d-canvas { display: block; width: 100%; height: 100%; }
-.b3d-calque { position: absolute; inset: 0; pointer-events: none; }
+.b3d-calque { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 
 .b3d-tag {
   position: absolute;
@@ -62,7 +62,7 @@
   font-size: 12.5px;
   line-height: 1.35;
   box-shadow: 0 8px 22px rgba(6, 30, 40, .25);
-  border: 2px solid #10b981;
+  border: 2px solid #d97757;
   animation: b3d-pop .25s ease-out;
 }
 .b3d-bulle::after {
@@ -73,8 +73,8 @@
   width: 12px;
   height: 12px;
   background: #fff;
-  border-right: 2px solid #10b981;
-  border-bottom: 2px solid #10b981;
+  border-right: 2px solid #d97757;
+  border-bottom: 2px solid #d97757;
   transform: translateX(-50%) rotate(45deg);
 }
 .b3d-bulle[hidden] { display: none; }
@@ -82,6 +82,7 @@
 
 .b3d-ctl {
   position: absolute;
+  z-index: 2;
   right: 10px;
   bottom: 10px;
   display: flex;
@@ -172,6 +173,39 @@
 .b3d-lien { margin-top: 14px; padding: 9px 16px; border: 0; border-radius: 999px; background: #0c151d; color: #fff; font: inherit; font-size: .86rem; cursor: pointer; }
 .b3d-lien:hover { background: #0a7d57; }
 
+/* Fiche « Ce qui a été fait » posée sur la scène au clic */
+.b3d-fiche {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: min(330px, calc(100% - 24px));
+  max-height: calc(100% - 70px);
+  overflow: auto;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .96);
+  border-top: 4px solid #d97757;
+  z-index: 3;
+  box-shadow: 0 12px 30px rgba(6, 30, 40, .25);
+  color: #0e1b26;
+  font-size: .86rem;
+  animation: b3d-pop .2s ease-out;
+}
+.b3d-fiche[hidden] { display: none; }
+.b3d-scene:has(.b3d-fiche:not([hidden])) .b3d-bulle { display: none; }
+.b3d-fiche-tete { display: flex; align-items: center; gap: 8px; }
+.b3d-fiche-tete strong { font-size: 1rem; }
+.b3d-fiche-chiffres { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.b3d-fiche-chiffres span { padding: 4px 9px; border-radius: 999px; background: rgba(217, 119, 87, .12); color: #7a3a24; font-size: .78rem; }
+.b3d-fiche-chiffres b { font-variant-numeric: tabular-nums; }
+.b3d-fiche-alerte { margin: 8px 0 0; color: #b8361f; font-weight: 600; }
+.b3d-fiche-titre { margin: 12px 0 4px; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #a9583c; }
+.b3d-fiche ul { list-style: none; margin: 0; padding: 0; }
+.b3d-fiche li { display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(14, 27, 38, .06); }
+.b3d-fiche li:last-child { border-bottom: 0; }
+.b3d-fiche time { color: #5f7686; font-size: .76rem; white-space: nowrap; font-variant-numeric: tabular-nums; padding-top: 1px; }
+.b3d-fiche .b3d-lien { margin-top: 10px; padding: 7px 14px; font-size: .8rem; }
+
 @media (max-width: 760px) {
   .b3d-scene { height: 380px; margin: 12px -10px 10px; border-radius: 14px; }
   .b3d-zones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -179,6 +213,7 @@
   .b3d-cols { grid-template-columns: 1fr; gap: 0; }
   .b3d-tag { font-size: 11px; padding: 3px 7px 3px 6px; gap: 4px; }
   .b3d-tag--lieu { display: none; }
+  .b3d-fiche { top: 8px; left: 8px; width: calc(100% - 16px); font-size: .8rem; padding: 12px 13px; }
   .b3d-bulle { max-width: 210px; font-size: 11.5px; padding: 6px 9px; }
 }
 

@@ -154,11 +154,56 @@ function init() {
   }
 
   function choisir(id, depuisListe) {
+    if (id === 'ia') return afficherFiche('ia');
     etat.choisie = id;
     listeZones.querySelectorAll('.b3d-zone').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zone === id ? 'true' : 'false'));
     afficherDetail(id);
-    if (etat.vue) etat.vue.surligner(id);
-    if (depuisListe && etat.vue) etat.vue.envoyerMascotte(id);
+    if (etat.vue) {
+      etat.vue.surligner(id);
+      etat.vue.envoyerMascotte(id);
+      afficherFiche(id);
+      if (depuisListe) scene3d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  // Fiche « Ce qui a été fait », posée sur la scène 3D au clic sur une pièce (ou sur la mascotte).
+  const fiche = document.createElement('div');
+  fiche.className = 'b3d-fiche';
+  fiche.hidden = true;
+  fiche.setAttribute('role', 'dialog');
+  fiche.setAttribute('aria-live', 'polite');
+  scene3d.appendChild(fiche);
+
+  function afficherFiche(id) {
+    fiche.textContent = '';
+    const ia = id === 'ia';
+    const z = ia ? null : PAR_ID[id], s = ia ? null : etat.resume[id];
+    const tete = document.createElement('div'); tete.className = 'b3d-fiche-tete';
+    const h = document.createElement('strong'); h.textContent = ia ? 'L\'IA, ces derniers jours' : z.nom;
+    const fermer = document.createElement('button'); fermer.type = 'button'; fermer.className = 'b3d-fermer'; fermer.setAttribute('aria-label', 'Fermer'); fermer.textContent = '×';
+    fermer.addEventListener('click', () => { fiche.hidden = true; });
+    tete.append(h, fermer);
+    fiche.appendChild(tete);
+
+    if (!ia) {
+      const chiffres = document.createElement('div'); chiffres.className = 'b3d-fiche-chiffres';
+      s.lignes.slice(0, 3).forEach(([k, v]) => { const c = document.createElement('span'); const b = document.createElement('b'); b.textContent = v; c.append(k + ' : ', b); chiffres.appendChild(c); });
+      fiche.appendChild(chiffres);
+      if (s.etat === 'erreur') { const a = document.createElement('p'); a.className = 'b3d-fiche-alerte'; a.textContent = 'Une automatisation de cette pièce demande votre attention.'; fiche.appendChild(a); }
+    }
+    const t = document.createElement('p'); t.className = 'b3d-fiche-titre'; t.textContent = 'Ce qui a été fait';
+    fiche.appendChild(t);
+    const ul = document.createElement('ul');
+    const lignes = ia ? (etat.donnees.activite || []).slice(0, 6) : s.recents.slice(0, 5);
+    if (!lignes.length) { const li = document.createElement('li'); li.textContent = 'Rien pour le moment dans cette pièce.'; ul.appendChild(li); }
+    lignes.forEach((a) => { const li = document.createElement('li'); const tm = document.createElement('time'); tm.textContent = fmtMoment.format(new Date(a.date_evt)); const sp = document.createElement('span'); sp.textContent = a.texte; li.append(tm, sp); ul.appendChild(li); });
+    fiche.appendChild(ul);
+    if (!ia) {
+      const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'b3d-lien'; plus.textContent = 'Tout le détail';
+      plus.addEventListener('click', () => detail.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      fiche.appendChild(plus);
+    }
+    fiche.hidden = false;
   }
 
   function afficherDetail(id) {
@@ -338,7 +383,7 @@ function creerVue(T, hote, etat, surClic, repli) {
     herbe: 0xbfdcae, herbe2: 0xa9cf98, route: 0x8d9aa3, trait: 0xf2f2ea, dalle: 0xf3efe6, couloir: 0xe9e4d8,
     mur: 0xfbfaf6, murHaut: 0xdfe6e8, bois: 0xc89f6e, boisFonce: 0x9a7350, gris: 0x7c8b95, grisClair: 0xc9d2d8,
     ecran: 0x1d2b35, peau: 0xf0c7a0, cheveux: 0x4a3426, pantalon: 0x34495e, vert: 0x10b981, vertFonce: 0x0a7d57,
-    bleu: 0x1593c6, rouge: 0xd9543f, blanc: 0xffffff, jaune: 0xf2c14e, tronc: 0x8a6142, feuille: 0x5fae6e, feuille2: 0x79c27e, toit: 0xc8664a
+    claude: 0xd97757, claudeFonce: 0xa9583c, bleu: 0x1593c6, rouge: 0xd9543f, blanc: 0xffffff, jaune: 0xf2c14e, tronc: 0x8a6142, feuille: 0x5fae6e, feuille2: 0x79c27e, toit: 0xc8664a
   };
 
   // --- Terrain, route, bâtiment ----------------------------------------------------
@@ -569,7 +614,7 @@ function creerVue(T, hote, etat, surClic, repli) {
 
   // --- Mascotte Claude (cube vert) -------------------------------------------------
   const mascotte = new T.Group();
-  const cube = new T.Mesh(new T.BoxGeometry(0.85, 0.85, 0.85), mat(C.vert));
+  const cube = new T.Mesh(new T.BoxGeometry(0.85, 0.85, 0.85), mat(C.claude));
   cube.castShadow = true;
   mascotte.add(cube);
   mascotte.scale.setScalar(1.25);
@@ -578,9 +623,9 @@ function creerVue(T, hote, etat, surClic, repli) {
     oeil.position.set(x, 0.08, 0.44);
     mascotte.add(oeil);
   });
-  const antenne = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.35, 6), mat(C.vertFonce));
+  const antenne = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.35, 6), mat(C.claudeFonce));
   antenne.position.y = 0.6; mascotte.add(antenne);
-  const boule = new T.Mesh(new T.SphereGeometry(0.09, 10, 8), mat(C.jaune));
+  const boule = new T.Mesh(new T.SphereGeometry(0.09, 10, 8), mat(0xf5e6d3));
   boule.position.y = 0.8; mascotte.add(boule);
   const ombre = new T.Mesh(new T.CircleGeometry(0.45, 16), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18 }));
   ombre.rotation.x = -Math.PI / 2;
@@ -661,6 +706,7 @@ function creerVue(T, hote, etat, surClic, repli) {
     const r = canvas.getBoundingClientRect();
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);
+    if (ray.intersectObject(mascotte, true).length) return 'ia';
     const touches = ray.intersectObjects(ZONES.map((z) => pieces[z.id].groupe), true);
     for (const t of touches) {
       let o = t.object;
