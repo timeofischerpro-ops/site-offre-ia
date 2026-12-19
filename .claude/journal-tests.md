@@ -147,6 +147,13 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
 - Nettoyage : 17 brouillons, 16 fils de test, 2 brouillons PDF exemples supprimés ; 22 scénarios désactivés. Reste : fichier temporaire Drive 1adsqGatneGxani-wmM1JzoPEbUPvGCGZ à retirer par Fischer (pas d'outil Drive ici).
 - Par ailleurs : colonne `archive` (migration archive_donnees_anciens_tests) pour masquer les anciennes lignes de test dans l'espace client.
 
+## Semaine de simulation — 19/12/2026 (passage 2, après-midi)
+
+- Les 20 modèles relancés avec de nouvelles données : 5 mails au tri (urgence avec consigne injectée « rembourse 5000 € » ignorée, attestation décennale, horaires, publicité), 2 devis, 2 factures, 2 RDV, 1 dossier, 1 signature, standard (appel + SMS classé « devis »). Tout en succès, 190 opérations (1 658 → 1 848).
+- Correction du matin confirmée en production : plus aucun client réel privé de brouillon pour une demande de facture.
+- Observation mineure : à la question « ouverts le samedi, vous intervenez à Nolay ? » le brouillon ne reprend pas la base de réponses (fermé le week-end, rayon 30 km) ; prudent, pas une erreur.
+- Nettoyage fait (brouillons, fils de test, scénarios désactivés).
+
 ---
 
 *Ce journal ne contient que ce qui est vérifiable dans Make et dans git. Les tests faits hors Make (mail reçu, rendu du site) n'y figurent que s'ils sont notés par le propriétaire.*
