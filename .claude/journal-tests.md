@@ -137,6 +137,16 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
 - Mineur : trait d'union conditionnel (U+00AD) dans un brouillon du tri ; SMS « ballon bruyant » classé urgent (à surveiller).
 - Nettoyage : brouillons et mails de test supprimés, 2 brouillons exemples PDF gardés pour relecture de Fischer.
 
+## Semaine de simulation — 19/12/2026 (passage 1, matin)
+
+- Les 20 modèles lancés (tri via la copie 9272069, pilote 9272055, planifiés et webhooks). 250 opérations (1 406 → 1 656 sur 10 000 ce mois-ci).
+- PDF des devis : module 14 renvoie un vrai PDF (application/pdf, 55 891 octets, entête %PDF-1.4).
+- Accusé de réception : validé (4 « Bien reçu » partis vers des alias +test, filtre de la copie corrigé hier).
+- **Bug trouvé et corrigé** : un client qui redemande sa facture ou son RIB était classé « Facture ou paiement » (catégorie prévue pour les factures de fournisseurs), donc aucun brouillon. Définition précisée dans le tri : ce cas passe en « Autre » et reçoit un brouillon. Corrigé dans 9242291 et sa copie 9272069, retesté : brouillon produit.
+- Autres cas : urgence gaz (brouillon avec consignes de sécurité, sans promesse), devis en anglais (brouillon en anglais), demande de rabais (aucune promesse de remise), spam et relevé fournisseur sans brouillon (correct), RDV et dossiers OK.
+- Nettoyage : 17 brouillons, 16 fils de test, 2 brouillons PDF exemples supprimés ; 22 scénarios désactivés. Reste : fichier temporaire Drive 1adsqGatneGxani-wmM1JzoPEbUPvGCGZ à retirer par Fischer (pas d'outil Drive ici).
+- Par ailleurs : colonne `archive` (migration archive_donnees_anciens_tests) pour masquer les anciennes lignes de test dans l'espace client.
+
 ---
 
 *Ce journal ne contient que ce qui est vérifiable dans Make et dans git. Les tests faits hors Make (mail reçu, rendu du site) n'y figurent que s'ils sont notés par le propriétaire.*
