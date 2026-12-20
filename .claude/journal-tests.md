@@ -162,6 +162,12 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
 - Constat : les anciennes lignes de test (archivées) apparaissent encore dans le point du matin, le rapport hebdomadaire et les relances de devis (brouillons vers des adresses example.com). Sans effet en vrai, mais le client de test mélange ancien et nouveau côté mails. À nettoyer à la fin de la semaine (décision de Fischer).
 - Nettoyage fait.
 
+## 20/12/2026 après-midi (passage 16 h)
+
+- Copie du tri 9272069 : correctif 2 appliqué (client qui annonce un virement → « Autre »). Retest : « j'ai fait le virement, confirmez-vous ? » → brouillon produit. OK.
+- 3 mails tri (virement, chauffe-eau, chaudière en panne avec bébé) : 3 brouillons. Pilote : devis D-2026-041 (PDF), facture F-2026-033, RDV, dossier, standard (SMS d'accueil), signature (D-2026-033 déjà signé : aucun doublon, D-2026-041 : remerciement). 12 modèles planifiés lancés : succès.
+- Nettoyage : brouillons et fils de test supprimés, 22 scénarios désactivés, ligne `journaliser` écrite.
+
 ---
 
 *Ce journal ne contient que ce qui est vérifiable dans Make et dans git. Les tests faits hors Make (mail reçu, rendu du site) n'y figurent que s'ils sont notés par le propriétaire.*
