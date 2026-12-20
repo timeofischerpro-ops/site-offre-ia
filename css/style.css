@@ -3627,3 +3627,262 @@ svg {
   .video-offre__cadre { max-width: 280px; }
   .nots { padding: 20px 18px; }
 }
+
+/* ---------- Calculateur de gain (#gain) ---------- */
+.gain-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.gain-form,
+.gain-result {
+  padding: 28px;
+  border: 1px solid var(--night-line);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+}
+
+.gain-form {
+  display: grid;
+  gap: 22px;
+}
+
+.gain-field {
+  display: grid;
+  gap: 8px;
+}
+
+.gain-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.gain-label label,
+.gain-field--taux > label {
+  font-weight: 600;
+  color: #fff;
+}
+
+.gain-label output {
+  min-width: 3ch;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  text-align: right;
+  color: var(--emerald-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.gain-field input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--emerald);
+  cursor: pointer;
+}
+
+.gain-bloc {
+  font-size: 0.82rem;
+  color: var(--night-muted);
+}
+
+.gain-field--taux {
+  padding-top: 20px;
+  border-top: 1px solid var(--night-line);
+}
+
+.gain-taux {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--night-text);
+}
+
+.gain-taux input {
+  width: 7.5rem;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.06);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.gain-taux input:focus-visible {
+  outline: 2px solid var(--emerald-light);
+  outline-offset: 2px;
+}
+
+.gain-field .fine,
+.gain-result .fine {
+  color: var(--night-muted);
+}
+
+.gain-result {
+  position: sticky;
+  top: calc(var(--header-h) + 24px);
+  overflow: hidden;
+}
+
+.gain-result::before {
+  content: "";
+  position: absolute;
+  right: -90px;
+  top: -90px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(16, 185, 129, 0.3), transparent);
+  pointer-events: none;
+}
+
+.gain-kicker {
+  position: relative;
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  color: var(--night-text);
+}
+
+.gain-hours {
+  position: relative;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.gain-hours strong {
+  font-size: 3.6rem;
+  font-weight: 700;
+  color: var(--emerald-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.gain-euros {
+  margin: 10px 0 2px;
+  font-size: 1.1rem;
+  color: var(--night-text);
+}
+
+.gain-euros strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.gain-days {
+  margin: 0 0 22px;
+  font-size: 0.92rem;
+  color: var(--night-muted);
+}
+
+.gain-detail {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--night-line);
+  list-style: none;
+}
+
+.gain-detail li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  font-size: 0.9rem;
+  color: var(--night-text);
+}
+
+.gain-detail-val {
+  font-weight: 600;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.gain-detail i {
+  grid-column: 1 / -1;
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--emerald), var(--emerald-light));
+  transition: width 0.3s var(--ease);
+}
+
+.gain-result .btn {
+  margin-bottom: 12px;
+}
+
+.gain-hyp {
+  max-width: 820px;
+  margin: 32px auto 0;
+  padding: 18px 22px;
+  border: 1px solid var(--night-line);
+  border-radius: var(--radius-md);
+  color: var(--night-text);
+}
+
+.gain-hyp summary {
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+}
+
+.gain-hyp ul {
+  margin: 14px 0 0;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.gain-hyp li {
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+}
+
+.gain-hyp strong {
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  .gain-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gain-result {
+    position: relative;
+    top: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .gain-form,
+  .gain-result {
+    padding: 20px 18px;
+  }
+
+  .gain-form {
+    gap: 16px;
+  }
+
+  .gain-hours strong {
+    font-size: 2.8rem;
+  }
+
+  .gain-hyp {
+    margin-top: 20px;
+    padding: 14px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gain-detail i {
+    transition: none;
+  }
+}

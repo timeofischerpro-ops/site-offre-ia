@@ -372,6 +372,110 @@
   /* ------------------------------------------------------------------
      Formulaire de devis
      ------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------
+     Calculateur de gain : volumes -> heures et valeur du temps par mois.
+     Hypothèses prudentes (minutes gagnées par unité) dans data-minutes,
+     affichées en clair dans la section. Aucun prix de l'offre ici.
+     ------------------------------------------------------------------ */
+  (function () {
+    var gainForm = document.getElementById('gain-form');
+    if (!gainForm) return;
+
+    var SEMAINES_PAR_MOIS = 4.33;
+    var JOURS_PAR_SEMAINE = 5;
+    var NBSP = '\u00a0';
+    var champs = [
+      { id: 'g-devis', out: 'o-devis', nom: 'Devis et relances', court: 'devis/semaine' },
+      { id: 'g-mails', out: 'o-mails', nom: 'Emails et demandes', court: 'emails/jour' },
+      { id: 'g-factures', out: 'o-factures', nom: 'Facturation en brouillon', court: 'factures/mois' },
+      { id: 'g-rdv', out: 'o-rdv', nom: 'Suivi et dossiers clients', court: 'rendez-vous/semaine' }
+    ].map(function (c) {
+      c.input = document.getElementById(c.id);
+      c.output = document.getElementById(c.out);
+      return c;
+    }).filter(function (c) { return c.input; });
+
+    var taux = document.getElementById('g-taux');
+    var rHeures = document.getElementById('r-heures');
+    var rUnite = document.getElementById('r-heures-unite');
+    var rEuros = document.getElementById('r-euros');
+    var rJours = document.getElementById('r-jours');
+    var rDetail = document.getElementById('r-detail');
+    var estimationField = document.getElementById('estimation-field');
+    var touche = false;
+
+    function nombre(v, max) {
+      var n = parseFloat(String(v).replace(',', '.'));
+      if (!isFinite(n) || n < 0) return 0;
+      return Math.min(n, max);
+    }
+
+    function minutesParMois(c) {
+      var v = nombre(c.input.value, Number(c.input.max) || 1000);
+      var m = Number(c.input.dataset.minutes) || 0;
+      var par = c.input.dataset.par;
+      if (par === 'jour') return v * m * JOURS_PAR_SEMAINE * SEMAINES_PAR_MOIS;
+      if (par === 'semaine') return v * m * SEMAINES_PAR_MOIS;
+      return v * m;
+    }
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString('fr-FR').replace(/\s/g, NBSP);
+    }
+
+    function calculer() {
+      var total = 0;
+      var parBloc = champs.map(function (c) {
+        if (c.output) c.output.textContent = c.input.value;
+        var min = minutesParMois(c);
+        total += min;
+        return { nom: c.nom, heures: min / 60 };
+      });
+
+      var heures = total / 60;
+      var valeurHeure = nombre(taux ? taux.value : 0, 300);
+      var euros = Math.round(heures * valeurHeure / 10) * 10;
+      var jours = Math.floor(heures * 12 / 8);
+      var heuresAffichees = heures < 10 ? Math.round(heures * 2) / 2 : Math.round(heures);
+
+      rHeures.textContent = heuresAffichees.toLocaleString('fr-FR');
+      rUnite.textContent = heuresAffichees > 1 ? 'heures' : 'heure';
+      rEuros.textContent = fmt(euros) + NBSP + '€';
+      rJours.textContent = fmt(jours);
+
+      rDetail.textContent = '';
+      var max = parBloc.reduce(function (m, b) { return Math.max(m, b.heures); }, 0) || 1;
+      parBloc.forEach(function (b) {
+        var li = document.createElement('li');
+        var nom = document.createElement('span');
+        nom.className = 'gain-detail-nom';
+        nom.textContent = b.nom;
+        var val = document.createElement('span');
+        val.className = 'gain-detail-val';
+        var h = Math.round(b.heures * 2) / 2;
+        val.textContent = h.toLocaleString('fr-FR') + NBSP + 'h';
+        var barre = document.createElement('i');
+        barre.setAttribute('aria-hidden', 'true');
+        barre.style.width = Math.max(2, b.heures / max * 100) + '%';
+        li.appendChild(nom);
+        li.appendChild(val);
+        li.appendChild(barre);
+        rDetail.appendChild(li);
+      });
+
+      // L'estimation ne part avec la demande que si le visiteur a utilisé le calculateur.
+      if (touche && estimationField) {
+        estimationField.value = champs.map(function (c) {
+          return c.input.value + ' ' + c.court;
+        }).join(', ') + ' -> environ ' + heuresAffichees.toLocaleString('fr-FR') + ' h/mois (taux ' + fmt(valeurHeure) + ' €/h)';
+      }
+    }
+
+    gainForm.addEventListener('input', function () { touche = true; calculer(); });
+    gainForm.addEventListener('submit', function (e) { e.preventDefault(); });
+    calculer();
+  })();
+
   var form = document.getElementById('quote-form');
   if (!form) return;
   var status = document.getElementById('form-status');
@@ -493,6 +597,7 @@
       delai: data.delai,
       premier_echange: data.contact_prefere || '',
       offre: data.offre || '',
+      estimation_gain: data.estimation_gain || '',
       canal: 'Site web',
       statut: 'Nouveau',
       date: new Date().toISOString()

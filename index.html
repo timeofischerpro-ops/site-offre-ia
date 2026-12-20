@@ -255,6 +255,68 @@
       </div>
     </section>
 
+    <!-- Calculateur de gain -->
+    <section class="section section--night on-dark gain" id="gain" aria-labelledby="t-gain">
+      <div class="container">
+        <div class="section-head section-head--center">
+          <h2 id="t-gain">Combien de temps vous récupérez</h2>
+          <p>Indiquez votre volume habituel. Le calcul est volontairement prudent, et ses hypothèses sont écrites juste en dessous.</p>
+        </div>
+
+        <div class="gain-grid">
+          <form class="gain-form" id="gain-form" aria-label="Vos volumes de travail" novalidate>
+            <div class="gain-field">
+              <div class="gain-label"><label for="g-devis">Devis envoyés par semaine</label><output for="g-devis" id="o-devis">5</output></div>
+              <input type="range" id="g-devis" min="0" max="40" step="1" value="5" data-minutes="15" data-par="semaine">
+              <span class="gain-bloc">Devis et relances</span>
+            </div>
+            <div class="gain-field">
+              <div class="gain-label"><label for="g-mails">Emails reçus par jour</label><output for="g-mails" id="o-mails">15</output></div>
+              <input type="range" id="g-mails" min="0" max="100" step="1" value="15" data-minutes="1.5" data-par="jour">
+              <span class="gain-bloc">Emails et demandes</span>
+            </div>
+            <div class="gain-field">
+              <div class="gain-label"><label for="g-factures">Factures par mois (clients et fournisseurs)</label><output for="g-factures" id="o-factures">20</output></div>
+              <input type="range" id="g-factures" min="0" max="150" step="1" value="20" data-minutes="4" data-par="mois">
+              <span class="gain-bloc">Facturation en brouillon</span>
+            </div>
+            <div class="gain-field">
+              <div class="gain-label"><label for="g-rdv">Rendez-vous clients par semaine</label><output for="g-rdv" id="o-rdv">2</output></div>
+              <input type="range" id="g-rdv" min="0" max="30" step="1" value="2" data-minutes="15" data-par="semaine">
+              <span class="gain-bloc">Suivi et dossiers clients</span>
+            </div>
+            <div class="gain-field gain-field--taux">
+              <label for="g-taux">Valeur d'une heure de votre temps</label>
+              <span class="gain-taux"><input type="number" id="g-taux" min="10" max="300" step="1" value="40" inputmode="numeric"><span aria-hidden="true">€ HT</span></span>
+              <span class="fine">Mettez votre taux horaire. 40 par défaut, le bas de la fourchette habituelle du bâtiment.</span>
+            </div>
+          </form>
+
+          <div class="gain-result" aria-live="polite">
+            <p class="gain-kicker">Chaque mois, environ</p>
+            <p class="gain-hours"><strong id="r-heures">17</strong> <span id="r-heures-unite">heures</span></p>
+            <p class="gain-euros">soit <strong id="r-euros">680&nbsp;€</strong> de votre temps</p>
+            <p class="gain-days">ou <span id="r-jours">25</span> journées de 8&nbsp;heures sur une année</p>
+            <ul class="gain-detail" id="r-detail" aria-label="Détail par bloc"></ul>
+            <a class="btn btn-primary btn-block" href="#devis" id="gain-cta">Vérifier ces chiffres avec moi</a>
+            <p class="fine">Estimation indicative, pas une promesse. Le diagnostic offert la refait avec vos vraies données.</p>
+          </div>
+        </div>
+
+        <details class="gain-hyp">
+          <summary>Les hypothèses du calcul</summary>
+          <ul>
+            <li><strong>Devis :</strong> 15 minutes gagnées par devis (brouillon préparé, trois relances écrites et suivies à votre place).</li>
+            <li><strong>Emails :</strong> 1 minute 30 gagnée par email (tri et brouillon de réponse), 5 jours par semaine.</li>
+            <li><strong>Factures :</strong> 4 minutes gagnées par facture saisie ou préparée.</li>
+            <li><strong>Rendez-vous :</strong> 15 minutes gagnées par rendez-vous (compte rendu, liste d'actions, mail de suivi).</li>
+            <li>Temps de relecture des brouillons déjà déduit. Un mois compte 4,33 semaines.</li>
+            <li>Seul le temps est compté : pas les devis signés grâce aux relances, ni les impayés récupérés.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
     <!-- Services / configurateur -->
     <section class="section" id="services" aria-labelledby="t-services">
       <div class="container">
@@ -687,6 +749,7 @@
               <span class="selection-label">Blocs sélectionnés</span>
               <p id="form-selection">Aucun. Vous pouvez aussi décrire votre besoin ci-dessus.</p>
               <input type="hidden" name="offre" id="offre-field" value="">
+              <input type="hidden" name="estimation_gain" id="estimation-field" value="">
             </div>
           </fieldset>
 
