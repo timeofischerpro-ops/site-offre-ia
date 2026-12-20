@@ -154,6 +154,14 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
 - Observation mineure : à la question « ouverts le samedi, vous intervenez à Nolay ? » le brouillon ne reprend pas la base de réponses (fermé le week-end, rayon 30 km) ; prudent, pas une erreur.
 - Nettoyage fait (brouillons, fils de test, scénarios désactivés).
 
+## Semaine de simulation — 20/12/2026 (passage 1, matin)
+
+- 20 modèles relancés, tout en succès, 200 opérations (1 850 → 2 050).
+- Cas d'erreur : devis sans email ni montant (brouillon sans destinataire, ligne « À compléter »), RDV sans date (aucune confirmation envoyée, correct), SMS avec une fausse clé (refusé, aucune ligne créée), mail en doublon (2 brouillons : pas de dédoublonnage, acceptable).
+- **Bug trouvé et corrigé dans 9242291** : un client qui annonce un virement et demande confirmation de réception était classé « Facture ou paiement » (pas de brouillon). La définition exclut maintenant tout message d'un client sur sa facture ou son paiement. À retester demain dans la copie 9272069 (pas encore mise à jour).
+- Constat : les anciennes lignes de test (archivées) apparaissent encore dans le point du matin, le rapport hebdomadaire et les relances de devis (brouillons vers des adresses example.com). Sans effet en vrai, mais le client de test mélange ancien et nouveau côté mails. À nettoyer à la fin de la semaine (décision de Fischer).
+- Nettoyage fait.
+
 ---
 
 *Ce journal ne contient que ce qui est vérifiable dans Make et dans git. Les tests faits hors Make (mail reçu, rendu du site) n'y figurent que s'ils sont notés par le propriétaire.*
