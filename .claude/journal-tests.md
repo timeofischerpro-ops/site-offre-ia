@@ -168,6 +168,11 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
 - 3 mails tri (virement, chauffe-eau, chaudière en panne avec bébé) : 3 brouillons. Pilote : devis D-2026-041 (PDF), facture F-2026-033, RDV, dossier, standard (SMS d'accueil), signature (D-2026-033 déjà signé : aucun doublon, D-2026-041 : remerciement). 12 modèles planifiés lancés : succès.
 - Nettoyage : brouillons et fils de test supprimés, 22 scénarios désactivés, ligne `journaliser` écrite.
 
+## 21/12/2026 matin (passage 10 h)
+
+- 20 modèles lancés, tous en succès (~200 ops). Tri : fuite + demande de RIB (brouillon, RIB non promis), devis en anglais (brouillon en anglais), spam sans brouillon, candidature (brouillon courtois sur la copie, sans catégorie Candidature). Pilote : devis D-2026-042 (TVA 5,5 %, montant « 9,870.00 » lu correctement), facture F-2026-034, RDV + rappel, dossier, SMS standard urgent. Aucun nouveau bug.
+- Nettoyage fait : brouillons, fils de test, 22 scénarios désactivés, ligne `journaliser`.
+
 ---
 
 *Ce journal ne contient que ce qui est vérifiable dans Make et dans git. Les tests faits hors Make (mail reçu, rendu du site) n'y figurent que s'ils sont notés par le propriétaire.*
