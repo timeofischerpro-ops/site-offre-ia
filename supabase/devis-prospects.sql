@@ -1,6 +1,7 @@
 -- Devis des prospects : calcul après l'appel 1, validation par le propriétaire, envoi par Make.
 -- Appliqué sur le projet Supabase (migrations « devis_prospect_validation » puis
--- « devis_prospect_envoi_sans_engagement », 18/12/2026).
+-- « devis_prospect_envoi_sans_engagement », 18/12/2026 ; « grille_abonnement_et_boites_mail »,
+-- 21/12/2026 : un abonnement par nombre de blocs, boîtes mail en plus).
 -- Les montants ne sont jamais ici : ils viennent de la table privée « tarifs ».
 --
 -- Parcours :
@@ -19,10 +20,19 @@ alter table public.prospects add column if not exists devis_valide_le timestampt
 alter table public.prospects add column if not exists engagement boolean not null default false;
 alter table public.prospects add column if not exists devis_numero text;
 
+-- Codes attendus dans la table privée « tarifs » : bloc_devis, bloc_emails, bloc_facturation,
+-- bloc_suivi, remise_installation (%), abonnement_1 à abonnement_4 (selon le nombre de blocs),
+-- boites_incluses, boite_sup_mensuel, boite_sup_installation, boites_max_grille,
+-- engagement_mois, mois_offerts.
+
+-- Boîtes mail : seules les boîtes branchées comptent. Au-delà de boites_incluses, chaque boîte
+-- ajoute un montant à l'installation et à l'abonnement. Au-delà de boites_max_grille, le devis est
+-- sur mesure (« sur_mesure » = true) : les montants renvoyés sont alors un minimum.
 -- Calcul du devis. Par défaut sans engagement ; l'option 12 mois (avec mois offerts)
 -- est toujours calculée à part, pour être proposée dans le devis.
 drop function if exists public.calculer_devis(text[], uuid);
-create or replace function public.calculer_devis(p_briques text[], p_client uuid, p_engagement boolean default false)
+drop function if exists public.calculer_devis(text[], uuid, boolean);
+create or replace function public.calculer_devis(p_briques text[], p_client uuid, p_engagement boolean default false, p_boites int default null)
 returns json
 language plpgsql
 security definer
@@ -34,7 +44,15 @@ declare
   choisies text[] := '{}';
   lignes json[] := '{}';
   prix numeric;
-  brut numeric := 0;
+  brut_blocs numeric := 0;
+  brut numeric;
+  incluses int;
+  max_grille int;
+  boites int;
+  en_plus int;
+  sup_mois numeric;
+  sup_inst numeric;
+  abo_blocs numeric;
   nb int;
   taux numeric;
   remise numeric;
@@ -56,7 +74,7 @@ begin
       select valeur into prix from public.tarifs where code = codes[i];
       choisies := choisies || noms[i];
       lignes := lignes || json_build_object('libelle', noms[i], 'montant', prix);
-      brut := brut + prix;
+      brut_blocs := brut_blocs + prix;
     end if;
   end loop;
 
@@ -68,18 +86,34 @@ begin
   select valeur into taux from public.tarifs where code = 'remise_installation';
   select valeur into duree from public.tarifs where code = 'engagement_mois';
   select valeur into offerts from public.tarifs where code = 'mois_offerts';
-  if nb <= 2 then
-    select valeur into maint from public.tarifs where code = 'maintenance_1_2';
-  else
-    select valeur into maint from public.tarifs where code = 'maintenance_3_4';
+  select valeur into abo_blocs from public.tarifs where code = 'abonnement_' || nb;
+  select valeur into incluses from public.tarifs where code = 'boites_incluses';
+  select valeur into max_grille from public.tarifs where code = 'boites_max_grille';
+  select valeur into sup_mois from public.tarifs where code = 'boite_sup_mensuel';
+  select valeur into sup_inst from public.tarifs where code = 'boite_sup_installation';
+
+  boites := coalesce(p_boites, incluses);
+  if boites < 1 or boites > 200 then
+    return json_build_object('ok', false, 'erreur', 'Nombre de boîtes mail invalide.');
+  end if;
+  en_plus := greatest(boites - incluses, 0);
+  if en_plus > 0 then
+    lignes := lignes || json_build_object(
+      'libelle', en_plus || case when en_plus > 1 then ' boîtes mail en plus' else ' boîte mail en plus' end,
+      'montant', en_plus * sup_inst);
+  end if;
+  brut := brut_blocs + en_plus * sup_inst;
+  maint := abo_blocs + en_plus * sup_mois;
+  if maint is null or brut is null then
+    return json_build_object('ok', false, 'erreur', 'Grille de tarifs incomplète.');
   end if;
 
-  -- Remise sur l'installation uniquement si les 4 blocs sont pris ensemble (CGV art. 5) ;
-  -- jamais de remise sur l'abonnement.
+  -- Remise sur l'installation des blocs, uniquement si les 4 sont pris ensemble (CGV art. 5) ;
+  -- jamais de remise sur les boîtes mail en plus ni sur l'abonnement.
   if nb < 4 then
     taux := 0;
   end if;
-  remise := round(brut * taux / 100, 2);
+  remise := round(brut_blocs * taux / 100, 2);
   net := brut - remise;
 
   option_json := json_build_object(
@@ -103,10 +137,16 @@ begin
     'briques', array_to_json(choisies),
     'lignes', array_to_json(lignes),
     'installation_brute', brut,
-    'remise_pourcent', taux,
+    'remise_pourcent', trim_scale(taux),
     'remise', remise,
     'installation_nette', net,
     'maintenance_mensuelle', maint,
+    'abonnement_blocs', abo_blocs,
+    'boites', boites,
+    'boites_incluses', incluses,
+    'boites_en_plus', en_plus,
+    'boites_abonnement', en_plus * sup_mois,
+    'sur_mesure', boites > max_grille,
     'formule', case when p_engagement then 'engagement' else 'sans_engagement' end,
     'engagement_mois', case when p_engagement then duree else 0 end,
     'mois_offerts', case when p_engagement then offerts else 0 end,
@@ -122,8 +162,8 @@ begin
   );
 end $$;
 
-revoke execute on function public.calculer_devis(text[], uuid, boolean) from public, anon;
-grant execute on function public.calculer_devis(text[], uuid, boolean) to authenticated, service_role;
+revoke execute on function public.calculer_devis(text[], uuid, boolean, int) from public, anon;
+grant execute on function public.calculer_devis(text[], uuid, boolean, int) to authenticated, service_role;
 
 -- Compte rendu de l'appel 1, saisi par le propriétaire.
 create or replace function public.admin_compte_rendu_prospect(p_prospect uuid, p_texte text)
@@ -150,8 +190,10 @@ begin
 end $$;
 
 -- Calcule le devis d'un prospect à partir des blocs choisis et le met en attente de validation.
+-- Refuse les devis sur mesure (trop de boîtes mail) : le propriétaire les établit à la main.
 drop function if exists public.preparer_devis_prospect(uuid);
-create or replace function public.preparer_devis_prospect(p_prospect uuid, p_engagement boolean default false)
+drop function if exists public.preparer_devis_prospect(uuid, boolean);
+create or replace function public.preparer_devis_prospect(p_prospect uuid, p_engagement boolean default false, p_boites int default null)
 returns json
 language plpgsql
 security definer
@@ -174,9 +216,15 @@ begin
     return json_build_object('ok', false, 'erreur', 'Devis déjà envoyé ou prospect clos.');
   end if;
 
-  v_devis := public.calculer_devis(v_blocs, null, coalesce(p_engagement, false));
+  v_devis := public.calculer_devis(v_blocs, null, coalesce(p_engagement, false), p_boites);
   if (v_devis->>'ok')::boolean is not true then
     return v_devis;
+  end if;
+  if (v_devis->>'sur_mesure')::boolean then
+    return json_build_object('ok', false, 'erreur',
+      (v_devis->>'boites') || ' boîtes mail : devis sur mesure à établir à la main. Minimum : '
+      || public.montant_fr((v_devis->>'installation_nette')::numeric) || ' d''installation et '
+      || public.montant_fr((v_devis->>'maintenance_mensuelle')::numeric) || ' par mois.');
   end if;
 
   update public.prospects
@@ -271,11 +319,11 @@ begin
   test := coalesce((p.donnees->>'test')::boolean, false);
 
   for l in select * from jsonb_array_elements(d->'lignes') loop
-    lignes := lignes || '<tr><td style="padding:8px;border-bottom:1px solid #d9e2ec">Installation – ' || public.esc_html(l->>'libelle')
-      || '</td><td style="padding:8px;border-bottom:1px solid #d9e2ec;text-align:right;white-space:nowrap">' || public.montant_fr((l->>'montant')::numeric) || '</td></tr>';
+    lignes := lignes || '<tr><td style="padding:5px 8px;border-bottom:1px solid #d9e2ec">Installation – ' || public.esc_html(l->>'libelle')
+      || '</td><td style="padding:5px 8px;border-bottom:1px solid #d9e2ec;text-align:right;white-space:nowrap">' || public.montant_fr((l->>'montant')::numeric) || '</td></tr>';
   end loop;
   if (d->>'remise')::numeric > 0 then
-    lignes := lignes || '<tr><td style="padding:8px;border-bottom:1px solid #d9e2ec">Remise ' || (d->>'remise_pourcent') || ' % (4 blocs)</td><td style="padding:8px;border-bottom:1px solid #d9e2ec;text-align:right">− '
+    lignes := lignes || '<tr><td style="padding:5px 8px;border-bottom:1px solid #d9e2ec">Remise ' || (d->>'remise_pourcent') || ' % sur les 4 blocs</td><td style="padding:5px 8px;border-bottom:1px solid #d9e2ec;text-align:right">− '
       || public.montant_fr((d->>'remise')::numeric) || '</td></tr>';
   end if;
 
@@ -291,8 +339,8 @@ begin
   doc := '<div style="font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#0b1220">'
     || case when test then '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr><td bgcolor="#fdf0e1" style="background-color:#fdf0e1;padding:8px 14px;color:#a14b06;font-size:9pt;text-align:center"><strong>EXEMPLE DE TEST</strong> – document fictif, sans valeur commerciale</td></tr></table>' else '' end
     || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr>'
-    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;padding:14px 20px;color:#0b1220"><span style="font-size:20pt;font-weight:bold;color:#0b1220">fischer</span><span style="font-size:20pt;font-weight:bold;color:#0a7d57">.</span><span style="font-size:20pt;color:#0b1220"> automate</span><br><span style="font-size:9pt;color:#5d6779">Automatisation IA pour artisans et TPE</span></td>'
-    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;padding:14px 20px;text-align:right;color:#0b1220"><span style="font-size:22pt;font-weight:bold;color:#0a7d57">DEVIS</span><br><span style="font-size:10pt;color:#0b1220">N° ' || public.esc_html(num) || '</span><br><span style="font-size:9pt;color:#5d6779">' || to_char(now() at time zone 'Europe/Paris', 'DD/MM/YYYY') || ' · valable 30 jours</span></td>'
+    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;padding:10px 16px;color:#0b1220"><span style="font-size:16pt;font-weight:bold;color:#0b1220">fischer</span><span style="font-size:16pt;font-weight:bold;color:#0a7d57">.</span><span style="font-size:16pt;color:#0b1220"> automate</span><br><span style="font-size:9pt;color:#5d6779">Automatisation IA pour artisans et TPE</span></td>'
+    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;padding:10px 16px;text-align:right;color:#0b1220"><span style="font-size:18pt;font-weight:bold;color:#0a7d57">DEVIS</span><br><span style="font-size:10pt;color:#0b1220">N° ' || public.esc_html(num) || '</span><br><span style="font-size:9pt;color:#5d6779">' || to_char(now() at time zone 'Europe/Paris', 'DD/MM/YYYY') || ' · valable 30 jours</span></td>'
     || '</tr></table>'
     || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr><td bgcolor="#10b981" style="background-color:#10b981;font-size:3pt;line-height:3pt;height:5px">&nbsp;</td></tr></table>'
     || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:6px"><tr>'
@@ -305,10 +353,14 @@ begin
     || '<td bgcolor="#e3f5ec" style="background-color:#e3f5ec;padding:9px 12px;color:#066446;font-weight:bold;font-size:9pt;text-align:right">MONTANT</td></tr>'
     || lignes || '</table>'
     || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:8px"><tr>'
-    || '<td bgcolor="#0a7d57" style="background-color:#0a7d57;padding:14px 16px;color:#ffffff;font-size:12pt"><strong>Installation à régler (une fois)</strong></td>'
-    || '<td bgcolor="#0a7d57" style="background-color:#0a7d57;padding:14px 16px;color:#ffffff;font-size:14pt;text-align:right;white-space:nowrap"><strong>' || public.montant_fr((d->>'installation_nette')::numeric) || '</strong></td></tr>'
-    || '<tr><td bgcolor="#e3f5ec" style="background-color:#e3f5ec;padding:12px 16px;color:#066446"><strong>Abonnement mensuel</strong><br><span style="font-size:9pt">Suivi, maintenance, point du matin et rapport hebdomadaire inclus</span></td>'
-    || '<td bgcolor="#e3f5ec" style="background-color:#e3f5ec;padding:12px 16px;color:#066446;font-size:12pt;text-align:right;white-space:nowrap"><strong>' || public.montant_fr((d->>'maintenance_mensuelle')::numeric) || ' / mois</strong></td></tr></table>'
+    || '<td bgcolor="#0a7d57" style="background-color:#0a7d57;padding:10px 14px;color:#ffffff;font-size:12pt"><strong>Installation à régler (une fois)</strong></td>'
+    || '<td bgcolor="#0a7d57" style="background-color:#0a7d57;padding:10px 14px;color:#ffffff;font-size:14pt;text-align:right;white-space:nowrap"><strong>' || public.montant_fr((d->>'installation_nette')::numeric) || '</strong></td></tr>'
+    || '<tr><td bgcolor="#e3f5ec" style="background-color:#e3f5ec;padding:9px 14px;color:#066446"><strong>Abonnement mensuel</strong><br><span style="font-size:9pt">Suivi, maintenance, point du matin et rapport hebdomadaire inclus'
+    || case when d ? 'boites' then '<br>' || jsonb_array_length(d->'briques') || case when jsonb_array_length(d->'briques') > 1 then ' blocs, ' else ' bloc, ' end
+         || case when (d->>'boites_en_plus')::int > 0 then (d->>'boites') || ' boîtes mail branchées' else 'jusqu''à ' || (d->>'boites_incluses') || ' boîtes mail branchées' end
+       else '' end
+    || '</span></td>'
+    || '<td bgcolor="#e3f5ec" style="background-color:#e3f5ec;padding:9px 14px;color:#066446;font-size:12pt;text-align:right;white-space:nowrap"><strong>' || public.montant_fr((d->>'maintenance_mensuelle')::numeric) || ' / mois</strong></td></tr></table>'
     || m
     || '<p style="margin:6px 0 2px"><span style="font-size:8pt;font-weight:bold;color:#0a7d57;letter-spacing:1px">PAIEMENT</span><br>Installation réglée par virement : ' || public.montant_fr((d->'paiement'->>'a_la_commande')::numeric)
     || ' à la commande, ' || public.montant_fr((d->'paiement'->>'a_la_mise_en_service')::numeric) || ' à la mise en service. L''abonnement commence à la mise en service.</p>'
@@ -390,13 +442,13 @@ as $$
   select replace(replace(replace(to_char(coalesce(n, 0), 'FM999,999,990.00'), ',', ' '), '.', ','), ',00', '') || ' €'
 $$;
 
-revoke execute on function public.preparer_devis_prospect(uuid, boolean) from public, anon;
+revoke execute on function public.preparer_devis_prospect(uuid, boolean, int) from public, anon;
 revoke execute on function public.valider_devis_prospect(uuid) from public, anon;
 revoke execute on function public.admin_compte_rendu_prospect(uuid, text) from public, anon;
 revoke execute on function public.admin_statut_prospect(uuid, text) from public, anon;
 revoke execute on function public.devis_prospect_mail(uuid) from public, anon, authenticated;
 revoke execute on function public.noter_devis_prospect_envoye(uuid) from public, anon, authenticated;
-grant execute on function public.preparer_devis_prospect(uuid, boolean) to authenticated, service_role;
+grant execute on function public.preparer_devis_prospect(uuid, boolean, int) to authenticated, service_role;
 grant execute on function public.valider_devis_prospect(uuid) to authenticated, service_role;
 grant execute on function public.admin_compte_rendu_prospect(uuid, text) to authenticated, service_role;
 grant execute on function public.admin_statut_prospect(uuid, text) to authenticated, service_role;

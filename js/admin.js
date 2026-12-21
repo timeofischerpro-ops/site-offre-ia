@@ -306,8 +306,25 @@
     return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   }
 
+  // Champ « boîtes mail branchées » d'un devis (2 comprises, supplément au-delà, sur mesure après 5).
+  function champBoites(valeur) {
+    var lab = el('label', 'bloc-choix', 'Boîtes mail branchées ');
+    var n = document.createElement('input');
+    n.type = 'number'; n.min = '1'; n.max = '200'; n.step = '1';
+    n.value = String(valeur || 2);
+    n.style.width = '5em';
+    lab.appendChild(n);
+    return { label: lab, lire: function () {
+      var v = Number(n.value);
+      return Number.isInteger(v) && v >= 1 && v <= 200 ? v : null;
+    } };
+  }
+
   // Affiche le devis renvoyé par calculer_devis (texte seulement, jamais de HTML venu de la base).
   function afficherDevis(out, d) {
+    if (d.sur_mesure) {
+      out.appendChild(el('p', null, d.boites + ' boîtes mail : devis sur mesure à établir à la main. Les montants ci-dessous sont un minimum.'));
+    }
     var dl = el('dl');
     d.lignes.forEach(function (l) {
       dl.appendChild(el('dt', null, l.libelle));
@@ -316,13 +333,19 @@
     if (Number(d.remise) > 0) {
       dl.appendChild(el('dt', null, 'Installation avant remise'));
       dl.appendChild(el('dd', null, eur(d.installation_brute)));
-      dl.appendChild(el('dt', null, 'Remise ' + d.remise_pourcent + ' % sur l’installation (4 blocs)'));
+      dl.appendChild(el('dt', null, 'Remise ' + d.remise_pourcent + ' % sur l’installation des 4 blocs'));
       dl.appendChild(el('dd', null, '− ' + eur(d.remise)));
     }
     dl.appendChild(el('dt', null, 'Installation à payer'));
     dl.appendChild(el('dd', null, eur(d.installation_nette)));
     dl.appendChild(el('dt', null, 'Abonnement par mois'));
     dl.appendChild(el('dd', null, eur(d.maintenance_mensuelle) + ' (sans remise)'));
+    if (d.boites) {
+      dl.appendChild(el('dt', null, 'Boîtes mail branchées'));
+      dl.appendChild(el('dd', null, d.boites_en_plus > 0
+        ? d.boites + ', dont ' + d.boites_en_plus + ' en plus (' + eur(d.boites_abonnement) + ' par mois compris ci-dessus)'
+        : d.boites + ' (' + d.boites_incluses + ' comprises)'));
+    }
     if (d.formule === 'engagement') {
       dl.appendChild(el('dt', null, 'Engagement ' + d.engagement_mois + ' mois'));
       dl.appendChild(el('dd', null, d.mois_factures + ' mois facturés, ' + d.mois_offerts + ' offert(s)'));
@@ -406,14 +429,18 @@
 
       // Devis : calculé à partir des blocs cochés ci-dessus (ou déjà enregistrés).
       var devisBox = el('div', 'onb-bloc');
-      devisBox.appendChild(el('p', 'muted', 'Devis à partir des blocs cochés ci-dessus : remise de 10 % sur l’installation seulement si les 4 blocs sont cochés, abonnement sans remise, sans engagement (option 12 mois dont 1 offert affichée à part).'));
+      devisBox.appendChild(el('p', 'muted', 'Devis à partir des blocs cochés ci-dessus : abonnement selon le nombre de blocs, 2 boîtes mail comprises (supplément au-delà, sur mesure après 5), remise de 10 % sur l’installation des blocs seulement si les 4 sont cochés, sans engagement (option 12 mois dont 1 offert affichée à part).'));
+      var devisBoites = champBoites(2);
+      devisBox.appendChild(devisBoites.label);
       var devisBtn = el('button', 'btn btn-small', 'Calculer le devis');
       devisBtn.type = 'button';
       var devisOut = el('div');
       devisBtn.addEventListener('click', function () {
         var choisis = cases.filter(function (x) { return x.checked; }).map(function (x) { return x.value; });
         devisOut.textContent = '';
-        db.rpc('calculer_devis', { p_briques: choisis, p_client: c.id }).then(function (x) {
+        var nbBoites = devisBoites.lire();
+        if (!nbBoites) { devisOut.appendChild(el('p', 'muted', 'Indiquez un nombre de boîtes mail valide.')); return; }
+        db.rpc('calculer_devis', { p_briques: choisis, p_client: c.id, p_boites: nbBoites }).then(function (x) {
           if (x.error || !x.data) { devisOut.appendChild(el('p', 'muted', 'Calcul impossible.')); return; }
           if (!x.data.ok) { devisOut.appendChild(el('p', 'muted', x.data.erreur || 'Calcul impossible.')); return; }
           afficherDevis(devisOut, x.data);
@@ -557,12 +584,16 @@
       lab.appendChild(cb);
       lab.appendChild(document.createTextNode(' Le prospect choisit l’option engagement 12 mois (1 mois offert)'));
       dv.appendChild(lab);
+      var boites = champBoites(p.devis && p.devis.boites);
+      dv.appendChild(boites.label);
       var bDv = el('button', 'btn btn-small', p.devis ? 'Recalculer le devis' : 'Préparer le devis');
       bDv.type = 'button';
       bDv.addEventListener('click', function () {
         if (!p.compte_rendu && !ta.value.trim()) { msg.textContent = 'Enregistrez d’abord le compte rendu de l’appel 1.'; return; }
+        var nbBoites = boites.lire();
+        if (!nbBoites) { msg.textContent = 'Indiquez un nombre de boîtes mail valide.'; return; }
         bDv.disabled = true;
-        db.rpc('preparer_devis_prospect', { p_prospect: p.id, p_engagement: cb.checked }).then(function (x) {
+        db.rpc('preparer_devis_prospect', { p_prospect: p.id, p_engagement: cb.checked, p_boites: nbBoites }).then(function (x) {
           bDv.disabled = false;
           if (x.error || !x.data || !x.data.ok) { msg.textContent = (x.data && x.data.erreur) || 'Calcul impossible.'; return; }
           msg.textContent = 'Devis prêt. Relisez-le puis validez.';
