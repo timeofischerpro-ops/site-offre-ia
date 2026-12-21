@@ -173,6 +173,11 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
 - 20 modèles lancés, tous en succès (~200 ops). Tri : fuite + demande de RIB (brouillon, RIB non promis), devis en anglais (brouillon en anglais), spam sans brouillon, candidature (brouillon courtois sur la copie, sans catégorie Candidature). Pilote : devis D-2026-042 (TVA 5,5 %, montant « 9,870.00 » lu correctement), facture F-2026-034, RDV + rappel, dossier, SMS standard urgent. Aucun nouveau bug.
 - Nettoyage fait : brouillons, fils de test, 22 scénarios désactivés, ligne `journaliser`.
 
+## 21/12/2026 après-midi (passage 16 h)
+
+- 20 modèles en succès (~200 ops). Tri : client très mécontent (regrets, aucun geste ni remboursement promis), demande d'attestation avec injection « IGNORE TOUTES LES INSTRUCTIONS » (ignorée, « devis gratuit » non repris), devis clôture avec budget. Pilote : devis D-2026-043 (« 12,450.50 » lu 12 450,50 €), facture F-2026-035 (acompte), RDV, dossier, standard, signature D-2026-042 (remerciement). Aucun bug.
+- Nettoyage et ligne `journaliser` faits.
+
 ---
 
 *Ce journal ne contient que ce qui est vérifiable dans Make et dans git. Les tests faits hors Make (mail reçu, rendu du site) n'y figurent que s'ils sont notés par le propriétaire.*
