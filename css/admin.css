@@ -259,6 +259,10 @@ h1, h2, h3 { font-family: var(--font-d); letter-spacing: -.01em; margin: 0; }
 .journal-wrap thead th { position: sticky; top: 0; background: rgba(240, 248, 251, .96); z-index: 1; }
 #journal-body td:first-child { white-space: nowrap; font-weight: 500; color: var(--ink-2); }
 #journal-body td:last-child { text-align: left; }
+#questions-body td { vertical-align: top; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+#questions-body td:first-child { white-space: nowrap; font-weight: 500; color: var(--ink-2); }
+#questions-body td:nth-child(3) { min-width: 200px; font-weight: 600; }
+#questions-body td:nth-child(4) { min-width: 280px; }
 .client-cell { display: flex; align-items: center; gap: 10px; }
 .mini-av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--font-d); color: #fff; background: linear-gradient(145deg, #3cc4ef, #1b8fbf); flex: none; }
 .cat { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(41, 182, 230, .14); color: #0d6f93; }
