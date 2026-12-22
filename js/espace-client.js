@@ -202,6 +202,8 @@
       preparerDevis(r[0].data);
       preparerFormulaires(id, r[0].data);
       preparerEnvoi(id);
+      // Onglet « Fiche de paie » : js/fiche-paie.js s'occupe du reste.
+      window.dispatchEvent(new CustomEvent('espace:pret', { detail: Object.assign({ id: id }, r[0].data) }));
       applyOnboarding(r[0].data);
       renderDonnees(r[0].data);
       renderKpis(d, prefix, mois);
@@ -491,7 +493,7 @@
   }
 
   // Onglets de l'espace client (adresse directe : espace-client.html#devis, #facture, #rendez-vous…).
-  var ONGLETS = ['tableau', 'devis', 'facture', 'signature', 'rendez-vous', 'dossier', 'compte-rendu'];
+  var ONGLETS = ['tableau', 'devis', 'facture', 'signature', 'rendez-vous', 'dossier', 'compte-rendu', 'fiche-paie'];
   function ouvrirOnglet(nom, focus) {
     ONGLETS.forEach(function (n) {
       var actif = n === nom, o = $('o-' + n);

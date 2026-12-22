@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/espace-client.css">
+  <link rel="stylesheet" href="css/fiche-paie.css">
   <link rel="stylesheet" href="css/appli.css">
   <link rel="stylesheet" href="css/bureau-3d.css">
   <link rel="stylesheet" href="css/chatbot.css">
@@ -140,6 +141,7 @@
         <button type="button" role="tab" id="o-rendez-vous" aria-controls="vue-rendez-vous" aria-selected="false" tabindex="-1">Rendez-vous</button>
         <button type="button" role="tab" id="o-dossier" aria-controls="vue-dossier" aria-selected="false" tabindex="-1">Dossier</button>
         <button type="button" role="tab" id="o-compte-rendu" aria-controls="vue-compte-rendu" aria-selected="false" tabindex="-1">Compte rendu</button>
+        <button type="button" role="tab" id="o-fiche-paie" aria-controls="vue-fiche-paie" aria-selected="false" tabindex="-1">Fiche de paie</button>
       </div>
 
       <!-- Onglet « Créer un devis » : l'artisan donne son prix, le devis PDF arrive en brouillon dans son Gmail (supabase/formulaire-devis.sql) -->
@@ -168,6 +170,11 @@
             <button type="button" class="btn" id="devis-autre" hidden>Créer un autre devis</button>
           </div>
         </section>
+      </div>
+
+      <!-- Onglet « Fiche de paie » : questions, calcul et PDF dans le navigateur (js/fiche-paie.js, supabase/fiches-de-paie.sql) -->
+      <div id="vue-fiche-paie" role="tabpanel" aria-labelledby="o-fiche-paie" hidden>
+        <div id="paie"></div>
       </div>
 
       <!-- Autres formulaires : même principe (supabase/formulaires-espace-client.sql, « Formulaires » dans js/espace-client.js) -->
@@ -683,7 +690,7 @@
           <div class="panel-head">
             <h2 id="t-donnees">Mes données</h2>
           </div>
-          <p>Vous pouvez exporter vos données à tout moment. Si vous souhaitez arrêter, demandez la suppression : elle prend effet 7 jours plus tard, et vous pouvez l'annuler d'ici là.</p>
+          <p>Vous pouvez exporter vos données à tout moment. Si vous souhaitez arrêter, demandez la suppression : elle prend effet 7 jours plus tard, et vous pouvez l'annuler d'ici là. Si vous avez fait des fiches de paie, téléchargez leurs PDF avant : un employeur en garde un double 5 ans.</p>
           <div class="onb-actions">
             <button type="button" class="btn" id="export-donnees">Exporter mes données</button>
             <button type="button" class="btn" id="demander-sortie">Demander la suppression</button>
@@ -711,6 +718,7 @@
 
   <script src="js/dashboard.js" defer></script>
   <script src="js/vendor/supabase.js" defer></script>
+  <script src="js/fiche-paie.js" defer></script>
   <script src="js/espace-client.js" defer></script>
   <script src="js/chatbot.js" data-espace="client" defer></script>
   <script src="js/appli.js" defer></script>

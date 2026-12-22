@@ -105,6 +105,7 @@
         <p>Toute demande hors du périmètre du devis fait l'objet d'un avenant ou d'un nouveau devis.</p>
 
         <p><strong>Espace client.</strong> Après le règlement de l'acompte prévu à la commande (voir la section 4), le client reçoit une invitation par email. Il choisit son mot de passe, puis remplit le questionnaire de démarrage : il y accepte les présentes conditions générales et fournit les informations nécessaires à la mise en service. Son tableau de bord s'ouvre à la mise en service de ses automatisations, dont il est informé par email. Il garde son mot de passe confidentiel : toute action réalisée depuis son compte est réputée faite par lui. Il peut réinitialiser son mot de passe par email. L'espace client affiche les données produites par ses automatisations (emails triés, factures, documents, journal d'activité). Il ne permet pas de payer en ligne.</p>
+        <p><strong>Fiches de paie.</strong> Avec le bloc « Facturation en brouillon », l'espace client contient un outil de fiches de paie. Le client répond aux questions, l'outil calcule, et le client établit ainsi lui-même les fiches de ses salariés. Il vérifie chaque fiche, la corrige si besoin et peut la faire contrôler par son comptable ou un autre professionnel avant de la remettre. Il reste seul employeur et seul responsable des fiches remises, des déclarations sociales et des paiements, que l'outil n'effectue pas. L'outil traite les situations courantes, avec les règles publiées pour la période indiquée ; il refuse les cas qu'il ne prend pas en charge. Il ne constitue ni un conseil en droit social ni une prestation d'expertise comptable.</p>
         <p>Le prestataire peut suspendre l'accès en cas d'usage frauduleux ou contraire aux présentes conditions. L'accès prend fin avec le contrat, et les données sont traitées selon la politique de confidentialité. Le prestataire s'efforce d'assurer la disponibilité de l'espace client, sans garantie d'un accès ininterrompu.</p>
 
         <h3 id="cgv-prix">4. Prix et paiement</h3>
@@ -137,7 +138,7 @@
         <p>Ces limitations ne s'appliquent ni en cas de faute lourde ou de dol, ni pour les dommages corporels, ni dans les cas où la loi l'interdit.</p>
 
         <h3 id="cgv-donnees">8. Données personnelles</h3>
-        <p>Lorsque les automatisations traitent des données personnelles pour le compte du client, le prestataire agit en qualité de sous-traitant au sens de l'article 28 du RGPD. Les services Make et Claude, par lesquels passent les automatisations, interviennent comme sous-traitants ultérieurs. Un accord de sous-traitance précise alors les traitements, les mesures de sécurité et les sous-traitants ultérieurs. Les données collectées sur ce site sont traitées selon la <a href="confidentialite.html">politique de confidentialité</a>.</p>
+        <p>Lorsque les automatisations traitent des données personnelles pour le compte du client, le prestataire agit en qualité de sous-traitant au sens de l'article 28 du RGPD. Les services Make et Claude, par lesquels passent les automatisations, interviennent comme sous-traitants ultérieurs. Un accord de sous-traitance précise alors les traitements, les mesures de sécurité et les sous-traitants ultérieurs. Les données des salariés saisies dans l'outil de fiches de paie sont visibles du seul client dans son espace ; elles ne passent ni par Make ni par Claude. Il lui revient d'en informer ses salariés et de garder un double des fiches pendant 5 ans. Les données collectées sur ce site sont traitées selon la <a href="confidentialite.html">politique de confidentialité</a>.</p>
 
         <h3 id="cgv-propriete">9. Propriété et confidentialité</h3>
         <p>Les automatisations et scénarios sont exploités sur les comptes du prestataire, qui en reste titulaire ; le client en a un simple droit d'usage pendant la durée de l'abonnement. Les documents remis au client (mode d'emploi, vidéo) lui sont acquis. Chaque partie garde confidentielles les informations reçues de l'autre partie dans le cadre de la prestation.</p>
@@ -167,6 +168,7 @@
           <li>entreprise : nom, ville, activité, taille de l'équipe et outils utilisés (facultatifs pour les deux derniers) ;</li>
           <li>informations sur votre projet : description de votre besoin, priorité, nombre de devis par semaine, délai souhaité, créneau de l'appel choisi, blocs de service sélectionnés dans le configurateur.</li>
           <li>espace client : adresse email et mot de passe (conservé chiffré, jamais en clair), nom de l'entreprise, et les données produites par vos automatisations (emails triés, factures, documents, journal d'activité) ;</li>
+          <li>fiches de paie, si le client utilise cet outil : identité, emploi, contrat, salaire, heures, absences et taux d'impôt de ses salariés. Le numéro de sécurité sociale et le motif médical d'une absence ne sont pas demandés ;</li>
           <li>chatbot du site et de l'espace client : questions posées et réponses données, avec leur date. Pour limiter les abus, une empreinte de l'adresse IP, différente chaque jour, sert à compter les questions des visiteurs ; l'adresse IP elle-même n'est pas enregistrée dans l'historique.</li>
         </ul>
         <p>Vous êtes invité à ne pas transmettre de données sensibles (santé, opinions, origine, etc.) et à ne pas fournir de données de tiers non nécessaires à votre demande.</p>
@@ -217,6 +219,7 @@
           <li>Anthropic : rédaction et tri de textes par intelligence artificielle, pour les demandes et documents des clients et pour les réponses du chatbot. Le chatbot de l'espace client lui transmet la question et les données de l'espace du client connecté (Anthropic, États-Unis).</li>
         </ul>
         <p>Pour les données des propres clients d'un client de l'espace client, le prestataire agit comme sous-traitant, selon le contrat signé avec ce client.</p>
+        <p>Il en va de même pour les données des salariés saisies dans l'outil de fiches de paie : l'employeur en est responsable. Le calcul se fait dans son navigateur, les fiches sont conservées par Supabase, et elles ne sont transmises ni à Make, ni à Anthropic, ni à Google. Elles ne s'affichent pas dans la vue d'administration de l'éditeur.</p>
 
         <p>Comme tout hébergeur, celui du site peut enregistrer des journaux techniques (adresse IP, date et page demandée) pour assurer la sécurité et le bon fonctionnement du service. Ces journaux ne sont pas utilisés pour mesurer l'audience.</p>
 
@@ -229,6 +232,7 @@
           <li>Client ayant signé un contrat : durée de la relation commerciale, puis les délais légaux de conservation des pièces comptables (10 ans).</li>
           <li>Questionnaire de démarrage et brouillon : conservés avec le compte, puis supprimés avec lui.</li>
           <li>Questions posées au chatbot et réponses : 90 jours, ou jusqu'à la suppression du compte si elle a lieu avant.</li>
+          <li>Fiches de paie et données des salariés : jusqu'à la suppression du compte du client. Avant de partir, il exporte ses fiches, dont il doit garder un double pendant 5 ans.</li>
           <li>Espace client : pendant la durée du contrat, puis suppression du compte et des données d'automatisation dans les 3 mois suivant la fin de la relation. Les factures restent conservées 10 ans.</li>
         </ul>
 

@@ -1,0 +1,60 @@
+/* Onglet « Fiche de paie » de l'espace client (js/fiche-paie.js).
+   Complète css/espace-client.css : mêmes champs, mêmes boutons. */
+#paie { scroll-margin-top: 190px; }
+.ec .paie h1:focus, .ec .paie h2:focus { outline: none; }
+.ec .paie-etape { margin: 0 0 6px; font-weight: 700; color: var(--green-dark); }
+.ec .paie .paie-h2 { margin: 30px 0 10px; }
+.ec .paie-form .paie-groupe { margin: 0 0 14px; padding: 22px 0 0; border-top: 1px solid var(--line-strong); }
+.ec .paie-form .paie-groupe:first-child { border-top: 0; padding-top: 0; }
+.ec .paie-form .paie-groupe > legend { float: left; width: 100%; margin: 0 0 14px; padding: 0; font-size: 1.12rem; color: var(--ink); }
+.ec .paie-form .paie-groupe > legend + * { clear: both; }
+.ec .paie-champ { margin: 0 0 16px; }
+.ec .paie-champ[hidden] { display: none; }
+.ec .paie-champ label { margin: 0; }
+.ec .paie-form .hint, .ec .paie .hint { display: block; font-size: .92rem; font-weight: 400; color: var(--ink-soft); }
+.ec .paie-form p.hint { margin: 0 0 12px; }
+.ec .paie-form input[type=date] { min-height: 50px; }
+.ec .paie .check { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; margin: 0; padding: 10px 0; font-weight: 500; color: var(--ink); }
+.ec .paie .check input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--green-dark); }
+.ec .paie .check input[aria-invalid=true] { outline: 2px solid #b42318; outline-offset: 2px; }
+.ec .paie .paie-aucun { margin: 6px 0 18px; font-weight: 700; }
+.ec .paie-retour { display: block; min-height: 44px; margin-top: 8px; font-weight: 700; }
+.ec .paie-choix { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; }
+.ec .paie > .onb-submit { width: 100%; padding: 14px; border: 0; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.ec .paie-statut { flex: none; padding: 4px 12px; border-radius: 999px; background: var(--marker-tint); color: #5c4300; font-size: .88rem; font-weight: 700; }
+.ec .paie-statut.est-ok { background: #d6f2e4; color: #0b5136; }
+.ec .paie-notes { margin: 0 0 18px; padding-left: 20px; list-style: disc; }
+.ec .paie-notes li { margin: 0 0 8px; }
+
+/* Résultat */
+.ec .paie-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; }
+.ec .paie-chiffres > div { padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, .6); }
+.ec .paie-chiffres dt { font-size: .92rem; color: var(--ink-soft); }
+.ec .paie-chiffres dd { margin: 2px 0 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.ec .paie .devis-info { margin-bottom: 14px; }
+.ec .paie-alertes { margin: 0 0 14px; padding: 16px 18px; border-radius: 14px; background: var(--marker-tint); color: #3c2d00; }
+.ec .paie-alertes h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.ec .paie-alertes ul { margin: 0; padding-left: 18px; list-style: disc; }
+.ec .paie-alertes li { margin: 0 0 6px; }
+.ec .paie-table { margin: 0 0 20px; }
+.ec .paie-table table { width: 100%; border-collapse: collapse; font-size: .96rem; color: var(--ink); }
+.ec .paie-table caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ec .paie-table th, .ec .paie-table td { padding: 9px 6px; border-top: 1px solid var(--line-strong); text-align: left; vertical-align: middle; font-weight: 500; }
+.ec .paie-table thead th { border-top: 0; font-weight: 700; color: var(--ink-soft); }
+.ec .paie-table .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ec .paie-table .total th, .ec .paie-table .total td { font-weight: 700; border-top: 2px solid var(--ink); }
+.ec .paie-table .rubrique th { padding-top: 16px; font-weight: 700; color: var(--green-dark); }
+.ec .paie-table .paie-case { width: 104px; min-height: 44px; margin: 0; padding: 6px 10px; border: 1px solid rgba(14, 27, 38, .28); border-radius: 10px; background: rgba(255, 255, 255, .8); color: var(--ink); font: inherit; font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; }
+.ec .paie-table .paie-case:focus { outline: 3px solid rgba(41, 182, 230, .45); border-color: var(--green-dark); }
+.ec .paie-table .paie-case[aria-invalid=true] { border-color: #b42318; }
+.ec .paie-corrige { display: block; font-style: normal; font-size: .86rem; font-weight: 700; color: #8a4b00; }
+.ec .paie-actions { margin-top: 18px; }
+
+@media (max-width: 560px) {
+  .ec .paie-chiffres { grid-template-columns: minmax(0, 1fr); }
+  .ec .paie-chiffres > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 14px; }
+  .ec .paie-table th, .ec .paie-table td { padding: 8px 3px; }
+  .ec .paie-table th .hint { display: none; }
+  .ec .paie-table .paie-case { width: 82px; padding: 6px; }
+  .ec .paie-choix .btn, .ec .paie-actions .btn { width: 100%; }
+}

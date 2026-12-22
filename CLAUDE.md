@@ -6,7 +6,7 @@ Site vitrine statique (HTML/CSS/JS, GitHub Pages). Pas de backend.
 
 - **Métier** : automatisation IA sur mesure pour artisans et TPE, en micro-entreprise. Le propriétaire installe et documente, le client garde ses outils habituels.
 - **Cible** : artisans et petites entreprises. Un métier d'entrée reste à choisir (non décidé à ce jour).
-- **Offres** (textes du site, à reprendre tels quels) : emails et demandes, devis et relances, suivi et dossiers clients, facturation en brouillon, offre sur mesure. Le point du matin et le rapport hebdomadaire sont inclus dans l'abonnement.
+- **Offres** (textes du site, à reprendre tels quels) : emails et demandes, devis et relances, suivi et dossiers clients, facturation en brouillon (fiches de paie comprises), offre sur mesure. Le point du matin et le rapport hebdomadaire sont inclus dans l'abonnement.
 - **Parcours** : diagnostic offert (appel et rapport écrit) → devis clair avant tout démarrage (installation et abonnement) → virement → invitation à l'espace client → questionnaire → mise en service (formation d'une heure incluse à l'installation) → suivi (point du matin, rapport hebdomadaire, bilan mensuel chiffré).
 - **Principe commercial** : aucun tarif affiché sur le site, tous les montants viennent des devis (table privée `tarifs`). Règle du 21/12/2026 : un abonnement par nombre de blocs (1, 2, 3 ou 4), 2 boîtes mail branchées comprises, supplément par boîte en plus (installation et abonnement), devis sur mesure au-delà de 5 boîtes ; remise de 10 % sur l'installation des blocs seulement si les 4 sont pris. Les étapes sensibles restent validées par le propriétaire.
 - **Prospection** : deux scénarios Make actifs, à ne jamais modifier.
@@ -48,6 +48,12 @@ Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet 
 | `js/bureau-3d.js` | `Scripts du site (js)/Vue 3D du bureau (bureau-3d).js` |
 | `css/bureau-3d.css` | `Mise en forme (css)/Mise en forme de la vue 3D du bureau.css` |
 | `js/vendor/three-bureau.min.js`, `js/vendor/LICENSE-three.txt` | `Scripts du site (js)/Bibliothèque externe/Bibliothèque three.js (vue 3D).js` et `Licence de la bibliothèque three.js.txt` |
+| `css/fiche-paie.css` | `Mise en forme (css)/Mise en forme des fiches de paie.css` |
+| `js/fiche-paie.js` | `Scripts du site (js)/Fiches de paie - questions et corrections (fiche-paie).js` |
+| `js/paie-calcul.js` | `Scripts du site (js)/Fiches de paie - calcul (paie-calcul).js` |
+| `js/paie-pdf.js` | `Scripts du site (js)/Fiches de paie - PDF (paie-pdf).js` |
+| `js/vendor/paie-moteur.min.js`, `js/vendor/LICENSE-paie.txt` | `Scripts du site (js)/Bibliothèque externe/Moteur de paie de l'Urssaf.js` et `Licence du moteur de paie de l'Urssaf.txt` |
+| `js/vendor/pdf.min.js`, `js/vendor/LICENSE-pdf.txt` | `Scripts du site (js)/Bibliothèque externe/Bibliothèque jsPDF.js` et `Licence de la bibliothèque jsPDF.txt` |
 | `js/main.js` | `Scripts du site (js)/Formulaire et réservation (main).js` |
 | `js/espace-client.js` | `Scripts du site (js)/Espace client (espace-client).js` |
 | `js/dashboard.js` | `Scripts du site (js)/Tableau de bord (dashboard).js` |
@@ -69,6 +75,7 @@ Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet 
 | `supabase/suivi-espace-client.sql` | `Base de données (supabase)/Fonctions SQL - boutons de suivi de l'espace client.sql` |
 | `supabase/envoi-automatique.sql` | `Base de données (supabase)/Fonctions SQL - envoi automatique.sql` |
 | `supabase/suppressions-admin.sql` | `Base de données (supabase)/Fonctions SQL - suppressions depuis la vue admin.sql` |
+| `supabase/fiches-de-paie.sql` | `Base de données (supabase)/Fonctions SQL - fiches de paie.sql` |
 | `supabase/liens-acces.sql` | `Base de données (supabase)/Fonctions SQL - liens d'accès à l'espace client.sql` |
 | `supabase/functions/lien-acces/index.ts` | `Base de données (supabase)/Fonctions serveur (Edge)/Lien d'accès/index.ts` |
 | `supabase/chatbot.sql` | `Base de données (supabase)/Fonctions SQL - chatbot.sql` |
@@ -78,7 +85,7 @@ Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet 
 | `supabase/functions/reserver-visio/index.ts` | `Base de données (supabase)/Fonctions serveur (Edge)/Réserver une visio/index.ts` |
 | `.claude/journal-tests.md` | `3 Rapports d'avancement/Journal des tests.md` (dossier Claude, à côté du dossier « 2 Site internet ») |
 
-**Non copiés** : `CLAUDE.md`, `README.md`, `apps-script/`, `.claude/skills/`, `_logos-prototypes/`.
+**Non copiés** : `CLAUDE.md`, `README.md`, `apps-script/`, `.claude/skills/`, `_logos-prototypes/`, `outils/`.
 
 **Jamais dans la copie** : clés d'accès, mots de passe, adresses de webhook (même règle que le `LISEZMOI.md` du dossier Mac).
 
@@ -155,5 +162,9 @@ Rien de secret ici : aucune clé, aucun mot de passe, aucune URL de webhook (ell
 - **Envoi automatique** (demandes du propriétaire du 22/12, `supabase/envoi-automatique.sql`) : **rien n'est automatique par défaut**. Dans le tableau de bord, le client coche des mails parmi 10 types, lit et signe l'« Accord pour l'envoi automatique de mails » (son choix, il accepte qu'il puisse y avoir des fautes ; nom tapé et case cochée), puis le propriétaire valide dans la vue admin (« Envois automatiques »). La base refuse tout type demandé ou actif sans accord signé (contrainte `envois_auto_accord_signe`). Texte signé, date et empreinte gardés dans `accords_envoi`, copie par mail aux deux. Arrêt immédiat des deux côtés ; un nouveau départ ou un plafond relevé demande un nouvel accord. Le texte de l'accord n'a pas été relu par un juriste ; le changer dans `texte_accord_envoi` (et sa date de version).
   - *Trajet Make* : brouillon créé comme d'habitude → `decider_envoi` (« envoyer » ou « garder ») → envoi de CE brouillon → `noter_envoi`. En cas de doute (adresse, montant, plafond, situation changée) ou de panne, le brouillon reste. Restent toujours en brouillon : réponses aux mails, comptes rendus, 3e rappel d'un impayé.
   - *Copies de « test programme »*, inactives hors essais : devis 9358160, facture 9358957, devis signé 9358958, rendez-vous 9358959, dossier 9358961, relances 9350821, rappel de rendez-vous 9359856, pièces 9359857, avis 9359858, impayés 9359859. **Modèles d'origine non modifiés.** Installation : copier ces scénarios, Gmail du client aussi sur le module d'envoi (« drafts/send »), alertes sur celui du propriétaire, puis une ligne par type dans `envois_auto` (statut « eteint »). Sans ligne, la page dit « Pas encore en service ».
+- **Fiches de paie** (demande du propriétaire du 22/12, `supabase/fiches-de-paie.sql`, sans Make) : onglet « Fiche de paie » (`#fiche-paie`) de l'espace client, bloc « Facturation en brouillon », sans changement de prix. Questions (entreprise, salarié, mois) → calcul dans le navigateur (`js/paie-calcul.js`, moteur officiel de l'Urssaf `modele-social`) → chaque cotisation se corrige à la main → le client coche qu'il a vérifié → PDF (`js/paie-pdf.js`, modèle de l'arrêté du 25/02/2016). **Rien n'est envoyé, la vérification revient au client** (son comptable s'il le veut).
+  - *Refuse* au lieu de calculer faux : arrêt maladie, intempéries, fin de contrat, apprenti, forfait jours, avantages en nature, saisie, Alsace-Moselle et outre-mer, 50 salariés et plus, brut au-dessus du plafond de la Sécurité sociale. Ne fait pas la DSN. Signale sans les calculer : minimum conventionnel, contributions CCCA-BTP et intempéries, régularisation annuelle de la réduction générale.
+  - *Taux* : aucun taux Urssaf écrit à la main. L'outil s'arrête à `PERIODE_MAX` (décembre 2026). Pour ouvrir 2027 : attendre la version de `modele-social` qui contient le plafond, le Smic et les taux 2027, `npm install modele-social@…` dans `outils/paie`, ajouter les contrôles 2027 dans `tests.mjs`, `npm test`, changer `PERIODE_MAX`, `npm run construire`. Ne jamais changer `PERIODE_MAX` seul.
+  - *Données des salariés* : tables `paie_entreprise`, `paie_salaries`, `paie_fiches`, lisibles du client seul (**aucune règle admin, ne pas en ajouter**), absentes du journal, de la feuille Google, de Make, du chatbot et de `exporter_client`. Présentes dans `exporter_mes_donnees` : repartir de la version en base si on modifie cette fonction. Pas de numéro de sécurité sociale. Essais avec des salariés inventés seulement.
 - **Chatbots** (demande du propriétaire du 22/12, `supabase/chatbot.sql`, fonction Edge `chatbot`, `js/chatbot.js`) : un général sur l'accueil, un personnalisé dans l'espace client. Ils répondent, **ils ne peuvent rien modifier ni envoyer** : aucun outil n'est donné au modèle (Claude Haiku 5.5, clé dans le secret Supabase `ANTHROPIC_API_KEY`). Le chatbot public ne connaît que le texte `CONNAISSANCES` de la fonction, sans aucun prix : **le mettre à jour quand l'offre ou les conditions changent**, puis redéployer (`AIDE_ESPACE` : idem quand un onglet change). Celui de l'espace client lit `mon_contexte_chatbot()` avec la session du client : son dossier seulement, jamais l'IBAN. Limites : visiteur 20 questions par jour, client 40 ; site 150 par jour, clients 200 ; 1 000 par mois chacun. Historique dans la vue admin (« Questions posées au chatbot »), effacé après 90 jours. Montant de l'abonnement : enregistré par le propriétaire dans la fiche du client (« Calculer le devis », puis « Enregistrer comme abonnement du client »), sinon le chatbot dit qu'il ne l'a pas.
 - **Règles de la page questionnaire** : aucun prix ni montant dans les textes, aucune donnée fictive, jamais de secret dans `espace-client.js` (seule la clé publique « anon » y figure).

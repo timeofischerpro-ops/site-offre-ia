@@ -34,6 +34,10 @@ fonts/                     Funnel Display, Funnel Sans, Caveat (licence OFL)
 img/                       Icônes, image de partage, GIF du mail de mise en service (ne pas renommer)
 ```
 
+## Fiches de paie
+
+Le calcul se fait dans le navigateur (`js/paie-calcul.js`), avec le moteur officiel de l'Urssaf (`modele-social`, licence MIT) regroupé dans `js/vendor/paie-moteur.min.js`. Outils et tests : `outils/paie/` (`npm ci`, `npm test`, `npm run construire`).
+
 ## Supabase
 
 ```
@@ -47,6 +51,7 @@ supabase/alerte-mauvais-payeurs.sql    Alerte « mauvais payeurs » à l'artisan
 supabase/formulaire-devis.sql          Onglet « Devis » de l'espace client
 supabase/formulaires-espace-client.sql Onglets facture, devis signé, rendez-vous, dossier, compte rendu
 supabase/suivi-espace-client.sql       Boutons : facture payée, pièce reçue, dossier terminé
+supabase/fiches-de-paie.sql            Onglet « Fiche de paie » : salariés et fiches, lisibles du client seul
 supabase/functions/                    Fonctions Edge : creneaux-visio, reserver-visio, inviter-client
 ```
 

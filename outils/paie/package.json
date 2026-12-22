@@ -1,0 +1,16 @@
+{
+  "name": "outils-paie",
+  "private": true,
+  "description": "Construit js/vendor/paie-moteur.min.js et js/vendor/pdf.min.js, et teste js/paie-calcul.js",
+  "type": "module",
+  "scripts": {
+    "construire": "node construire.mjs",
+    "test": "node tests.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "jspdf": "4.2.1",
+    "modele-social": "12.0.0",
+    "publicodes": "1.10.4"
+  }
+}
