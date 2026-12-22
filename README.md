@@ -12,13 +12,15 @@ Aucun tarif n'est affiché sur le site : tous les montants viennent des devis.
 index.html                 Accueil : démonstration, blocs, configurateur, comprendre le prix, méthode,
                            garde-fous (dont la garantie du bloc Devis et relances), FAQ, formulaire de demande
 espace-client.html         Espace client : connexion, invitation, mot de passe oublié, questionnaire de démarrage,
-                           tableau de bord, « Mes données » (export, demande de sortie)
+                           tableau de bord, onglets devis, facture, devis signé, rendez-vous, dossier, compte rendu
+                           et fiche de paie, envoi automatique, « Mes données » (export, demande de sortie)
 admin.html                 Vue admin (non liée depuis le site) : clients, invitations, blocs, devis, mise en service, journal
 conditions-generales.html  Conditions générales de prestation (source du PDF documents/conditions-generales-de-prestation.pdf)
 mentions-legales.html      Mentions légales (à compléter à la création de l'entreprise)
 confidentialite.html       Politique de confidentialité
 documents-legaux.html      Les trois documents réunis, à joindre aux devis (doit rester identique aux trois pages)
 404.html                   Page introuvable
+hors-ligne.html            Page affichée par les applis installées sans connexion
 ```
 
 ## Scripts et styles
@@ -28,8 +30,13 @@ js/main.js                 Menu, démonstration, configurateur, formulaire (Form
 js/espace-client.js        Espace client branché sur Supabase (clé publique « anon » seulement)
 js/admin.js                Vue admin
 js/dashboard.js            Graphiques de l'aperçu de l'espace client
-js/vendor/                 Bibliothèque Supabase (licence MIT)
-css/style.css, css/dashboard.css
+js/chatbot.js              Chatbot de l'accueil et de l'espace client (fonction Edge « chatbot »)
+js/fiche-paie.js, js/paie-calcul.js, js/paie-pdf.js  Onglet « Fiche de paie »
+js/bureau-3d.js            Vue 3D du bureau (espace client)
+js/ville-3d.js             Vue 3D de la ville des clients (vue admin)
+js/appli.js, sw-appli.js   Installation de l'espace client et de la vue admin comme applis
+js/vendor/                 Supabase, three.js, moteur de paie de l'Urssaf, jsPDF (licences à côté des fichiers)
+css/                       style.css (site), une feuille par écran ou outil
 fonts/                     Funnel Display, Funnel Sans, Caveat (licence OFL)
 img/                       Icônes, image de partage, GIF du mail de mise en service (ne pas renommer)
 ```
@@ -52,7 +59,15 @@ supabase/formulaire-devis.sql          Onglet « Devis » de l'espace client
 supabase/formulaires-espace-client.sql Onglets facture, devis signé, rendez-vous, dossier, compte rendu
 supabase/suivi-espace-client.sql       Boutons : facture payée, pièce reçue, dossier terminé
 supabase/fiches-de-paie.sql            Onglet « Fiche de paie » : salariés et fiches, lisibles du client seul
-supabase/functions/                    Fonctions Edge : creneaux-visio, reserver-visio, inviter-client
+supabase/envoi-automatique.sql         Envoi automatique au choix du client, après accord signé et validation
+supabase/devis-hors-systeme.sql        Suivi des devis faits avec un autre logiciel
+supabase/signalement-devis-illisible.sql  Mail à l'artisan quand un devis est illisible
+supabase/arret-relances-reponse.sql    Arrêt des relances quand le client répond
+supabase/reponses-et-versions-devis.sql  Réponses signalées à l'artisan, nouvelles versions d'un devis
+supabase/liens-acces.sql               Liens d'invitation et de mot de passe oublié
+supabase/suppressions-admin.sql        Suppression d'un client ou d'un prospect depuis la vue admin
+supabase/chatbot.sql                   Limites, contexte et historique des chatbots
+supabase/functions/                    Fonctions Edge : creneaux-visio, reserver-visio, inviter-client, lien-acces, chatbot
 ```
 
 Ces fichiers ne contiennent qu'une partie des fonctions en production : la base fait foi. Ils ne contiennent ni clé, ni adresse de webhook, ni donnée.
@@ -60,7 +75,7 @@ Les adresses de webhook et l'adresse d'administration sont dans la table privée
 
 ## Automatisations (Make)
 
-Modèles « [Modèle] … », tous inactifs tant qu'il n'y a pas de vrai client : tri des mails, devis et relances, factures, dossiers clients, rendez-vous, point du matin, rapport hebdomadaire, bilan mensuel chiffré (le 1er du mois), standard téléphonique, veille des marchés publics (BOAMP, le lundi), alerte sur les clients qui paient souvent en retard (le lundi, à l'artisan seul) et brouillon de réponse aux avis Google. Le point du matin inclut la trésorerie à 30 jours et les candidatures reçues (accusé de réception automatique, jamais d'entretien fixé sans le client).
+Modèles « [Modèle] … », tous inactifs tant qu'il n'y a pas de vrai client : tri des mails, devis et relances, factures, dossiers clients, rendez-vous, point du matin, rapport hebdomadaire, bilan mensuel chiffré (le 1er du mois), standard téléphonique, veille des marchés publics (BOAMP, le lundi), rappels d'entretien et de contrats, alerte sur les clients qui paient souvent en retard (le lundi, à l'artisan seul) et brouillon de réponse aux avis Google. Le point du matin inclut la trésorerie à 30 jours et les candidatures reçues (accusé de réception automatique, jamais d'entretien fixé sans le client).
 
 Standard téléphonique (inclus dans le bloc « Emails et demandes », téléphone Android uniquement) : après un appel manqué, l'appli MacroDroid envoie depuis le numéro de l'artisan le SMS « Désolé, je ne suis pas disponible. Quelle est votre demande ? ». L'appelant répond par SMS, Claude classe la demande (urgent, devis, à rappeler) et l'artisan reçoit une alerte par mail. Le formulaire Google `apps-script/standard-telephonique.gs` est facultatif.
 
@@ -86,5 +101,5 @@ GitHub Pages publie la branche `claude/epic-ramanujan-zm1tl1`. `main` et cette b
 
 - Mentions légales (LCEN), politique de confidentialité (RGPD, art. 13), conditions générales (art. L. 441-1 du Code de commerce).
 - Cases de consentement non cochées par défaut, champ anti-robots invisible, sans captcha tiers.
-- Aucun cookie de suivi ni outil de mesure d'audience : seule la session de connexion à l'espace client est enregistrée.
+- Aucun cookie de suivi ni outil de mesure d'audience : le site public n'enregistre rien dans le navigateur ; l'espace client garde la session, le choix de masquer le bandeau d'installation et la page hors ligne.
 - Pages légales et espace client en `noindex`.

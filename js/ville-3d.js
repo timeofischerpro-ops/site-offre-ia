@@ -6,7 +6,6 @@
    - Sans WebGL : la liste des clients en boutons, même clic. Aucun montant n'est affiché. */
 
 const section = document.getElementById('ville');
-if (section) init();
 
 const ETATS = {
   en_service: { libelle: 'En service', couleur: 0x3aa6c9, toit: 0x10b981 },
@@ -409,3 +408,6 @@ function creerVille(T, hote, ouvrir, repli) {
   cadrer();
   return { maj: (d) => { construire(d); demander(); } };
 }
+
+// En dernier : si les clients sont déjà chargés, init() s'en sert tout de suite (constantes ci-dessus comprises).
+if (section) init();

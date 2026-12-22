@@ -244,3 +244,16 @@ html:has(body.ec) { background: #0b2f40; }
 .ec .envoi-signe summary::before { content: "▸"; margin-right: 8px; }
 .ec .envoi-signe[open] summary::before { content: "▾"; }
 @media (prefers-reduced-motion: reduce) { .ec .envoi input[role="switch"], .ec .envoi input[role="switch"]::after { transition: none; } }
+
+/* Téléphone : les lignes devis, dossiers, factures et activité passent à la ligne au lieu de sortir du cadre */
+@media (max-width: 760px) {
+  .ec .billing li,
+  .ec .timeline li { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px 12px; }
+  .ec .billing li > span:first-child { flex: 1 1 100%; font-weight: 600; overflow-wrap: anywhere; }
+  .ec .billing .muted { flex: 1 1 100%; }
+  .ec .back-link { white-space: nowrap; }
+}
+@media (max-width: 420px) {
+  /* Pas la place pour les deux liens : « Se déconnecter » reste, le nom de la marque ramène au site */
+  .ec .header-inner:has(#logout:not([hidden])) .back-link:not(#logout) { display: none; }
+}
