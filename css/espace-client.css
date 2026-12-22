@@ -151,6 +151,28 @@ html:has(body.ec) { background: #0b2f40; }
 .ec .roi-results > div { background: rgba(255, 255, 255, .55); border: 1px solid rgba(255, 255, 255, .8); }
 .ec .todo { border-radius: 14px; }
 
+/* Onglets et création de devis */
+.ec .onglets { display: flex; gap: 6px; width: fit-content; max-width: 100%; margin: 0 0 26px; padding: 5px; border-radius: 999px; border: 1px solid var(--ec-glass-line); background: rgba(8, 32, 46, .4); }
+.ec .onglets button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: var(--ec-white); font: inherit; font-weight: 600; cursor: pointer; }
+.ec .onglets button:hover { background: rgba(255, 255, 255, .1); }
+.ec .onglets button[aria-selected=true] { background: #f4fbfd; color: var(--ink); }
+.ec .onglets button:focus-visible { outline: 3px solid #5fd0f2; outline-offset: 2px; }
+.ec .devis { max-width: 720px; padding: 28px; }
+#vue-devis { scroll-margin-top: 190px; }
+.ec .devis-form .hint { color: var(--ink-soft); }
+.ec .devis h1 { margin: 0 0 8px; font-size: 1.6rem; }
+.ec .devis h2 { margin: 0 0 8px; font-size: 1.3rem; }
+.ec .devis-intro { margin: 0 0 22px; color: var(--ink-soft); }
+.ec .devis-form { max-width: none; margin: 0; }
+.ec .devis-form select { display: block; width: 100%; min-height: 50px; margin-top: 6px; padding: 12px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 10px; background: rgba(255, 255, 255, .72); color: var(--ink); font: inherit; font-weight: 400; }
+.ec .devis-form select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(41, 182, 230, .2); outline: none; }
+.ec .devis-form [aria-invalid=true] { border-color: #b42318; }
+.ec .devis-prix { display: grid; grid-template-columns: 3fr 2fr; gap: 0 16px; align-items: start; }
+.ec .devis-total { min-height: 1.6em; margin: 0 0 14px; font-weight: 700; color: var(--ink); }
+.ec .devis-info { margin: 0; padding: 14px 16px; border-radius: 12px; background: rgba(255, 255, 255, .55); color: var(--ink); }
+.ec .devis-suite p { margin: 0 0 18px; }
+.ec .devis-suite .btn { margin: 0 8px 8px 0; }
+
 /* Pied de page discret sur le fond sombre */
 .ec .site-footer { background: transparent; border-top-color: var(--ec-glass-line); color: var(--ec-white-2); }
 .ec .site-footer a, .ec .site-footer p { color: var(--ec-white-2); }
@@ -158,6 +180,11 @@ html:has(body.ec) { background: #0b2f40; }
 
 @media (max-width: 760px) {
   .ec .site-header { inset: 8px 8px auto; }
+  .ec .onglets { width: 100%; }
+  .ec .onglets button { flex: 1; padding: 0 10px; }
+  .ec .devis { padding: 20px; }
+  .ec .devis-prix { grid-template-columns: minmax(0, 1fr); }
+  .ec .devis-suite .btn { width: 100%; margin-right: 0; }
   .ec .dash > .container { padding: 18px; border-radius: 22px; width: calc(100% - 16px); }
 }
 @media (prefers-reduced-motion: reduce) {

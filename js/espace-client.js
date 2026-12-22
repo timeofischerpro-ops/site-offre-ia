@@ -198,6 +198,7 @@
       }
       var d = r.map(function (x) { return x.data || []; });
       renderClient(r[0].data);
+      preparerDevis(r[0].data);
       applyOnboarding(r[0].data);
       renderDonnees(r[0].data);
       renderKpis(d, prefix, mois);
@@ -485,6 +486,157 @@
       ul.appendChild(li);
     });
   }
+
+  // Onglets « Tableau de bord » et « Créer un devis » (adresse directe : espace-client.html#devis).
+  var ONGLETS = ['tableau', 'devis'];
+  function ouvrirOnglet(nom, focus) {
+    ONGLETS.forEach(function (n) {
+      var actif = n === nom, o = $('o-' + n);
+      o.setAttribute('aria-selected', actif ? 'true' : 'false');
+      o.tabIndex = actif ? 0 : -1;
+      $('vue-' + n).hidden = !actif;
+      if (actif && focus) o.focus();
+    });
+    if (window.history.replaceState) window.history.replaceState(null, '', window.location.pathname + (nom === 'devis' ? '#devis' : ''));
+  }
+  $('vue-tableau').setAttribute('role', 'tabpanel');
+  $('vue-tableau').setAttribute('aria-labelledby', 'o-tableau');
+  ONGLETS.forEach(function (n, i) {
+    $('o-' + n).addEventListener('click', function () { ouvrirOnglet(n); });
+    $('o-' + n).addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') ouvrirOnglet(ONGLETS[1 - i], true);
+    });
+  });
+  if (window.location.hash === '#devis') ouvrirOnglet('devis');
+
+  // Création d'un devis : la page envoie les 5 réponses, Make prépare le PDF et le brouillon Gmail.
+  // Le prix et la TVA viennent toujours de l'artisan : rien n'est proposé ni calculé à sa place, sauf le total.
+  var devisForm = $('devis-form');
+  var devisCle = null;   // une clé par devis : toucher deux fois le bouton ne crée pas deux devis
+  var devisSuivi = null;
+
+  function preparerDevis(c) {
+    var franchise = /non applicable|293/i.test((c && c.mention_tva) || '');
+    var liste = devisForm.elements.taux_tva, choisi = liste.value;
+    liste.textContent = '';
+    (franchise ? [['0', 'Sans TVA (art. 293 B)']] : [['', 'À choisir'], ['20', '20 %'], ['10', '10 %'], ['5.5', '5,5 %']]).forEach(function (x) {
+      var o = el('option', null, x[1]);
+      o.value = x[0];
+      liste.appendChild(o);
+    });
+    if (choisi) liste.value = choisi;
+    totalDevis();
+    db.rpc('formulaire_devis_branche').then(function (r) {
+      var ferme = r.data === false;
+      $('devis-ferme').hidden = !ferme;
+      if (ferme) $('devis-intro').hidden = true;
+      if (ferme) devisForm.hidden = true;
+      else if ($('devis-suite').hidden) devisForm.hidden = false;
+    });
+  }
+
+  // « 1 250,50 », « 1250.5 » ou « 1.250 » → nombre ; tout le reste → null.
+  function lirePrix(t) {
+    t = t.replace(/[\s\u00a0\u202f€]/g, '');
+    if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)) t = t.replace(/\./g, '');
+    t = t.replace(',', '.');
+    return /^\d{1,7}(\.\d{1,2})?$/.test(t) && Number(t) > 0 ? Number(t) : null;
+  }
+
+  function totalDevis() {
+    var prix = lirePrix(devisForm.elements.montant_ht.value), taux = devisForm.elements.taux_tva.value;
+    $('devis-total').textContent = prix === null || taux === '' ? ''
+      : taux === '0' ? 'Total du devis : ' + fmtEur.format(prix) + ', sans TVA'
+      : 'Total du devis : ' + fmtEur.format(Math.round(prix * (100 + Number(taux)) + 1e-6) / 100) + ' TTC';
+  }
+  devisForm.addEventListener('input', function (e) {
+    totalDevis();
+    e.target.removeAttribute('aria-invalid');
+    $('devis-erreur').hidden = true;
+  });
+  devisForm.addEventListener('change', totalDevis);
+
+  function erreurDevis(texte, champ) {
+    $('devis-erreur').textContent = texte;
+    $('devis-erreur').hidden = false;
+    var f = champ && devisForm.elements[champ];
+    if (f) { f.setAttribute('aria-invalid', 'true'); f.focus(); }
+  }
+
+  function suiteDevis(titre, texte, fini) {
+    devisForm.hidden = true;
+    $('devis-intro').hidden = true;
+    $('devis-suite').hidden = false;
+    $('devis-suite-titre').textContent = titre;
+    $('devis-suite-texte').textContent = texte;
+    $('devis-gmail').hidden = fini !== 'pret';
+    $('devis-autre').hidden = !fini;
+    $('vue-devis').scrollIntoView({ block: 'nearest' });
+  }
+
+  function montrerFormulaire() {
+    $('devis-suite').hidden = true;
+    $('devis-intro').hidden = false;
+    devisForm.hidden = false;
+  }
+
+  function suivreDevis(id, nom, debut) {
+    db.from('demandes_devis').select('statut,numero').eq('id', id).maybeSingle().then(function (r) {
+      var d = r.data;
+      if (d && d.statut === 'prete') {
+        devisCle = null;
+        suiteDevis('Devis ' + d.numero + ' prêt', 'Il est dans vos brouillons Gmail, avec le PDF joint, adressé à ' + nom + '. Relisez-le, puis cliquez sur «\u00a0Envoyer\u00a0».', 'pret');
+        if (utilisateur) load(utilisateur);
+        return;
+      }
+      if (d && d.statut === 'erreur') {
+        // La clé est gardée : le nouvel essai reprend le même numéro de devis.
+        montrerFormulaire();
+        erreurDevis('Le devis n\'a pas pu être préparé. Rien n\'est parti chez votre client. Vos réponses sont gardées : réessayez dans quelques minutes.');
+        return;
+      }
+      if (Date.now() - debut > 90000) {
+        devisCle = null;
+        suiteDevis('Votre demande est enregistrée', 'La préparation prend plus de temps que prévu. Le devis arrivera dans vos brouillons Gmail : inutile de le refaire. S\'il n\'y est pas dans une heure, écrivez-nous.', 'attente');
+        return;
+      }
+      devisSuivi = setTimeout(function () { suivreDevis(id, nom, debut); }, 3000);
+    });
+  }
+
+  devisForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = devisForm.elements, btn = devisForm.querySelector('.onb-submit');
+    $('devis-erreur').hidden = true;
+    Array.prototype.forEach.call(devisForm.querySelectorAll('[aria-invalid]'), function (n) { n.removeAttribute('aria-invalid'); });
+    var prix = lirePrix(f.montant_ht.value), nom = f.destinataire.value.trim();
+    if (!nom) return erreurDevis('Indiquez le nom de votre client.', 'destinataire');
+    if (!f.email.value.trim() || !f.email.checkValidity()) return erreurDevis('L\'adresse email de votre client n\'est pas valable.', 'email');
+    if (!f.designation.value.trim()) return erreurDevis('Décrivez le travail à faire.', 'designation');
+    if (prix === null) return erreurDevis('Indiquez votre prix hors taxes, par exemple 1250 ou 1250,50.', 'montant_ht');
+    if (f.taux_tva.value === '') return erreurDevis('Choisissez le taux de TVA.', 'taux_tva');
+    devisCle = devisCle || window.crypto.randomUUID();
+    btn.disabled = true;
+    db.rpc('demander_devis', { p_demande: {
+      cle: devisCle, destinataire: nom, email: f.email.value.trim(), designation: f.designation.value.trim(),
+      montant_ht: prix.toFixed(2), taux_tva: f.taux_tva.value
+    } }).then(function (r) {
+      btn.disabled = false;
+      if (r.error || !r.data) return erreurDevis('L\'envoi a échoué. Vérifiez votre connexion et réessayez.');
+      if (!r.data.ok) return erreurDevis(r.data.erreur, r.data.champ);
+      suiteDevis('Préparation du devis…', 'Comptez une dizaine de secondes.', '');
+      suivreDevis(r.data.id, nom, Date.now());
+    });
+  });
+
+  $('devis-autre').addEventListener('click', function () {
+    clearTimeout(devisSuivi);
+    devisCle = null;
+    devisForm.reset();
+    totalDevis();
+    montrerFormulaire();
+    devisForm.elements.destinataire.focus();
+  });
 
   function renderClient(c) {
     var name = (c && c.nom_entreprise) || 'votre entreprise';

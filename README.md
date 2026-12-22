@@ -44,6 +44,7 @@ supabase/bilan-et-standard.sql         Bilan mensuel chiffré et standard télé
 supabase/rappels-entretien.sql         Rappels d'entretien annuel et d'échéances de contrats (bloc Suivi)
 supabase/tresorerie-candidatures-marches-avis.sql  Trésorerie à 30 jours, réponse aux candidatures, veille BOAMP, réponse aux avis Google
 supabase/alerte-mauvais-payeurs.sql    Alerte « mauvais payeurs » à l'artisan (bloc Facturation)
+supabase/formulaire-devis.sql          Onglet « Créer un devis » de l'espace client
 supabase/functions/                    Fonctions Edge : creneaux-visio, reserver-visio, inviter-client
 ```
 

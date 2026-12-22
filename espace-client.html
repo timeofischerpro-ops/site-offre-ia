@@ -131,6 +131,39 @@
         <button type="button" class="link-btn" id="onb-edit">Modifier mes réponses</button>
       </section>
 
+      <div class="onglets" role="tablist" aria-label="Rubriques de votre espace" data-live hidden>
+        <button type="button" role="tab" id="o-tableau" aria-controls="vue-tableau" aria-selected="true">Tableau de bord</button>
+        <button type="button" role="tab" id="o-devis" aria-controls="vue-devis" aria-selected="false" tabindex="-1">Créer un devis</button>
+      </div>
+
+      <!-- Onglet « Créer un devis » : l'artisan donne son prix, le devis PDF arrive en brouillon dans son Gmail (supabase/formulaire-devis.sql) -->
+      <div id="vue-devis" role="tabpanel" aria-labelledby="o-devis" hidden>
+        <section class="panel devis" aria-labelledby="t-devis">
+          <h1 id="t-devis">Créer un devis</h1>
+          <p class="devis-intro" id="devis-intro">Remplissez ces 5 cases. Le devis en PDF arrive dans vos brouillons Gmail. Rien ne part chez votre client sans vous.</p>
+          <p class="devis-info" id="devis-ferme" hidden>La création de devis n'est pas encore en service pour votre entreprise. Nous vous prévenons dès qu'elle l'est.</p>
+          <form class="onb devis-form" id="devis-form" novalidate>
+            <label>Nom de votre client <input name="destinataire" autocomplete="off" maxlength="120" placeholder="Mme Sophie Martin" required></label>
+            <label>Son email <input name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="200" required></label>
+            <label>Travail à faire <span class="hint">Repris tel quel sur le devis. Une ligne par point si besoin.</span><textarea name="designation" rows="5" maxlength="2000" required></textarea></label>
+            <div class="devis-prix">
+              <label>Votre prix hors taxes, en euros <input name="montant_ht" inputmode="decimal" autocomplete="off" maxlength="15" placeholder="1250,50" required></label>
+              <label>TVA <select name="taux_tva" required></select></label>
+            </div>
+            <p class="devis-total" id="devis-total" aria-live="polite"></p>
+            <div class="onb-errors" id="devis-erreur" role="alert" hidden></div>
+            <button type="submit" class="onb-submit">Préparer le devis</button>
+          </form>
+          <div class="devis-suite" id="devis-suite" role="status" hidden>
+            <h2 id="devis-suite-titre"></h2>
+            <p id="devis-suite-texte"></p>
+            <a class="btn btn-primary" id="devis-gmail" href="https://mail.google.com/mail/#drafts" target="_blank" rel="noopener" hidden>Ouvrir mes brouillons Gmail</a>
+            <button type="button" class="btn" id="devis-autre" hidden>Créer un autre devis</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="vue-tableau">
       <section class="dash-head">
         <p class="dash-kicker">Tableau de bord</p>
         <h1 id="greet">Bonjour, Entreprise Exemple.</h1>
@@ -463,6 +496,7 @@
           <p class="onb-save" id="donnees-msg" role="status"></p>
         </section>
 
+      </div>
       </div>
       </div>
     </div>
