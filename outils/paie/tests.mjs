@@ -1,6 +1,7 @@
 // Tests de js/paie-calcul.js sur des salariés inventés.
 // Les valeurs attendues sont recalculées ici à la main, avec les taux 2026
 // publiés par l'Urssaf écrits en clair : elles ne viennent pas du moteur.
+// Contrôle plus large sur des centaines de cas tirés au sort : audit.mjs.
 import Engine from 'publicodes';
 import regles from 'modele-social';
 import { createRequire } from 'node:module';
@@ -28,12 +29,15 @@ const tauxCaisse = 20.70;
 function controle(r, { hs = 0, hsH = 0, mutS, mutE, pvS = 0, pvE = 0, smic = 12.02, heures, majo = 1, at, employeurAutres }) {
   const B = r.brut;
   const ps = c(B * pvS / 100), pe = c(B * pvE / 100);
-  const base = c(B * 0.9825 + mutE + pe - c(hs * 0.9825)), bhs = c(hs * 0.9825);
+  // Ouvrier du bâtiment : 0,60 % des 1,72 % ne sont pas de la prévoyance (notice PRO BTP 2026).
+  const csgPe = c(pe - (pvE === 1.72 ? c(B * 0.006) : 0));
+  const base = c(B * 0.9825 + mutE + csgPe - c(hs * 0.9825)), bhs = c(hs * 0.9825);
   const sal = c(B * 0.069) + c(B * 0.004) + c(B * 0.0401) + mutS + ps + c(base * 0.068) + c(base * 0.029) + c(bhs * 0.097);
   const red = c(hs * 0.1131), net = c(sal - red);
   pres(r.cotisationsNettes, net, 'cotisations salariales', 0.02);
   pres(r.netAvantImpot, c(B - net + r.autres.reduce((s, a) => s + a.montant, 0)), 'net avant impôt', 0.02);
-  pres(r.montantNetSocial, c(B + mutE + pe - net), 'montant net social', 0.02);
+  // Sans la part de l'employeur en 2026 (décret n° 2026-1129 du 2/12/2026, art. 3).
+  pres(r.montantNetSocial, c(B - net), 'montant net social', 0.02);
   pres(r.netImposable, c(B - net + c(base * 0.029) + c(bhs * 0.097) + mutE - hs), 'net imposable', 0.02);
   pres(r.hsExonerees, hs ? c(hs - bhs * 0.068) : 0, 'heures sup exonérées');
   // Réduction générale 2026 : Smic du 1er janvier, moins de 50 salariés.
@@ -133,6 +137,37 @@ test('Toutes les fiches : les lignes tombent juste au centime', () => {
     pres(r.lignes.reduce((t, l) => t + l.sal, 0), r.totalSal, 'somme salarié', 0.001);
     pres(r.brut - r.cotisationsNettes - r.pas, r.netPaye, 'net', 0.001);
   }
+});
+test('ETAM du bâtiment : retraite 4,26 / 5,76 et réduction générale sur 0,3756', () => {
+  // Notice retraite PRO BTP ; art. D241-7 III du code de la sécurité sociale.
+  const r = calc(BAT, { ...EMP, salaire: 18, prev_sal: 0.6, prev_emp: 1.25 }, { mois: '2026-09' });
+  const B = r.brut, S = 12.02 * 151.67;
+  pres(L(r, 'agirc').sal, B * 0.0426, 'salarié'); pres(L(r, 'agirc').emp, B * 0.0576, 'employeur');
+  const co = Math.round((0.02 + 0.3756 * Math.pow(0.5 * (3 * S / B - 1), 1.75)) * 100 / 90 * 1e4) / 1e4;
+  pres(r.rgdu, B * co, 'réduction générale', 0.02);
+});
+test('Forfait social de 8 % : à partir de 11 salariés seulement', () => {
+  // service-public.fr F31532. Ouvrier : base = mutuelle + 1,12 % du brut.
+  assert.equal(L(calc(BAT, OUV, { mois: '2026-09' }), 'forfait_social'), undefined);
+  const r = calc({ ...BAT, effectif: '11 à 19' }, { ...OUV, heures_hebdo: 35 }, { mois: '2026-09' });
+  pres(L(r, 'forfait_social').base, 40 + 2200 * 0.0112, 'base'); pres(L(r, 'forfait_social').emp, (40 + 24.64) * 0.08, 'montant');
+  assert.equal(L(calc({ ...AUT, effectif: '11 à 19' }, { ...EMP, mutuelle_sal: 0, mutuelle_emp: 0 }, { mois: '2026-09' }), 'forfait_social'), undefined);
+});
+test('Part « fin de carrière » des ouvriers : saisie, vide ou à zéro', () => {
+  const s = { ...OUV, heures_hebdo: 35 }, base = (x) => L(calc(BAT, { ...s, ...x }, { mois: '2026-09' }), 'csg_ded').base;
+  pres(base({}), 2200 * 0.9825 + 40 + 24.64, 'par défaut'); pres(base({ prev_ifc: '0,6' }), base({}), 'saisie');
+  pres(base({ prev_ifc: '0' }), 2200 * 0.9825 + 40 + 37.84, 'zéro');
+  assert.ok(calc(BAT, { ...s, prev_emp: 1.5 }, { mois: '2026-09' }).alertes.some((a) => /fin de carrière/.test(a)));
+  assert.ok(calc(BAT, { ...s, prev_ifc: 2 }, { mois: '2026-09' }).refus.length);
+});
+test('Taux neutre : grille de 2025 pour un salaire versé avant le 1er mai 2026', () => {
+  // Loi n° 2026-103, art. 4 : 0 % sous 1 620 € avant le 1er mai, sous 1 635 € après.
+  const t = (mois, date_paiement) => { const r = calc(AUT, { ...EMP, pas_type: 'neutre' }, { mois, date_paiement }, { imposable: { montant: 1625 } }); return r.tauxPas; };
+  assert.equal(t('2026-04', '2026-04-30'), 0.5); assert.equal(t('2026-04', '2026-05-05'), 0); assert.equal(t('2026-01'), 0.5); assert.equal(t('2026-05'), 0);
+});
+test('Salaire de décembre versé en 2027 : signalé', () => {
+  assert.ok(calc(AUT, EMP, { mois: '2026-12', date_paiement: '2027-01-05' }).alertes.some((a) => /2027/.test(a)));
+  assert.ok(!calc(AUT, EMP, { mois: '2026-12', date_paiement: '2026-12-31' }).alertes.some((a) => /2027/.test(a)));
 });
 const refuse = (nom, e, s, m, motif) => test('Refus : ' + nom, () => { const r = calc(e, s, m); assert.ok(r.refus.length && r.refus.some((x) => motif.test(x)), 'refus obtenus : ' + r.refus.join(' | ')); assert.equal(r.netPaye, undefined); });
 refuse('janvier 2027', BAT, OUV, { mois: '2027-01' }, /pas encore/);

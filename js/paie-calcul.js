@@ -2,8 +2,9 @@
 
    Les taux et la réduction générale viennent du moteur officiel de l'Urssaf
    (paquets « modele-social » et « publicodes », licence MIT), fourni par
-   js/vendor/paie-moteur.min.js. Ce fichier ne contient aucun taux Urssaf : il
+   js/vendor/paie-moteur.min.js. Ce fichier
    prépare la situation, relit les lignes, puis calcule les totaux du bulletin.
+   Les rares règles absentes du moteur sont ci-dessous, avec leur source.
 
    Aucun réseau, aucun stockage : une fonction, des nombres. Testé par
    outils/paie/tests.mjs. */
@@ -25,6 +26,21 @@
     etam: { sal: 0.60, emp: 1.25 },
     cadre: { sal: 0, emp: 1.50 }
   };
+
+  // Dans les 1,72 % des ouvriers, 0,60 % ne paie pas la prévoyance mais les
+  // indemnités de fin de carrière et le maintien de salaire : cette part n'entre
+  // pas dans la base de la CSG ni du forfait social (notice PRO BTP 2026 : 1,12 %).
+  var IFC_OUVRIER_BTP = 0.60;
+
+  // ETAM du bâtiment : l'employeur paie 5,76 % de retraite tranche 1 au lieu de
+  // 6,01 % (notice PRO BTP, le moteur l'applique). La réduction générale ne couvre
+  // que les taux payés par l'employeur (art. D241-7, III), donc 0,25 point de moins.
+  var RGDU_ETAM_BTP = 0.0025;
+
+  // Impôt : la grille neutre de 2026 vaut pour les salaires versés à partir du
+  // 1er mai 2026, celle de mai 2025 avant (loi n° 2026-103, art. 4 ; BOFiP du
+  // 7/04/2026). Le moteur l'applique dès janvier.
+  var GRILLE_2026 = '2026-05-01';
 
   var CONVENTIONS_BTP = {
     '1596': 'Bâtiment, ouvriers, entreprises jusqu’à 10 salariés (IDCC 1596)',
@@ -167,6 +183,8 @@
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)) r.push('Choisissez le mois de la fiche.');
     else if (m < PERIODE_MIN) r.push('L’outil ne calcule que les fiches de l’année 2026.');
     else if (m > PERIODE_MAX) r.push('Les taux de ce mois ne sont pas encore dans l’outil. Il est mis à jour dès qu’ils sont publiés : aucune fiche n’est calculée avec d’anciens taux.');
+    if ([ent.taux_atmp, ent.taux_vm, ent.taux_conv, sal.mutuelle_sal, sal.mutuelle_emp, sal.prev_sal, sal.prev_emp, mois.conges_heures, mois.conges_indemnite]
+      .concat((mois.absences || []).map(function (a) { return a.heures; })).some(function (x) { return nb(x) < 0; })) r.push('Un taux, un montant ou des heures sont négatifs : vérifiez vos réponses.');
     if (ent.lieu !== 'metropole') r.push('Alsace-Moselle et outre-mer : les cotisations sont différentes, ce cas n’est pas géré.');
     if (!EFFECTIFS[ent.effectif]) r.push('L’outil est prévu pour les entreprises de moins de 50 salariés : indiquez votre effectif.');
     if (!nb(ent.taux_atmp)) r.push('Indiquez votre taux accidents du travail (AT/MP), notifié par la Carsat.');
@@ -218,7 +236,12 @@
     var p = mois.mois.split('-');
     var mutS = c(nb(sal.mutuelle_sal)), mutE = c(nb(sal.mutuelle_emp));
     var pvS = c(b.brut * nb(sal.prev_sal) / 100), pvE = c(b.brut * nb(sal.prev_emp) / 100);
-    var psc = c(mutE + pvE);
+    var ouvrierBtp = btp && sal.categorie === 'ouvrier';
+    var ifcVide = sal.prev_ifc === undefined || sal.prev_ifc === null || sal.prev_ifc === '';
+    var ifcTaux = !ouvrierBtp ? 0 : !ifcVide ? nb(sal.prev_ifc) : nb(sal.prev_emp) === PREVOYANCE_BTP.ouvrier.emp ? IFC_OUVRIER_BTP : 0;
+    if (ifcTaux < 0 || ifcTaux > nb(sal.prev_emp)) return { refus: ['La part « fin de carrière » ne peut pas dépasser le taux de prévoyance de l’employeur.'], alertes: alertes };
+    if (ouvrierBtp && ifcVide && nb(sal.prev_emp) && !ifcTaux) alertes.push('Prévoyance de l’ouvrier : indiquez dans sa fiche la part « fin de carrière » de votre contrat. Elle n’est pas soumise à la CSG, et sans elle le net est légèrement trop bas.');
+    var psc = c(mutE + pvE - c(b.brut * ifcTaux / 100));
 
     var sit = { 'salarié': 'oui', 'dirigeant': 'non', 'date': '01/' + p[1] + '/' + p[0] };
     sit['entreprise . salariés . effectif'] = EFFECTIFS[ent.effectif] + ' employé';
@@ -247,6 +270,12 @@
       if (n === null || n === undefined || n === false) return 0;
       if (typeof n !== 'number' || !isFinite(n)) throw new Error('Règle illisible : ' + regle);
       return n;
+    }
+
+    if (btp && sal.categorie === 'etam') {
+      var TD = 'exonérations . RGDU . Tdelta';
+      sit[S + 'cotisations . ' + TD] = Math.round((v(TD) - RGDU_ETAM_BTP) * 1e4) / 1e4;
+      moteur.setSituation(sit);
     }
 
     var smicH = v('SMIC . horaire', '');
@@ -310,7 +339,7 @@
     }
     lignes.forEach(corriger);
     if (pvS || pvE || cor.prevoyance) {
-      ligne('prevoyance', 'facultatives', 'Prévoyance : incapacité, invalidité, décès', B, nb(sal.prev_sal), pvS, nb(sal.prev_emp), pvE);
+      ligne('prevoyance', 'facultatives', 'Prévoyance : incapacité, invalidité, décès' + (ifcTaux ? ', et fin de carrière' : ''), B, nb(sal.prev_sal), pvS, nb(sal.prev_emp), pvE);
       corriger(lignes[lignes.length - 1]);
     }
     function L(id) { for (var i = 0; i < lignes.length; i++) if (lignes[i].id === id) return lignes[i]; return { sal: 0, emp: 0 }; }
@@ -318,7 +347,15 @@
     // CSG et CRDS : 98,25 % du brut, plus la mutuelle et la prévoyance payées
     // par l'employeur. La part des heures supplémentaires est à part, car elles
     // ne sont pas imposables.
-    var pscE = c(L('mutuelle').emp + L('prevoyance').emp);
+    var ifc = Math.min(c(B * ifcTaux / 100), L('prevoyance').emp);
+    var pscE = c(L('mutuelle').emp + L('prevoyance').emp - ifc);
+    // Forfait social, dès 11 salariés (service-public.fr, fiche F31532).
+    var tFS = psc ? Math.round(v('forfait social') / psc * 1e4) / 1e2 : 0;
+    if (tFS) {
+      ligne('forfait_social', 'autres', 'Forfait social sur la mutuelle et la prévoyance', pscE, 0, 0, tFS, pscE * tFS / 100, true);
+      var fs = corriger(lignes.pop());
+      lignes.splice(lignes.indexOf(L('statutaire')), 0, fs); // avec les autres charges
+    }
     var part = v('CSG-CRDS . assiette de base . assiette abattue') / B; // 0,9825
     var tD = v('CSG-CRDS . CSG . déductible . taux'), tN = v('CSG-CRDS . CSG . non déductible . taux') + v('CSG-CRDS . CRDS . taux');
     var bHS = c(b.hsEur * part), bCSG = c(B * part + pscE - bHS);
@@ -356,15 +393,16 @@
 
     var fige = {};
     function figer(id, calcule) { var k = cor[id]; if (k && k.montant !== undefined && k.montant !== null && k.montant !== '') { var n = c(nb(k.montant)); if (n !== calcule) { fige[id] = calcule; corr.push(id); return n; } } return calcule; }
-    // Montant net social : brut + part patronale de la mutuelle et de la
-    // prévoyance, moins toutes les cotisations salariales obligatoires ou non.
-    var mns = figer('mns', c(B + pscE - cotNet));
+    // Montant net social : brut moins toutes les cotisations salariales. La part
+    // patronale de la mutuelle et de la prévoyance n'y entre que pour les
+    // ressources perçues à partir du 1er janvier 2027 (décret n° 2026-1129, art. 3).
+    var mns = figer('mns', c(B - cotNet));
     var hsCsg = b.hsEur ? c(b.hsEur - bHS * tD / 100) : 0; // heures sup exonérées, nettes
     var imposable = figer('imposable', c(B - cotNet + L('csg_nd').sal + L('csg_hs').sal + L('mutuelle').emp - b.hsEur));
     var avant = c(B - cotNet + rembours - acompte);
     var tauxPas, neutre = sal.pas_type !== 'personnalise';
     if (neutre) {
-      moteur.setSituation({ 'date': sit.date, 'salarié': 'oui', 'dirigeant': 'non', 'impôt . revenu imposable': imposable + ' €/mois' });
+      moteur.setSituation({ 'date': (mois.date_paiement || mois.mois + '-28') < GRILLE_2026 ? '01/05/2025' : sit.date, 'salarié': 'oui', 'dirigeant': 'non', 'impôt . revenu imposable': imposable + ' €/mois' });
       tauxPas = v('impôt . taux neutre d\'impôt sur le revenu', '');
       var duree = sal.contrat === 'CDD' && sal.entree && sal.fin ? (new Date(sal.fin) - new Date(sal.entree)) / 864e5 : 999;
       if (duree <= 62) refus.push('CDD de deux mois ou moins avec le taux neutre d’impôt : un abattement particulier s’applique, ce cas n’est pas géré.');
@@ -378,7 +416,7 @@
     // --- Points à vérifier ---
     var hsAn = c(nb(mois.cumul_hs) + hsCsg);
     if (hsAn > 7500) refus.push('Le salarié dépasse 7 500 € d’heures supplémentaires exonérées d’impôt dans l’année : ce cas n’est pas géré.');
-    var psTot = c(L('prevoyance').sal + L('prevoyance').emp + L('mutuelle').sal);
+    var psTot = c(L('prevoyance').sal + L('prevoyance').emp - ifc + L('mutuelle').sal);
     if (psTot > 0.05 * pmss + 0.02 * B || pscE > 0.06 * pmss + 0.015 * B) refus.push('La mutuelle et la prévoyance dépassent la limite de déduction : une partie devient imposable, ce cas n’est pas géré.');
     if (mutS + mutE === 0) alertes.push('Aucune mutuelle d’entreprise : elle est obligatoire sauf si le salarié en est dispensé (gardez sa demande écrite).');
     else if (mutE < mutS) alertes.push('L’employeur doit payer au moins la moitié de la mutuelle obligatoire.');
@@ -389,6 +427,7 @@
     } else if (cadre && nb(sal.prev_emp) < 1.5) alertes.push('Cadre : l’employeur doit financer une prévoyance décès d’au moins 1,50 % du salaire jusqu’au plafond.');
     if (rembours) alertes.push('Les remboursements et indemnités sont comptés sans cotisation : c’est vrai seulement dans les limites fixées par l’Urssaf, justificatifs à l’appui.');
     if (rg && p[1] === '12') alertes.push('Décembre : la réduction générale doit être régularisée sur l’année. L’outil calcule chaque mois séparément. Cela ne change que le coût de l’employeur.');
+    if ((mois.date_paiement || '') >= '2027-01-01') alertes.push('Salaire versé en 2027 : le montant net social, la grille du taux neutre et l’année fiscale du cumul imposable peuvent changer. L’outil calcule avec les règles de 2026, faites vérifier cette fiche.');
     if (ent.effectif !== 'moins de 11' && !nb(ent.taux_vm)) alertes.push('À partir de 11 salariés, vérifiez si votre commune applique un versement mobilité.');
     if (refus.length) return { refus: refus, alertes: alertes };
 
@@ -405,7 +444,7 @@
 
   return {
     calculer: calculer, brut: brut, nb: nb, arrondi: c, eur: eur, jour: jour,
-    PERIODE_MIN: PERIODE_MIN, PERIODE_MAX: PERIODE_MAX, PREVOYANCE_BTP: PREVOYANCE_BTP,
+    PERIODE_MIN: PERIODE_MIN, PERIODE_MAX: PERIODE_MAX, PREVOYANCE_BTP: PREVOYANCE_BTP, IFC_OUVRIER_BTP: IFC_OUVRIER_BTP,
     CONVENTIONS_BTP: CONVENTIONS_BTP, CAISSES: CAISSES, EFFECTIFS: EFFECTIFS, CAS_EXCLUS: CAS_EXCLUS, RUBRIQUES: RUBRIQUES
   };
 });
