@@ -231,4 +231,16 @@ html:has(body.ec) { background: #0b2f40; }
 .ec .envoi-plafond { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; padding-top: 14px; border-top: 1px solid rgba(11, 18, 32, .14); color: var(--ink); }
 .ec .envoi-plafond label { font-weight: 600; }
 .ec .envoi-plafond input { width: 110px; min-height: 44px; padding: 0 12px; border: 1px solid rgba(11, 18, 32, .3); border-radius: 12px; background: #fff; font: inherit; font-size: 16px; color: var(--ink); text-align: right; }
+/* Accord à signer : le texte garde ses retours à la ligne */
+.ec .envoi-accord { margin: 14px 0; padding: 4px 16px 16px; border: 2px solid #0b1220; border-radius: 14px; background: #fff; color: var(--ink); }
+.ec .envoi-accord h3:focus { outline: none; }
+.ec .envoi-texte { max-height: 320px; overflow-y: auto; padding: 12px 14px; border: 1px solid rgba(11, 18, 32, .2); border-radius: 10px; background: #fff; color: #0b1220; font-size: .95rem; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.ec .envoi-accord .check { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; cursor: pointer; }
+.ec .envoi-accord .check input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; }
+.ec .envoi-accord label[for] { display: block; margin-bottom: 6px; font-weight: 600; }
+.ec .envoi-accord input[name="nom"] { width: 100%; max-width: 420px; min-height: 44px; padding: 0 12px; border: 1px solid rgba(11, 18, 32, .4); border-radius: 12px; background: #fff; font: inherit; font-size: 16px; color: var(--ink); }
+.ec .envoi-boutons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.ec .envoi-signe summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--ink); }
+.ec .envoi-signe summary::before { content: "▸"; margin-right: 8px; }
+.ec .envoi-signe[open] summary::before { content: "▾"; }
 @media (prefers-reduced-motion: reduce) { .ec .envoi input[role="switch"], .ec .envoi input[role="switch"]::after { transition: none; } }

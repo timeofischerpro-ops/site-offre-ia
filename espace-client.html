@@ -644,9 +644,22 @@
         <!-- Envoi automatique : éteint par défaut, demandé par l'artisan mail par mail, puis validé dans la vue admin (supabase/envoi-automatique.sql) -->
         <section class="panel span-2 suivi envoi" id="envoi" aria-labelledby="t-envoi" hidden>
           <h2 id="t-envoi">Envoi automatique</h2>
-          <p class="devis-intro">Par défaut, rien ne part sans vous : vos mails vous attendent dans vos brouillons Gmail. Si vous nous faites entièrement confiance, demandez que certains partent seuls. Nous validons votre demande avant de l'activer, et vous pouvez l'arrêter à tout moment.</p>
+          <p class="devis-intro">Par défaut, rien ne part sans vous : vos mails vous attendent dans vos brouillons Gmail. Si vous nous faites entièrement confiance, demandez que certains partent seuls. Vous choisissez les mails, vous signez un accord, puis nous validons. Vous pouvez tout arrêter à tout moment.</p>
           <label class="envoi-ligne envoi-tout"><span><strong>Tout demander en envoi automatique</strong><span class="hint" id="envoi-tout-aide">Tous les mails de la liste.</span></span><input type="checkbox" role="switch" id="envoi-tout"></label>
           <ul class="suivi-liste" id="envoi-types"></ul>
+          <!-- Accord à signer : le texte vient de la base (accord_envoi), la signature passe par signer_accord_envoi -->
+          <form class="envoi-accord" id="envoi-accord" novalidate hidden>
+            <h3 id="t-accord" tabindex="-1">Votre accord à signer</h3>
+            <div class="envoi-texte" id="accord-texte" role="document" tabindex="0" aria-labelledby="t-accord"></div>
+            <label class="check"><input type="checkbox" name="accepte"> <span>J'ai lu cet accord. C'est moi qui choisis l'envoi automatique, et j'accepte qu'il puisse y avoir des fautes.</span></label>
+            <label for="accord-nom">Votre prénom et votre nom, pour signer</label>
+            <input id="accord-nom" name="nom" autocomplete="name" maxlength="120">
+            <p class="onb-errors" id="accord-erreur" role="alert" hidden></p>
+            <div class="envoi-boutons">
+              <button type="submit" class="btn btn-primary">Signer et envoyer ma demande</button>
+              <button type="button" class="btn suivi-btn" id="accord-annuler">Annuler</button>
+            </div>
+          </form>
           <p class="onb-errors" id="envoi-erreur" role="alert" hidden></p>
           <p class="onb-save" id="envoi-msg" role="status"></p>
           <form class="envoi-plafond" id="envoi-plafond" novalidate>
@@ -658,6 +671,10 @@
           <div id="envoi-suite" hidden>
             <h3>Derniers envois</h3>
             <ul class="suivi-liste" id="envoi-liste"></ul>
+          </div>
+          <div id="envoi-accords" hidden>
+            <h3>Mes accords signés</h3>
+            <div id="accords-liste"></div>
           </div>
         </section>
 

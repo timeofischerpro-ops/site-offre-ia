@@ -142,7 +142,7 @@
     });
   }
 
-  // Envois automatiques : le client les demande dans son espace, rien ne part seul avant l'accord donné ici.
+  // Envois automatiques : le client signe un accord dans son espace, rien ne part seul avant la validation donnée ici.
   function loadEnvois() {
     db.rpc('admin_envois').then(function (r) {
       if (r.error || !r.data || !r.data.ok) return;
@@ -168,6 +168,16 @@
               + (l.type === 'devis' || l.type === 'facture' ? ' (jusqu\'à ' + eur(l.plafond) + ')' : '')));
             f.appendChild(lab);
             return c;
+          });
+          // L'accord signé, à lire avant de valider (un client peut en avoir signé plusieurs).
+          var vus = {};
+          groupe.forEach(function (l) {
+            if (vus[l.accord.id]) return;
+            vus[l.accord.id] = true;
+            var d = el('details', 'envois-accord');
+            d.appendChild(el('summary', null, 'Accord signé par ' + l.accord.nom + ' le ' + moment(l.accord.signe_le)));
+            d.appendChild(el('div', 'envois-texte', l.accord.texte + '\n\nCompte : ' + (l.accord.email || '') + '\nEmpreinte du texte : ' + l.accord.empreinte));
+            f.appendChild(d);
           });
           var act = el('div', 'tbl-actions');
           (g[0] === 'demande' ? [['Accepter', true], ['Refuser', false]] : [['Arrêter', false]]).forEach(function (b) {

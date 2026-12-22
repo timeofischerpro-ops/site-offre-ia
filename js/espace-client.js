@@ -513,9 +513,10 @@
   });
   if (ONGLETS.indexOf(window.location.hash.slice(1)) > 0) ouvrirOnglet(window.location.hash.slice(1));
 
-  // Envoi automatique (supabase/envoi-automatique.sql). Éteint par défaut. L'artisan le demande mail par mail, nous validons ;
+  // Envoi automatique (supabase/envoi-automatique.sql). Éteint par défaut. L'artisan choisit ses mails et signe un accord, nous validons ;
   // la base revérifie tout juste avant chaque envoi et garde le brouillon au moindre doute.
   var ENVOI = { types: {}, plafond: null };   // types : « eteint », « demande » (à valider) ou « actif »
+  var aSigner = [];   // mails cochés, pas encore demandés : l'accord reste à signer
   function part(t) { return ENVOI.types[t] === 'actif'; }
   var COPIE = 'Vous le retrouvez dans vos messages envoyés.';
   var TYPES_ENVOI = [
@@ -574,6 +575,17 @@
           e.statut === 'envoye' ? ['ok', 'Envoyé'] : e.statut === 'en_cours' ? ['', 'En cours'] : ['warn', 'À relire']);
       });
     });
+    db.from('accords_envoi').select('nom,signe_le,texte').eq('client_id', id).order('signe_le', { ascending: false }).then(function (r) {
+      var rows = r.data || [], box = $('accords-liste');
+      $('envoi-accords').hidden = !rows.length;
+      box.textContent = '';
+      rows.forEach(function (a) {
+        var d = el('details', 'envoi-signe');
+        d.appendChild(el('summary', null, 'Signé par ' + a.nom + ' le ' + fmtMoment.format(new Date(a.signe_le))));
+        d.appendChild(el('div', 'envoi-texte', a.texte));
+        box.appendChild(d);
+      });
+    });
   }
 
   function afficherEnvoi() {
@@ -587,17 +599,18 @@
       c.type = 'checkbox';
       c.setAttribute('role', 'switch');
       c.id = 'envoi-' + t[0];
-      c.checked = pret && ENVOI.types[t[0]] !== 'eteint';
+      var signature = aSigner.indexOf(t[0]) >= 0;
+      c.checked = pret && (signature || ENVOI.types[t[0]] !== 'eteint');
       c.disabled = !pret;
       c.addEventListener('change', function () { reglerEnvoi(t[0], c); });
-      if (c.checked) txt.appendChild(status(part(t[0]) ? ['ok', 'En service'] : ['warn', 'Demandé, à valider par nous']));
+      if (c.checked) txt.appendChild(status(part(t[0]) ? ['ok', 'En service'] : ['warn', signature ? 'Accord à signer' : 'Demandé, à valider par nous']));
       lab.appendChild(txt);
       lab.appendChild(c);
       li.appendChild(lab);
       ul.appendChild(li);
     });
     $('envoi-tout').disabled = !enService.length;
-    $('envoi-tout').checked = enService.length > 0 && enService.every(function (t) { return ENVOI.types[t[0]] !== 'eteint'; });
+    $('envoi-tout').checked = enService.length > 0 && enService.every(function (t) { return ENVOI.types[t[0]] !== 'eteint' || aSigner.indexOf(t[0]) >= 0; });
     $('envoi-tout-aide').textContent = enService.length ? 'Tous les mails de la liste.' : 'Pas encore en service pour votre entreprise.';
     if (document.activeElement !== $('envoi-montant')) $('envoi-montant').value = String(ENVOI.plafond).replace('.', ',');
     // Chaque formulaire dit, avant le clic, si le mail partira tout seul.
@@ -615,25 +628,89 @@
     });
   }
 
+  // Arrêt : immédiat. Demande : rien ne part à la base avant la signature de l'accord.
   function reglerEnvoi(type, caseCochee) {
     var oui = caseCochee.checked, foyer = caseCochee.id;
+    var vises = Object.keys(ENVOI.types).filter(function (t) { return type === 'tout' || t === type; });
     $('envoi-erreur').hidden = true;
+    $('envoi-msg').textContent = '';
+    aSigner = aSigner.filter(function (t) { return vises.indexOf(t) < 0; });
+    if (oui) {
+      aSigner = aSigner.concat(vises.filter(function (t) { return ENVOI.types[t] === 'eteint'; }));
+      return lireAccord(foyer);
+    }
+    if (vises.every(function (t) { return ENVOI.types[t] === 'eteint'; })) return lireAccord(foyer);
     caseCochee.disabled = true;
-    db.rpc('regler_envoi', { p_type: type, p_valeur: oui ? 'oui' : 'non' }).then(function (r) {
+    db.rpc('regler_envoi', { p_type: type, p_valeur: 'non' }).then(function (r) {
       caseCochee.disabled = false;
       if (r.error || !r.data || !r.data.ok) {
-        caseCochee.checked = !oui;
+        caseCochee.checked = true;
         $('envoi-erreur').textContent = (r.data && r.data.erreur) || 'Le réglage n\'a pas été enregistré. Vérifiez votre connexion et réessayez.';
         $('envoi-erreur').hidden = false;
         return;
       }
-      Object.keys(ENVOI.types).forEach(function (t) { if ((type === 'tout' || t === type) && (!oui || ENVOI.types[t] === 'eteint')) ENVOI.types[t] = oui ? 'demande' : 'eteint'; });
-      afficherEnvoi();
-      $(foyer).focus();
-      $('envoi-msg').textContent = oui ? 'Demande envoyée. Nous la validons, puis nous vous prévenons par mail. D\'ici là, rien ne change : vos mails restent en brouillon.' : 'Arrêté. Vos prochains mails vous attendront dans vos brouillons Gmail.';
+      vises.forEach(function (t) { ENVOI.types[t] = 'eteint'; });
+      lireAccord(foyer, 'Arrêté. Vos prochains mails vous attendront dans vos brouillons Gmail.');
     });
   }
   $('envoi-tout').addEventListener('change', function () { reglerEnvoi('tout', this); });
+
+  // Accord à signer pour les mails cochés. Le texte est écrit par la base ; toute nouvelle liste demande une nouvelle lecture.
+  var accordForm = $('envoi-accord'), accordEmpreinte = null, accordTour = 0;
+  function lireAccord(foyer, message) {
+    var tour = ++accordTour;
+    accordEmpreinte = null;
+    accordForm.elements.accepte.checked = false;
+    $('accord-erreur').hidden = true;
+    accordForm.hidden = true;
+    afficherEnvoi();
+    if (foyer) $(foyer).focus();
+    if (message) $('envoi-msg').textContent = message;
+    if (!aSigner.length) return;
+    db.rpc('accord_envoi', { p_types: aSigner }).then(function (r) {
+      if (tour !== accordTour) return;
+      if (r.error || !r.data || !r.data.ok) {
+        aSigner = [];
+        afficherEnvoi();
+        $('envoi-erreur').textContent = (r.data && r.data.erreur) || 'L\'accord ne s\'est pas affiché. Vérifiez votre connexion et réessayez.';
+        $('envoi-erreur').hidden = false;
+        return;
+      }
+      accordEmpreinte = r.data.empreinte;
+      $('accord-texte').textContent = r.data.texte;
+      $('accord-texte').scrollTop = 0;
+      accordForm.hidden = false;
+      $('envoi-msg').textContent = (message ? message + ' ' : '') + 'Lisez et signez l\'accord ci-dessus pour envoyer votre demande.';
+    });
+  }
+  $('accord-annuler').addEventListener('click', function () {
+    aSigner = [];
+    lireAccord('envoi-tout');
+    $('envoi-msg').textContent = 'Annulé. Rien n\'a été demandé.';
+  });
+  accordForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var bouton = accordForm.querySelector('[type="submit"]');
+    if (!accordEmpreinte || bouton.disabled) return;
+    $('accord-erreur').hidden = true;
+    bouton.disabled = true;
+    db.rpc('signer_accord_envoi', { p_types: aSigner, p_nom: accordForm.elements.nom.value, p_accepte: accordForm.elements.accepte.checked, p_empreinte: accordEmpreinte }).then(function (r) {
+      bouton.disabled = false;
+      if (r.error || !r.data || !r.data.ok) {
+        $('accord-erreur').textContent = (r.data && r.data.erreur) || 'La signature n\'a pas été enregistrée. Vérifiez votre connexion et réessayez.';
+        $('accord-erreur').hidden = false;
+        var champ = r.data && r.data.champ && accordForm.elements[r.data.champ];
+        if (champ) champ.focus();
+        return;
+      }
+      aSigner.forEach(function (t) { ENVOI.types[t] = 'demande'; });
+      aSigner = [];
+      accordForm.elements.nom.value = '';
+      lireAccord('envoi-tout');
+      $('envoi-msg').textContent = 'Accord signé, demande envoyée. Une copie arrive par mail. Nous validons, puis nous vous prévenons. D\'ici là, vos mails restent en brouillon.';
+      if (utilisateur) preparerEnvoi(utilisateur.id);
+    });
+  });
 
   $('envoi-plafond').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -646,8 +723,14 @@
         champ.focus();
         return;
       }
-      $('envoi-msg').textContent = 'Montant enregistré.' + (lirePrix(champ.value) > Number(ENVOI.plafond) && (part('devis') || part('facture')) ? ' Il est plus élevé qu\'avant : nous validons à nouveau vos devis et factures. D\'ici là, ils restent en brouillon.' : '');
-      if (utilisateur) preparerEnvoi(utilisateur.id);
+      // Montant relevé : l'accord signé ne le couvre plus. Un accord déjà affiché est relu avec le nouveau montant.
+      var refaire = r.data.a_signer || [];
+      refaire.forEach(function (t) { ENVOI.types[t] = 'eteint'; });
+      aSigner = aSigner.concat(refaire.filter(function (t) { return aSigner.indexOf(t) < 0; }));
+      db.rpc('reglages_envoi').then(function (x) {
+        if (!x.error && x.data) ENVOI = x.data;
+        lireAccord('envoi-montant', 'Montant enregistré.' + (refaire.length ? ' Il est plus élevé que dans votre accord : d\'ici le nouvel accord, vos devis et factures restent en brouillon.' : ''));
+      });
     });
   });
 

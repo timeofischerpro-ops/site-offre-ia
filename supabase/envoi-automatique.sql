@@ -1,8 +1,8 @@
 -- Envoi automatique : l'artisan peut laisser partir seuls certains mails, type par type (tableau de bord de l'espace client).
--- Appliqué sur le projet Supabase (migration « envoi_automatique », 22/12/2026).
+-- Appliqué sur le projet Supabase (migrations « envoi_automatique » et « accord_envoi_automatique », 22/12/2026).
 --
--- Double accord : par défaut, rien n'est automatique. L'artisan le demande (statut « demande »), le propriétaire
--- valide dans la vue admin (statut « actif »). Tant que les deux n'ont pas dit oui, tout reste en brouillon.
+-- Double accord : par défaut, rien n'est automatique. L'artisan choisit ses mails et signe un accord écrit (statut
+-- « demande »), le propriétaire valide dans la vue admin (statut « actif »). Sans l'un des deux, tout reste en brouillon.
 -- L'arrêt, lui, est immédiat et se fait d'un seul côté, l'un ou l'autre.
 -- Trajet dans Make : brouillon Gmail créé comme d'habitude → decider_envoi() → envoi de CE brouillon → noter_envoi().
 -- En cas de doute ou de panne, le brouillon est donc toujours là, à relire.
@@ -45,6 +45,32 @@ drop policy if exists "Le client lit ses envois" on public.envois;
 create policy "Le client lit ses envois" on public.envois
   for select to authenticated using (client_id = (select auth.uid()));
 
+-- Accords signés par l'artisan : c'est lui qui choisit l'envoi automatique et il accepte qu'il puisse y avoir des fautes.
+-- Le texte signé est gardé mot pour mot, avec son empreinte. Rien ne le modifie ensuite.
+create table if not exists public.accords_envoi (
+  id bigint generated always as identity primary key,
+  client_id uuid not null references public.clients (id) on delete cascade,
+  types text[] not null,
+  plafond numeric not null,
+  nom text not null,
+  email text,                   -- compte connecté au moment de la signature
+  texte text not null,
+  empreinte text not null,
+  signe_le timestamptz not null default now()
+);
+create index if not exists accords_envoi_client on public.accords_envoi (client_id, signe_le desc);
+alter table public.accords_envoi enable row level security;
+drop policy if exists "Le client lit ses accords" on public.accords_envoi;
+create policy "Le client lit ses accords" on public.accords_envoi
+  for select to authenticated using (client_id = (select auth.uid()));
+
+-- Garantie dans la base : aucun type demandé ou actif sans accord signé. Un arrêt efface le lien, il faut signer à nouveau.
+alter table public.envois_auto add column if not exists accord_id bigint references public.accords_envoi (id) on delete cascade;
+create index if not exists envois_auto_accord on public.envois_auto (accord_id);
+update public.envois_auto set statut = 'eteint', demande_le = null, valide_le = null where statut <> 'eteint' and accord_id is null;
+alter table public.envois_auto drop constraint if exists envois_auto_accord_signe;
+alter table public.envois_auto add constraint envois_auto_accord_signe check (statut = 'eteint' or accord_id is not null);
+
 -- Réglages affichés dans le tableau de bord.
 create or replace function public.reglages_envoi()
 returns json
@@ -81,8 +107,114 @@ as $$
   from unnest(p_types) t;
 $$;
 
--- Demande ou arrêt par l'artisan. p_type : un type, « tout » (tous les types en service) ou « plafond » (p_valeur = montant).
--- Sinon p_valeur = 'oui' (demande, à valider par le propriétaire) ou 'non' (arrêt immédiat).
+-- Texte de l'accord, écrit par la base : la page l'affiche tel quel et ne peut pas le changer.
+create or replace function public.texte_accord_envoi(p_entreprise text, p_plafond numeric, p_types text[])
+returns text
+language sql
+stable
+set search_path = ''
+as $$
+  select 'Accord pour l''envoi automatique de mails' || E'\n'
+    || 'Version du 22/12/2026. Entre ' || p_entreprise || ' (le client) et Timéo Fischer (le prestataire).' || E'\n\n'
+    || '1. Mon choix' || E'\n'
+    || 'Par défaut, mes mails restent en brouillon et je les relis avant de les envoyer. C''est moi qui choisis que les mails ci-dessous partent seuls, sans ma relecture. Cette option n''est pas obligatoire : le service fonctionne aussi sans elle.' || E'\n\n'
+    || '2. Les mails concernés' || E'\n'
+    || (select string_agg('- ' || upper(left(n, 1)) || substr(n, 2), E'\n' order by o)
+          from (select public.nom_envoi(t) || case when t in ('devis', 'facture') then ', jusqu''à ' || public.eur(p_plafond) || ' TTC (au-dessus, je relis)' when t = 'impaye' then ', les 2 premiers rappels' else '' end n,
+                       array_position(array['devis', 'relance_devis', 'signature', 'rendez_vous', 'rappel_rdv', 'facture', 'impaye', 'dossier', 'pieces', 'avis'], t) o
+                  from unnest(p_types) t) x) || E'\n'
+    || 'Tous les autres mails restent en brouillon.' || E'\n\n'
+    || '3. Ce que j''accepte' || E'\n'
+    || 'Ces mails sont préparés automatiquement, à partir des informations de mon espace et de ma messagerie. Il peut y avoir des fautes ou des erreurs, par exemple dans le texte, un nom, une adresse, une date ou un montant. Je l''accepte. Je sais qu''un mail parti ne peut pas être repris.' || E'\n'
+    || 'Ces mails partent en mon nom. Je reste responsable de mes devis, de mes factures et de mes échanges avec mes clients. Si un mail contient une erreur, je la corrige auprès de mon client et je préviens le prestataire.' || E'\n\n'
+    || '4. Ce que je fais de mon côté' || E'\n'
+    || 'Je vérifie ce que je saisis, je tiens mes informations à jour (adresses, prix, factures payées) et je regarde régulièrement mes messages envoyés.' || E'\n\n'
+    || '5. Mise en service et arrêt' || E'\n'
+    || 'Rien ne part seul tant que le prestataire n''a pas validé ma demande. Je peux tout arrêter à tout moment dans mon espace client, avec effet immédiat. Le prestataire peut aussi refuser ou arrêter l''envoi automatique : mes mails restent alors en brouillon.' || E'\n\n'
+    || '6. Les conditions générales' || E'\n'
+    || 'Pour les mails de la liste, cet accord remplace ma validation avant envoi. Pour tout le reste, les conditions générales de prestation s''appliquent, y compris l''article 7 sur la responsabilité. Cet accord n''écarte pas la responsabilité du prestataire en cas de faute lourde ou de dol, ni dans les cas où la loi l''interdit.' || E'\n\n'
+    || 'En signant, je confirme que j''ai le droit d''engager ' || p_entreprise || '.';
+$$;
+
+-- Types demandés, sans doublon, seulement s'ils sont tous en service et pas déjà demandés. Sinon null.
+create or replace function public.types_a_signer(p_client uuid, p_types text[])
+returns text[]
+language sql
+stable
+set search_path = ''
+as $$
+  select case when count(*) > 0 and count(*) = (select count(distinct t) from unnest(p_types) t) then array_agg(e.type order by e.type) end
+    from public.envois_auto e where e.client_id = p_client and e.type = any(p_types) and e.statut = 'eteint';
+$$;
+
+-- Accord à lire avant de signer.
+create or replace function public.accord_envoi(p_types text[])
+returns json
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare c public.clients%rowtype; v_types text[]; v_texte text;
+begin
+  select * into c from public.clients where id = auth.uid();
+  if not found then return public.demande_refusee(null, 'Connexion requise.'); end if;
+  v_types := public.types_a_signer(c.id, p_types);
+  if v_types is null then return public.demande_refusee(null, 'Cette liste n''est plus à jour. Rechargez la page et choisissez à nouveau.'); end if;
+  v_texte := public.texte_accord_envoi(c.nom_entreprise, c.envoi_plafond, v_types);
+  return json_build_object('ok', true, 'texte', v_texte, 'empreinte', encode(sha256(convert_to(v_texte, 'UTF8')), 'hex'));
+end $$;
+
+-- Signature : nom tapé et case cochée, depuis le compte connecté. La base réécrit le texte et refuse s'il a changé depuis la lecture.
+create or replace function public.signer_accord_envoi(p_types text[], p_nom text, p_accepte boolean, p_empreinte text)
+returns json
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  c public.clients%rowtype; v_types text[]; v_texte text; v_empreinte text; v_id bigint; v_admin text; v_email text; v_quand text; v_html text;
+  v_nom text := regexp_replace(trim(coalesce(p_nom, '')), '\s+', ' ', 'g');
+begin
+  select * into c from public.clients where id = auth.uid() for update;
+  if not found then return public.demande_refusee(null, 'Connexion requise.'); end if;
+  if length(v_nom) not between 3 and 120 or v_nom !~ '[[:alpha:]].*\s.*[[:alpha:]]' then return public.demande_refusee('nom', 'Tapez votre prénom et votre nom pour signer.'); end if;
+  if p_accepte is not true then return public.demande_refusee('accepte', 'Cochez la case pour confirmer votre choix.'); end if;
+  v_types := public.types_a_signer(c.id, p_types);
+  if v_types is not null then
+    v_texte := public.texte_accord_envoi(c.nom_entreprise, c.envoi_plafond, v_types);
+    v_empreinte := encode(sha256(convert_to(v_texte, 'UTF8')), 'hex');
+  end if;
+  if v_empreinte is null or v_empreinte is distinct from p_empreinte then
+    return public.demande_refusee(null, 'L''accord a changé depuis que vous l''avez ouvert. Rechargez la page et relisez-le avant de signer.');
+  end if;
+
+  select email into v_email from auth.users where id = c.id;
+  insert into public.accords_envoi (client_id, types, plafond, nom, email, texte, empreinte)
+  values (c.id, v_types, c.envoi_plafond, v_nom, v_email, v_texte, v_empreinte) returning id into v_id;
+  update public.envois_auto set statut = 'demande', demande_le = now(), valide_le = null, accord_id = v_id
+   where client_id = c.id and type = any(v_types);
+
+  insert into public.activite (client_id, texte) values (c.id, left('Accord signé, envoi automatique demandé : ' || public.noms_envoi(v_types), 400));
+  perform public.journaliser('Réglage', c.id, 'Accord d''envoi automatique signé par le client, à valider : ' || public.noms_envoi(v_types));
+
+  v_quand := to_char(now() at time zone 'Europe/Paris', 'DD/MM/YYYY à HH24:MI');
+  v_html := '<p style="margin:0 0 12px;padding:14px 16px;border:1px solid #d5dbe3;border-radius:8px">' || replace(public.esc_html(v_texte), E'\n', '<br>')
+    || '<br><br><strong>Signé en ligne par ' || public.esc_html(v_nom) || ' le ' || v_quand || '</strong><br>Compte : ' || public.esc_html(coalesce(v_email, ''))
+    || '<br><span style="font-size:11px;word-break:break-all">Empreinte du texte : ' || v_empreinte || '</span></p>';
+  perform public.mail_client_envoye(c.id, 'Votre accord pour l''envoi automatique', public.mail_interne('Votre accord pour l''envoi automatique',
+    '<p style="margin:0 0 12px">Voici la copie de l''accord que vous venez de signer. Rien ne part encore seul : nous validons d''abord votre demande, puis nous vous prévenons. Vous n''êtes pas à l''origine de cette signature ? Répondez à ce mail.</p>' || v_html));
+  select valeur into v_admin from public.reglages_internes where cle = 'email_admin';
+  if v_admin is not null then
+    perform public.envoyer_mail(v_admin, 'Envoi automatique à valider : ' || left(c.nom_entreprise, 80),
+      '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px"><p>Le client <b>' || public.esc_html(c.nom_entreprise) || '</b> a signé l''accord et demande l''envoi automatique.<br>'
+      || 'Rien ne part seul tant que vous n''avez pas accepté : <a href="https://timeofischerpro-ops.github.io/site-offre-ia/admin.html#t-envois">ouvrir la vue admin</a>.</p>' || v_html || '</div>');
+  end if;
+  return json_build_object('ok', true);
+end $$;
+
+-- Arrêt par l'artisan. p_type : un type, « tout » ou « plafond » (p_valeur = montant). Sinon p_valeur = 'non' (arrêt immédiat).
+-- La demande, elle, passe toujours par signer_accord_envoi().
 create or replace function public.regler_envoi(p_type text, p_valeur text)
 returns json
 language plpgsql
@@ -91,13 +223,11 @@ set search_path = ''
 as $$
 declare
   v_client uuid := auth.uid(); c public.clients%rowtype;
-  v_montant numeric; v_types text[]; v_recent boolean; v_admin text;
+  v_montant numeric; v_types text[];
 begin
   if v_client is null then return public.demande_refusee(null, 'Connexion requise.'); end if;
   select * into c from public.clients where id = v_client for update;
   if not found then return public.demande_refusee(null, 'Compte non initialisé.'); end if;
-  -- Un seul mail au propriétaire quand l'artisan coche plusieurs lignes à la suite.
-  v_recent := exists (select 1 from public.envois_auto where client_id = v_client and statut = 'demande' and demande_le > now() - interval '15 minutes');
 
   if p_type = 'plafond' then
     v_montant := round(public.nombre_depuis_texte(p_valeur), 2);
@@ -107,43 +237,29 @@ begin
     if v_montant = c.envoi_plafond then return json_build_object('ok', true); end if;
     update public.clients set envoi_plafond = v_montant where id = v_client;
     insert into public.activite (client_id, texte) values (v_client, 'Envoi automatique : devis et factures relus au-dessus de ' || public.eur(v_montant));
-    -- Plafond relevé : plus de documents partiraient seuls, le propriétaire valide à nouveau.
-    if v_montant > c.envoi_plafond then
-      with m as (update public.envois_auto set statut = 'demande', demande_le = now(), valide_le = null
-        where client_id = v_client and type in ('devis', 'facture') and statut = 'actif' returning type)
-      select array_agg(type) into v_types from m;
-    end if;
-  else
-    if p_valeur is null or p_valeur not in ('oui', 'non') then return public.demande_refusee(null, 'Réglage inconnu.'); end if;
-    if not exists (select 1 from public.envois_auto where client_id = v_client and p_type in (type, 'tout')) then
-      return public.demande_refusee(null, 'L''envoi automatique n''est pas encore en service pour ce type de mail.');
-    end if;
-    if p_valeur = 'non' then
-      with m as (update public.envois_auto set statut = 'eteint', demande_le = null, valide_le = null
-        where client_id = v_client and p_type in (type, 'tout') and statut <> 'eteint' returning type)
-      select array_agg(type) into v_types from m;
-      if v_types is not null then
-        insert into public.activite (client_id, texte) values (v_client, left('Envoi automatique arrêté : ' || public.noms_envoi(v_types), 400));
-        perform public.journaliser('Réglage', v_client, 'Envoi automatique arrêté par le client : ' || public.noms_envoi(v_types));
-      end if;
-      return json_build_object('ok', true);
-    end if;
-    with m as (update public.envois_auto set statut = 'demande', demande_le = now(), valide_le = null
-      where client_id = v_client and p_type in (type, 'tout') and statut = 'eteint' returning type)
+    -- Plafond au-dessus de celui de l'accord : l'accord ne couvre plus ces montants, il faut signer à nouveau.
+    with m as (update public.envois_auto e set statut = 'eteint', demande_le = null, valide_le = null, accord_id = null
+      from public.accords_envoi a
+      where e.client_id = v_client and e.type in ('devis', 'facture') and a.id = e.accord_id and a.plafond < v_montant returning e.type)
     select array_agg(type) into v_types from m;
+    if v_types is not null then
+      insert into public.activite (client_id, texte) values (v_client, 'Envoi automatique arrêté, accord à signer à nouveau : ' || public.noms_envoi(v_types));
+      perform public.journaliser('Réglage', v_client, 'Montant relevé par le client, envoi automatique arrêté jusqu''au nouvel accord : ' || public.noms_envoi(v_types));
+    end if;
+    return json_build_object('ok', true, 'a_signer', coalesce(v_types, '{}'));
   end if;
 
+  if p_valeur = 'oui' then return public.demande_refusee(null, 'Lisez et signez l''accord pour demander l''envoi automatique.'); end if;
+  if p_valeur is distinct from 'non' then return public.demande_refusee(null, 'Réglage inconnu.'); end if;
+  if not exists (select 1 from public.envois_auto where client_id = v_client and p_type in (type, 'tout')) then
+    return public.demande_refusee(null, 'L''envoi automatique n''est pas encore en service pour ce type de mail.');
+  end if;
+  with m as (update public.envois_auto set statut = 'eteint', demande_le = null, valide_le = null, accord_id = null
+    where client_id = v_client and p_type in (type, 'tout') and statut <> 'eteint' returning type)
+  select array_agg(type) into v_types from m;
   if v_types is not null then
-    insert into public.activite (client_id, texte) values (v_client, left('Envoi automatique demandé : ' || public.noms_envoi(v_types), 400));
-    perform public.journaliser('Réglage', v_client, 'Envoi automatique demandé par le client, à valider : ' || public.noms_envoi(v_types));
-    if not v_recent then
-      select valeur into v_admin from public.reglages_internes where cle = 'email_admin';
-      if v_admin is not null then
-        perform public.envoyer_mail(v_admin, 'Envoi automatique à valider : ' || left(c.nom_entreprise, 80),
-          '<p style="font-family:Arial,Helvetica,sans-serif;font-size:15px">Le client <b>' || public.esc_html(c.nom_entreprise) || '</b> demande l''envoi automatique : '
-          || public.esc_html(public.noms_envoi(v_types)) || '.<br>Rien ne part seul tant que vous n''avez pas accepté : <a href="https://timeofischerpro-ops.github.io/site-offre-ia/admin.html#t-envois">ouvrir la vue admin</a>.</p>');
-      end if;
-    end if;
+    insert into public.activite (client_id, texte) values (v_client, left('Envoi automatique arrêté : ' || public.noms_envoi(v_types), 400));
+    perform public.journaliser('Réglage', v_client, 'Envoi automatique arrêté par le client : ' || public.noms_envoi(v_types));
   end if;
   return json_build_object('ok', true);
 end $$;
@@ -160,8 +276,9 @@ begin
   if not public.est_admin() then return json_build_object('ok', false, 'erreur', 'Accès refusé.'); end if;
   return json_build_object('ok', true, 'lignes', coalesce((
     select json_agg(json_build_object('client_id', c.id, 'nom', c.nom_entreprise, 'type', e.type, 'libelle', public.nom_envoi(e.type),
-             'statut', e.statut, 'demande_le', e.demande_le, 'plafond', c.envoi_plafond) order by c.nom_entreprise, e.type)
-      from public.envois_auto e join public.clients c on c.id = e.client_id where e.statut <> 'eteint'), '[]'::json));
+             'statut', e.statut, 'demande_le', e.demande_le, 'plafond', c.envoi_plafond,
+             'accord', json_build_object('id', a.id, 'nom', a.nom, 'email', a.email, 'signe_le', a.signe_le, 'texte', a.texte, 'empreinte', a.empreinte)) order by c.nom_entreprise, e.type)
+      from public.envois_auto e join public.clients c on c.id = e.client_id join public.accords_envoi a on a.id = e.accord_id where e.statut <> 'eteint'), '[]'::json));
 end $$;
 
 -- Second accord, celui du propriétaire. p_accord = false : refuse une demande ou arrête un envoi en service.
@@ -177,18 +294,21 @@ begin
   select * into c from public.clients where id = p_client;
   if not found then return json_build_object('ok', false, 'erreur', 'Client introuvable.'); end if;
   if p_accord then
-    -- Jamais sans demande du client : seul le statut « demande » peut devenir « actif ».
-    with m as (update public.envois_auto set statut = 'actif', valide_le = now()
-      where client_id = p_client and type = any(p_types) and statut = 'demande' returning type)
+    -- Jamais sans demande signée : seul le statut « demande » peut devenir « actif », et l'accord doit couvrir ce type et ce plafond.
+    with m as (update public.envois_auto e set statut = 'actif', valide_le = now()
+      from public.accords_envoi a
+      where e.client_id = p_client and e.type = any(p_types) and e.statut = 'demande'
+        and a.id = e.accord_id and a.client_id = p_client and e.type = any(a.types)
+        and (e.type not in ('devis', 'facture') or a.plafond >= c.envoi_plafond) returning e.type)
     select array_agg(type) into v_types from m;
-    if v_types is null then return json_build_object('ok', false, 'erreur', 'Aucune demande en attente pour ces mails.'); end if;
+    if v_types is null then return json_build_object('ok', false, 'erreur', 'Aucune demande signée en attente pour ces mails.'); end if;
     insert into public.activite (client_id, texte) values (p_client, left('Envoi automatique en service : ' || public.noms_envoi(v_types), 400));
     perform public.journaliser('Réglage', p_client, 'Envoi automatique validé : ' || public.noms_envoi(v_types));
     perform public.mail_client_envoye(p_client, 'Votre envoi automatique est en service', public.mail_interne('Votre envoi automatique est en service',
       '<p style="margin:0 0 12px">Vous l''avez demandé, nous l''avons validé. Ces mails partent maintenant seuls chez vos clients : <strong>' || public.h(public.noms_envoi(v_types)) || '</strong>.</p>'
       || '<p style="margin:0 0 12px">Si une adresse ou un montant semble douteux, le mail reste dans vos brouillons. Vous pouvez tout arrêter à tout moment dans votre espace client, « Envoi automatique ».</p>'));
   else
-    with m as (update public.envois_auto set statut = 'eteint', demande_le = null, valide_le = null
+    with m as (update public.envois_auto set statut = 'eteint', demande_le = null, valide_le = null, accord_id = null
       where client_id = p_client and type = any(p_types) and statut <> 'eteint' returning type)
     select array_agg(type) into v_types from m;
     if v_types is null then return json_build_object('ok', true); end if;
@@ -333,7 +453,15 @@ end $$;
 
 revoke all on public.envois_auto from anon, authenticated;
 revoke all on public.envois from anon, authenticated;
+revoke all on public.accords_envoi from anon, authenticated;
 grant select on public.envois to authenticated;
+grant select on public.accords_envoi to authenticated;
+revoke execute on function public.texte_accord_envoi(text, numeric, text[]) from public, anon, authenticated;
+revoke execute on function public.types_a_signer(uuid, text[]) from public, anon, authenticated;
+revoke execute on function public.accord_envoi(text[]) from public, anon;
+revoke execute on function public.signer_accord_envoi(text[], text, boolean, text) from public, anon;
+grant execute on function public.accord_envoi(text[]) to authenticated;
+grant execute on function public.signer_accord_envoi(text[], text, boolean, text) to authenticated;
 revoke execute on function public.reglages_envoi() from public, anon;
 revoke execute on function public.regler_envoi(text, text) from public, anon;
 grant execute on function public.reglages_envoi() to authenticated;
@@ -349,15 +477,17 @@ revoke execute on function public.noter_envoi(uuid, text, text, text) from publi
 grant execute on function public.decider_envoi(uuid, text, text, text, text) to service_role;
 grant execute on function public.noter_envoi(uuid, text, text, text) to service_role;
 
--- Les réglages et les envois figurent dans les deux exports.
+-- Les réglages, les accords et les envois figurent dans les deux exports.
 do $$
-declare v_def text; f text;
+declare v_def text; f text; t text;
 begin
   foreach f in array array['public.exporter_client(uuid)', 'public.exporter_mes_donnees()'] loop
-    v_def := pg_get_functiondef(f::regprocedure);
-    if position('''envois'',' in v_def) = 0 then
-      execute regexp_replace(v_def, '(\n\s*)(''factures'', coalesce\(\(select json_agg\(t\) from public\.)factures( t where t\.client_id = \w+\), ''\[\]''::json\),)',
-        '\1''envois'', coalesce((select json_agg(t) from public.envois\3\1''envois_auto'', coalesce((select json_agg(t) from public.envois_auto\3\1\2factures\3');
-    end if;
+    foreach t in array array['envois', 'envois_auto', 'accords_envoi'] loop
+      v_def := pg_get_functiondef(f::regprocedure);
+      if position('''' || t || ''',' in v_def) = 0 then
+        execute regexp_replace(v_def, '(\n\s*)(''factures'', coalesce\(\(select json_agg\(t\) from public\.)factures( t where t\.client_id = \w+\), ''\[\]''::json\),)',
+          '\1''' || t || ''', coalesce((select json_agg(t) from public.' || t || '\3\1\2factures\3');
+      end if;
+    end loop;
   end loop;
 end $$;
