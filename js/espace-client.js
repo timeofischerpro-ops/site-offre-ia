@@ -200,6 +200,7 @@
       renderClient(r[0].data);
       preparerDevis(r[0].data);
       preparerFormulaires(id, r[0].data);
+      preparerEnvoi(id);
       applyOnboarding(r[0].data);
       renderDonnees(r[0].data);
       renderKpis(d, prefix, mois);
@@ -511,6 +512,144 @@
   });
   if (ONGLETS.indexOf(window.location.hash.slice(1)) > 0) ouvrirOnglet(window.location.hash.slice(1));
 
+  // Envoi automatique (supabase/envoi-automatique.sql). Éteint par défaut. L'artisan le demande mail par mail, nous validons ;
+  // la base revérifie tout juste avant chaque envoi et garde le brouillon au moindre doute.
+  var ENVOI = { types: {}, plafond: null };   // types : « eteint », « demande » (à valider) ou « actif »
+  function part(t) { return ENVOI.types[t] === 'actif'; }
+  var COPIE = 'Vous le retrouvez dans vos messages envoyés.';
+  var TYPES_ENVOI = [
+    ['devis', 'Devis', 'Dès que vous le créez, avec le PDF.'],
+    ['relance_devis', 'Relances de devis', '3, 7 et 14 jours après l\'envoi. Elles s\'arrêtent si votre client répond.'],
+    ['signature', 'Remerciement après signature', 'Dès que vous notez un devis signé.'],
+    ['rendez_vous', 'Confirmation de rendez-vous', 'Dès que vous enregistrez le rendez-vous.'],
+    ['rappel_rdv', 'Rappel de rendez-vous', 'La veille, en fin de journée.'],
+    ['facture', 'Factures', 'Dès que vous la créez, avec le PDF.'],
+    ['impaye', 'Relances de factures impayées', 'Les 2 premiers rappels. Notez bien vos factures payées, sinon votre client reçoit un rappel pour rien.'],
+    ['dossier', 'Mail de bienvenue', 'Dès que vous ouvrez un dossier.'],
+    ['pieces', 'Relance des pièces manquantes', 'Tous les 5 jours, tant qu\'il manque une pièce.'],
+    ['avis', 'Demande d\'avis Google', 'Le lendemain, si vous l\'avez cochée en terminant le dossier.']
+  ];
+  var FORM_ENVOI = {
+    devis: ['ce devis part chez votre client dès qu\'il est prêt', 'Préparer et envoyer le devis'],
+    facture: ['cette facture part chez votre client dès qu\'elle est prête', 'Préparer et envoyer la facture'],
+    signature: ['le remerciement part tout seul chez votre client', null],
+    rendez_vous: ['la confirmation part toute seule chez votre client', null],
+    dossier: ['le mail de bienvenue part tout seul chez votre client', null]
+  };
+
+  function pasParti(e, sinon) {
+    if (!e) return sinon;
+    return ' ' + (e.statut === 'garde' ? 'Nous ne l\'avons pas envoyé tout seul : ' + e.raison + '. Vérifiez-le, puis cliquez sur «\u00a0Envoyer\u00a0».'
+      : e.statut === 'echec' ? 'L\'envoi automatique a échoué : envoyez-le vous-même depuis vos brouillons.'
+        : 'L\'envoi est encore en cours : regardez vos messages envoyés dans une minute avant de l\'envoyer vous-même.');
+  }
+
+  // Attend le résultat de l'envoi (20 secondes au plus). Type éteint : réponse immédiate, le mail est en brouillon.
+  function resultatEnvoi(type, id, suite) {
+    if (!type || !part(type)) return suite(null);
+    var debut = Date.now();
+    (function voir() {
+      db.from('envois').select('statut,raison').eq('reference', id).limit(1).then(function (r) {
+        var e = r.data && r.data[0];
+        if (e && e.statut !== 'en_cours') return suite(e);
+        if (Date.now() - debut > 20000) return suite({ statut: 'en_cours' });
+        setTimeout(voir, 2000);
+      });
+    })();
+  }
+
+  function preparerEnvoi(id) {
+    db.rpc('reglages_envoi').then(function (r) {
+      if (r.error || !r.data) return;
+      ENVOI = r.data;
+      afficherEnvoi();
+    });
+    db.from('envois').select('libelle,statut,raison,cree_le').eq('client_id', id).order('cree_le', { ascending: false }).limit(5).then(function (r) {
+      var rows = r.data || [], ul = $('envoi-liste');
+      $('envoi-suite').hidden = !rows.length;
+      ul.textContent = '';
+      rows.forEach(function (e) {
+        ligneSuivi(ul, e.libelle, fmtMoment.format(new Date(e.cree_le)) + (e.raison ? ', ' + e.raison : ''),
+          e.statut === 'envoye' ? ['ok', 'Envoyé'] : e.statut === 'en_cours' ? ['', 'En cours'] : ['warn', 'À relire']);
+      });
+    });
+  }
+
+  function afficherEnvoi() {
+    var ul = $('envoi-types'), enService = TYPES_ENVOI.filter(function (t) { return t[0] in ENVOI.types; });
+    $('envoi').hidden = false;
+    ul.textContent = '';
+    TYPES_ENVOI.forEach(function (t) {
+      var pret = t[0] in ENVOI.types, li = el('li'), lab = el('label', 'envoi-ligne'), txt = el('span'), c = document.createElement('input');
+      txt.appendChild(el('strong', null, t[1]));
+      txt.appendChild(el('span', 'hint', pret ? t[2] : 'Pas encore en service pour votre entreprise.'));
+      c.type = 'checkbox';
+      c.setAttribute('role', 'switch');
+      c.id = 'envoi-' + t[0];
+      c.checked = pret && ENVOI.types[t[0]] !== 'eteint';
+      c.disabled = !pret;
+      c.addEventListener('change', function () { reglerEnvoi(t[0], c); });
+      if (c.checked) txt.appendChild(status(part(t[0]) ? ['ok', 'En service'] : ['warn', 'Demandé, à valider par nous']));
+      lab.appendChild(txt);
+      lab.appendChild(c);
+      li.appendChild(lab);
+      ul.appendChild(li);
+    });
+    $('envoi-tout').disabled = !enService.length;
+    $('envoi-tout').checked = enService.length > 0 && enService.every(function (t) { return ENVOI.types[t[0]] !== 'eteint'; });
+    $('envoi-tout-aide').textContent = enService.length ? 'Tous les mails de la liste.' : 'Pas encore en service pour votre entreprise.';
+    if (document.activeElement !== $('envoi-montant')) $('envoi-montant').value = String(ENVOI.plafond).replace('.', ',');
+    // Chaque formulaire dit, avant le clic, si le mail partira tout seul.
+    Object.keys(FORM_ENVOI).forEach(function (t) {
+      var actif = part(t), F = FORMULAIRES[t], note = F ? F.r('auto') : $('devis-auto'), intro = F ? F.r('intro') : $('devis-intro');
+      var bouton = (F ? F.form : devisForm).querySelector('.onb-submit');
+      note.hidden = !actif;
+      note.textContent = 'Envoi automatique activé : ' + FORM_ENVOI[t][0] + ', sans relecture.'
+        + (t === 'devis' || t === 'facture' ? ' Au-dessus de ' + fmtEur.format(Number(ENVOI.plafond)) + ', il reste en brouillon.' : '');
+      if (t === 'facture') note.textContent = note.textContent.replace('il reste', 'elle reste');
+      if (!intro._texte) { intro._texte = intro.textContent; bouton._texte = bouton.textContent; }
+      intro.textContent = !actif ? intro._texte : t === 'devis' || t === 'facture' ? 'Remplissez ces cases, puis vérifiez-les : le document part sans autre relecture.'
+        : intro._texte.replace('arrive dans vos brouillons Gmail', 'part tout seul').replace('La confirmation pour votre client part tout seul', 'La confirmation part toute seule chez votre client');
+      if (FORM_ENVOI[t][1]) bouton.textContent = actif ? FORM_ENVOI[t][1] : bouton._texte;
+    });
+  }
+
+  function reglerEnvoi(type, caseCochee) {
+    var oui = caseCochee.checked, foyer = caseCochee.id;
+    $('envoi-erreur').hidden = true;
+    caseCochee.disabled = true;
+    db.rpc('regler_envoi', { p_type: type, p_valeur: oui ? 'oui' : 'non' }).then(function (r) {
+      caseCochee.disabled = false;
+      if (r.error || !r.data || !r.data.ok) {
+        caseCochee.checked = !oui;
+        $('envoi-erreur').textContent = (r.data && r.data.erreur) || 'Le réglage n\'a pas été enregistré. Vérifiez votre connexion et réessayez.';
+        $('envoi-erreur').hidden = false;
+        return;
+      }
+      Object.keys(ENVOI.types).forEach(function (t) { if ((type === 'tout' || t === type) && (!oui || ENVOI.types[t] === 'eteint')) ENVOI.types[t] = oui ? 'demande' : 'eteint'; });
+      afficherEnvoi();
+      $(foyer).focus();
+      $('envoi-msg').textContent = oui ? 'Demande envoyée. Nous la validons, puis nous vous prévenons par mail. D\'ici là, rien ne change : vos mails restent en brouillon.' : 'Arrêté. Vos prochains mails vous attendront dans vos brouillons Gmail.';
+    });
+  }
+  $('envoi-tout').addEventListener('change', function () { reglerEnvoi('tout', this); });
+
+  $('envoi-plafond').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var champ = $('envoi-montant');
+    $('envoi-erreur').hidden = true;
+    db.rpc('regler_envoi', { p_type: 'plafond', p_valeur: champ.value.trim() }).then(function (r) {
+      if (r.error || !r.data || !r.data.ok) {
+        $('envoi-erreur').textContent = (r.data && r.data.erreur) || 'Le montant n\'a pas été enregistré. Vérifiez votre connexion et réessayez.';
+        $('envoi-erreur').hidden = false;
+        champ.focus();
+        return;
+      }
+      $('envoi-msg').textContent = 'Montant enregistré.' + (lirePrix(champ.value) > Number(ENVOI.plafond) && (part('devis') || part('facture')) ? ' Il est plus élevé qu\'avant : nous validons à nouveau vos devis et factures. D\'ici là, ils restent en brouillon.' : '');
+      if (utilisateur) preparerEnvoi(utilisateur.id);
+    });
+  });
+
   // Création d'un devis : la page envoie les 5 réponses, Make prépare le PDF et le brouillon Gmail.
   // Le prix et la TVA viennent toujours de l'artisan : rien n'est proposé ni calculé à sa place, sauf le total.
   var devisForm = $('devis-form');
@@ -595,8 +734,11 @@
       var d = r.data;
       if (d && d.statut === 'prete') {
         devisCle = null;
-        suiteDevis('Devis ' + d.numero + ' prêt', 'Il est dans vos brouillons Gmail, avec le PDF joint, adressé à ' + nom + '. Relisez-le, puis cliquez sur «\u00a0Envoyer\u00a0».', 'pret');
-        if (utilisateur) load(utilisateur);
+        resultatEnvoi('devis', id, function (e) {
+          if (e && e.statut === 'envoye') suiteDevis('Devis ' + d.numero + ' envoyé', 'Il est parti chez ' + nom + ', avec le PDF joint. ' + COPIE, 'envoye');
+          else suiteDevis('Devis ' + d.numero + ' prêt', 'Il est dans vos brouillons Gmail, avec le PDF joint, adressé à ' + nom + '. ' + pasParti(e, 'Relisez-le, puis cliquez sur «\u00a0Envoyer\u00a0».'), 'pret');
+          if (utilisateur) load(utilisateur);
+        });
         return;
       }
       if (d && d.statut === 'erreur') {
@@ -680,6 +822,13 @@
       fini: function (d, v) { return ['Compte rendu prêt', (v.email ? 'Le compte rendu et le mail de suivi sont dans vos brouillons Gmail.' : 'Il est dans vos brouillons Gmail.') + ' Vérifiez chaque point avant de l\'envoyer.', true]; }
     }
   };
+  // Envoi automatique : ce qui s'affiche à la place quand le mail est vraiment parti (table envois).
+  var PARTI = {
+    facture: function (d) { return ['Facture ' + d.reference + ' envoyée', 'Elle est partie chez votre client, avec le PDF joint. ' + COPIE]; },
+    signature: function () { return ['Devis noté comme signé', 'Ses relances sont arrêtées et le dossier du client est ouvert. Le mail de remerciement est parti. ' + COPIE]; },
+    rendez_vous: function () { return ['Rendez-vous enregistré', 'Il est dans votre agenda Google et la confirmation est partie chez votre client. ' + COPIE]; },
+    dossier: function (d) { return ['Dossier ouvert', (d.message ? '' : 'Le dossier Google Drive est créé. ') + 'Le mail de bienvenue est parti. ' + COPIE]; }
+  };
   var listeDevis = [], listeDossiers = [];
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-demande]'), function (vue) {
@@ -733,8 +882,15 @@
           var x = F.fini(d, v);
           // Un message de la base signale une étape manquante : il remplace la phrase sur le mail quand le mail manque.
           var sansMail = d.message && /^Le mail/.test(d.message);
-          suite(x[0], sansMail ? d.message : x[1] + (d.message ? ' ' + d.message : ''), x[2] && !sansMail, true);
-          if (utilisateur) load(utilisateur);
+          resultatEnvoi(x[2] && !sansMail && PARTI[type] ? type : null, id, function (e) {
+            if (e && e.statut === 'envoye') {
+              x = PARTI[type](d);
+              suite(x[0], x[1] + (d.message ? ' ' + d.message : ''), false, true);
+            } else {
+              suite(x[0], sansMail ? d.message : x[1] + (d.message ? ' ' + d.message : '') + pasParti(e, ''), x[2] && !sansMail, true);
+            }
+            if (utilisateur) load(utilisateur);
+          });
           return;
         }
         if (d && d.statut === 'erreur') {
@@ -1000,7 +1156,7 @@
         if (possible) {
           var lab = el('label', 'suivi-avis');
           lab.appendChild(avis);
-          lab.appendChild(document.createTextNode(' Lui demander un avis Google (un brouillon à relire, à partir de demain)'));
+          lab.appendChild(document.createTextNode(part('avis') ? ' Lui demander un avis Google (le mail part tout seul, à partir de demain)' : ' Lui demander un avis Google (un brouillon à relire, à partir de demain)'));
           l.actions.appendChild(lab);
         } else {
           l.actions.appendChild(el('p', 'hint', d.avis_demande_le ? 'Un avis Google lui a déjà été demandé.'

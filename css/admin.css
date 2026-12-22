@@ -371,3 +371,9 @@ h1, h2, h3 { font-family: var(--font-d); letter-spacing: -.01em; margin: 0; }
 .dlg-suppr .login-msg { margin: 10px 0 0; color: #a32c17; }
 .dlg-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 .dlg-actions .pill-light { border-color: rgba(14, 27, 38, .2); }
+
+/* Envois automatiques à valider */
+.adm .envois-groupe { margin: 0 0 14px; padding: 12px 16px 14px; border: 1px solid rgba(11, 18, 32, .16); border-radius: 14px; }
+.adm .envois-groupe legend { padding: 0 6px; font-weight: 700; }
+.adm .envois-groupe .bloc-choix { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.adm .envois-groupe .tbl-actions { justify-content: flex-start; margin-top: 8px; }

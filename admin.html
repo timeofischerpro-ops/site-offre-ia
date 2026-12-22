@@ -190,6 +190,18 @@
             </article>
           </section>
 
+          <!-- Envois automatiques : le client demande, le propriétaire valide (supabase/envoi-automatique.sql) -->
+          <section class="card" id="envois" aria-labelledby="t-envois" hidden>
+            <div class="card-head">
+              <div>
+                <h2 id="t-envois">Envois automatiques</h2>
+                <p class="muted">Demandés par vos clients. Rien ne part seul tant que vous n'avez pas accepté. Le client reçoit un mail quand vous acceptez.</p>
+              </div>
+            </div>
+            <div id="envois-liste"></div>
+            <p class="muted" id="envois-msg" role="status"></p>
+          </section>
+
           <section class="card" aria-labelledby="t-clients">
             <div class="card-head">
               <div>

@@ -156,6 +156,7 @@
               <label>TVA <select name="taux_tva" required></select></label>
             </div>
             <p class="devis-total" id="devis-total" aria-live="polite"></p>
+            <p class="devis-info" id="devis-auto" hidden></p>
             <div class="onb-errors" id="devis-erreur" role="alert" hidden></div>
             <button type="submit" class="onb-submit">Préparer le devis</button>
           </form>
@@ -188,6 +189,7 @@
             <button type="button" class="link-btn devis-ajout" data-r="ajouter">Ajouter une ligne</button>
             <label>TVA <select name="taux_tva" required></select></label>
             <p class="devis-total" data-r="total" aria-live="polite"></p>
+            <p class="devis-info" data-r="auto" hidden></p>
             <div class="onb-errors" data-r="erreur" role="alert" hidden></div>
             <button type="submit" class="onb-submit">Préparer la facture</button>
           </form>
@@ -228,6 +230,7 @@
           <form class="onb devis-form" novalidate>
             <label>Quel devis ? <select name="numero" required><option value="">À choisir</option></select></label>
             <p class="devis-info devis-vide" data-r="vide" hidden>Aucun devis en attente de signature.</p>
+            <p class="devis-info" data-r="auto" hidden></p>
             <div class="onb-errors" data-r="erreur" role="alert" hidden></div>
             <button type="submit" class="onb-submit">Noter le devis comme signé</button>
           </form>
@@ -255,6 +258,7 @@
             </div>
             <label>Lieu <span class="hint">Facultatif</span><input name="lieu" autocomplete="off" maxlength="200"></label>
             <label>Objet <span class="hint">Facultatif : repris dans la confirmation.</span><input name="objet" autocomplete="off" maxlength="200"></label>
+            <p class="devis-info" data-r="auto" hidden></p>
             <div class="onb-errors" data-r="erreur" role="alert" hidden></div>
             <button type="submit" class="onb-submit">Enregistrer le rendez-vous</button>
           </form>
@@ -277,6 +281,7 @@
             <label>Son email <span class="hint">Facultatif : sans email, pas de mail de bienvenue.</span> <input name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="200"></label>
             <label>Pièces à lui demander <span class="hint">Facultatif : une par ligne. Elles figurent dans le mail de bienvenue.</span><textarea name="pieces" rows="4" maxlength="1000"></textarea></label>
             <label>Prochaine étape <span class="hint">Facultatif : pour vous, votre client ne la voit pas.</span><input name="etape" autocomplete="off" maxlength="200"></label>
+            <p class="devis-info" data-r="auto" hidden></p>
             <div class="onb-errors" data-r="erreur" role="alert" hidden></div>
             <button type="submit" class="onb-submit">Ouvrir le dossier</button>
           </form>
@@ -633,6 +638,26 @@
           </div>
           <p>Une question sur une automatisation, une modification ou un nouveau besoin ? Écrivez-nous directement.</p>
           <a class="btn btn-primary btn-block" href="index.html#devis">Écrire à l'équipe</a>
+        </section>
+
+        <!-- Envoi automatique : éteint par défaut, demandé par l'artisan mail par mail, puis validé dans la vue admin (supabase/envoi-automatique.sql) -->
+        <section class="panel span-2 suivi envoi" id="envoi" aria-labelledby="t-envoi" hidden>
+          <h2 id="t-envoi">Envoi automatique</h2>
+          <p class="devis-intro">Par défaut, rien ne part sans vous : vos mails vous attendent dans vos brouillons Gmail. Si vous nous faites entièrement confiance, demandez que certains partent seuls. Nous validons votre demande avant de l'activer, et vous pouvez l'arrêter à tout moment.</p>
+          <label class="envoi-ligne envoi-tout"><span><strong>Tout demander en envoi automatique</strong><span class="hint" id="envoi-tout-aide">Tous les mails de la liste.</span></span><input type="checkbox" role="switch" id="envoi-tout"></label>
+          <ul class="suivi-liste" id="envoi-types"></ul>
+          <p class="onb-errors" id="envoi-erreur" role="alert" hidden></p>
+          <p class="onb-save" id="envoi-msg" role="status"></p>
+          <form class="envoi-plafond" id="envoi-plafond" novalidate>
+            <label for="envoi-montant">Me faire relire les devis et factures de plus de</label>
+            <span><input id="envoi-montant" name="montant" inputmode="decimal" autocomplete="off" maxlength="12"> € TTC</span>
+            <button type="submit" class="btn suivi-btn">Enregistrer</button>
+          </form>
+          <p class="devis-intro">Même activé, un mail reste en brouillon si l'adresse ou le montant est douteux. Les réponses à vos mails, les comptes rendus et le dernier rappel d'une facture impayée restent toujours à relire.</p>
+          <div id="envoi-suite" hidden>
+            <h3>Derniers envois</h3>
+            <ul class="suivi-liste" id="envoi-liste"></ul>
+          </div>
         </section>
 
         <!-- Mes données : export et sortie -->

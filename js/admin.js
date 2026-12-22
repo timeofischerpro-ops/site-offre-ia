@@ -136,8 +136,63 @@
       $('admin-grid').hidden = false;
       saluer();
       loadClients();
+      loadEnvois();
       loadProspects();
       loadActivite();
+    });
+  }
+
+  // Envois automatiques : le client les demande dans son espace, rien ne part seul avant l'accord donné ici.
+  function loadEnvois() {
+    db.rpc('admin_envois').then(function (r) {
+      if (r.error || !r.data || !r.data.ok) return;
+      var lignes = r.data.lignes, box = $('envois-liste'), clients = [];
+      lignes.forEach(function (l) { if (clients.indexOf(l.client_id) < 0) clients.push(l.client_id); });
+      $('envois').hidden = !lignes.length;
+      box.textContent = '';
+      clients.forEach(function (id) {
+        var siennes = lignes.filter(function (l) { return l.client_id === id; });
+        [['demande', ['warn', 'À valider']], ['actif', ['ok', 'En service']]].forEach(function (g) {
+          var groupe = siennes.filter(function (l) { return l.statut === g[0]; });
+          if (!groupe.length) return;
+          var f = el('fieldset', 'envois-groupe'), titre = el('legend', null, groupe[0].nom + ' ');
+          titre.appendChild(badge(g[1]));
+          f.appendChild(titre);
+          var cases = groupe.map(function (l) {
+            var lab = el('label', 'bloc-choix'), c = document.createElement('input');
+            c.type = 'checkbox';
+            c.value = l.type;
+            c.checked = g[0] === 'demande';
+            lab.appendChild(c);
+            lab.appendChild(document.createTextNode(' ' + l.libelle.charAt(0).toUpperCase() + l.libelle.slice(1)
+              + (l.type === 'devis' || l.type === 'facture' ? ' (jusqu\'à ' + eur(l.plafond) + ')' : '')));
+            f.appendChild(lab);
+            return c;
+          });
+          var act = el('div', 'tbl-actions');
+          (g[0] === 'demande' ? [['Accepter', true], ['Refuser', false]] : [['Arrêter', false]]).forEach(function (b) {
+            var btn = el('button', 'btn btn-small', b[0]);
+            btn.type = 'button';
+            btn.setAttribute('aria-label', b[0] + ' les mails cochés : ' + groupe[0].nom);
+            btn.addEventListener('click', function () {
+              var types = cases.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+              if (!types.length) { $('envois-msg').textContent = 'Cochez au moins un mail.'; return; }
+              btn.disabled = true;
+              db.rpc('admin_valider_envoi', { p_client: id, p_types: types, p_accord: b[1] }).then(function (x) {
+                btn.disabled = false;
+                var ok = !x.error && x.data && x.data.ok;
+                $('envois-msg').textContent = ok ? (b[1] ? 'Accepté. Ces mails partent maintenant seuls, et le client est prévenu.' : 'C\'est noté. Ces mails restent en brouillon.')
+                  : (x.data && x.data.erreur) || 'Enregistrement impossible. Réessayez.';
+                loadEnvois();
+                loadJournal();
+              });
+            });
+            act.appendChild(btn);
+          });
+          f.appendChild(act);
+          box.appendChild(f);
+        });
+      });
     });
   }
 
@@ -1068,6 +1123,7 @@
     b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
     $('admin-error').hidden = true;
     loadClients();
+    loadEnvois();
     loadActivite();
   });
 
