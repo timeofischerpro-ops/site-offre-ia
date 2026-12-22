@@ -198,6 +198,26 @@
             <button type="button" class="btn" data-r="autre" hidden>Créer une autre facture</button>
           </div>
         </section>
+        <section class="panel devis suivi" aria-labelledby="t-encaisser">
+          <h2 id="t-encaisser">Factures à encaisser</h2>
+          <p class="devis-intro">Notez ici vos factures payées : leurs relances s'arrêtent aussitôt.</p>
+          <ul class="suivi-liste" id="s-factures"></ul>
+          <details class="suivi-ajout">
+            <summary>Ajouter une facture faite ailleurs</summary>
+            <form class="onb devis-form" id="s-ajout" novalidate>
+              <p class="devis-intro">Elle sera suivie comme les autres.</p>
+              <div class="devis-prix">
+                <label>Numéro de la facture <input name="numero" autocomplete="off" maxlength="40"></label>
+                <label>Date de la facture <input name="le" type="date"></label>
+              </div>
+              <label>Nom de votre client <input name="nom" autocomplete="off" maxlength="120"></label>
+              <label>Son email <span class="hint">Facultatif : sans email, pas de relance.</span><input name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="200"></label>
+              <label>Total à payer, en euros <input name="montant" inputmode="decimal" autocomplete="off" maxlength="15"></label>
+              <div class="onb-errors" role="alert" hidden></div>
+              <button type="submit" class="onb-submit">Ajouter la facture</button>
+            </form>
+          </details>
+        </section>
       </div>
 
       <div id="vue-signature" role="tabpanel" aria-labelledby="o-signature" data-demande="signature" hidden>
@@ -266,6 +286,11 @@
             <a class="btn btn-primary" data-r="gmail" href="https://mail.google.com/mail/#drafts" target="_blank" rel="noopener" hidden>Ouvrir mes brouillons Gmail</a>
             <button type="button" class="btn" data-r="autre" hidden>Ouvrir un autre dossier</button>
           </div>
+        </section>
+        <section class="panel devis suivi" aria-labelledby="t-ouverts">
+          <h2 id="t-ouverts">Dossiers en cours</h2>
+          <p class="devis-intro">Une pièce notée reçue n'est plus réclamée à votre client.</p>
+          <ul class="suivi-liste" id="s-dossiers"></ul>
         </section>
       </div>
 

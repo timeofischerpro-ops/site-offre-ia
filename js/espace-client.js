@@ -893,6 +893,146 @@
     return d.destinataire + ' – ' + (/^SANS-N-/.test(d.numero) ? 'devis du ' + d.date_envoi.split('-').reverse().join('/') : 'devis ' + d.numero);
   }
 
+  // Suivi : factures à encaisser et dossiers en cours. Tout se fait dans la base (supabase/suivi-espace-client.sql), sans Make.
+  // Ce qui vient d'être noté reste affiché 7 jours, avec un bouton pour revenir en arrière.
+  function jourLocal(d) {
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  function jourFr(j) { return j.split('-').reverse().join('/'); }
+
+  // Envoie l'action. En cas de refus, le message s'affiche dans la boîte donnée.
+  function suivre(action, cible, donnees, bouton, boite, ensuite) {
+    boite.hidden = true;
+    bouton.disabled = true;
+    db.rpc('suivre', { p_action: action, p_cible: cible, p_donnees: donnees || {} }).then(function (r) {
+      bouton.disabled = false;
+      if (r.error || !r.data || !r.data.ok) {
+        boite.textContent = (r.data && r.data.erreur) || 'L\'enregistrement a échoué. Vérifiez votre connexion et réessayez.';
+        boite.hidden = false;
+        return;
+      }
+      if (ensuite) ensuite();
+      if (utilisateur) load(utilisateur);
+    });
+  }
+
+  function boutonSuivi(texte, nom, clic) {
+    var b = el('button', 'btn suivi-btn', texte);
+    b.type = 'button';
+    b.setAttribute('aria-label', texte + ' : ' + nom);
+    b.addEventListener('click', function () { clic(b); });
+    return b;
+  }
+
+  // Une ligne : titre, détail, statut, puis ses boutons. « boite » reçoit les refus.
+  function ligneSuivi(ul, titre, detail, etat) {
+    var li = el('li'), tete = el('div', 'suivi-tete'), texte = el('div');
+    texte.appendChild(el('strong', null, titre));
+    if (detail) texte.appendChild(el('span', 'hint', detail));
+    tete.appendChild(texte);
+    if (etat) tete.appendChild(status(etat));
+    li.appendChild(tete);
+    var actions = el('div', 'suivi-actions'), boite = el('p', 'onb-errors');
+    boite.hidden = true;
+    boite.setAttribute('role', 'alert');
+    li.appendChild(actions);
+    li.appendChild(boite);
+    ul.appendChild(li);
+    return { li: li, actions: actions, boite: boite };
+  }
+
+  function suiviFactures(rows) {
+    var ul = $('s-factures'), limite = jourLocal(new Date(Date.now() - 7 * 24 * 3600 * 1000));
+    ul.textContent = '';
+    var dues = rows.filter(function (f) { return f.statut !== 'payee'; });
+    var payees = rows.filter(function (f) { return f.statut === 'payee' && f.payee_le >= limite; });
+    if (!dues.length) emptyItem(ul, 'Aucune facture en attente de paiement.');
+    dues.forEach(function (f) {
+      var nom = (f.tiers || 'Client') + ' – ' + f.numero;
+      var l = ligneSuivi(ul, nom, fmtEur.format(Number(f.montant_ttc)) + ', émise le ' + jourFr(f.date_emission), FACT[f.statut]);
+      l.actions.appendChild(boutonSuivi('Payée', nom, function (b) {
+        b.hidden = true;
+        var lab = el('label', null, 'Payée le '), date = document.createElement('input');
+        date.type = 'date';
+        date.max = date.value = jourLocal(new Date());
+        lab.appendChild(date);
+        l.actions.appendChild(lab);
+        l.actions.appendChild(boutonSuivi('Confirmer', nom, function (ok) { suivre('facture_payee', f.numero, { le: date.value }, ok, l.boite); }));
+        var non = boutonSuivi('Annuler', nom, function () { suiviFactures(rows); });
+        non.className += ' suivi-non';
+        l.actions.appendChild(non);
+        date.focus();
+      }));
+    });
+    payees.forEach(function (f) {
+      var nom = (f.tiers || 'Client') + ' – ' + f.numero;
+      var l = ligneSuivi(ul, nom, fmtEur.format(Number(f.montant_ttc)) + ', payée le ' + jourFr(f.payee_le), FACT.payee);
+      var b = boutonSuivi('Pas payée, finalement', nom, function (x) { suivre('facture_non_payee', f.numero, {}, x, l.boite); });
+      b.className += ' suivi-non';
+      l.actions.appendChild(b);
+    });
+  }
+
+  function suiviDossiers(rows, c) {
+    var ul = $('s-dossiers'), limite = Date.now() - 7 * 24 * 3600 * 1000;
+    ul.textContent = '';
+    var ouverts = rows.filter(function (d) { return d.statut !== 'clos'; });
+    if (!ouverts.length) emptyItem(ul, 'Aucun dossier en cours.');
+    ouverts.forEach(function (d) {
+      var l = ligneSuivi(ul, d.nom, d.prochaine_etape ? 'Prochaine étape : ' + d.prochaine_etape : '');
+      var pieces = (d.pieces_manquantes || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (pieces.length) {
+        var liste = el('ul', 'suivi-pieces');
+        liste.setAttribute('aria-label', 'Pièces attendues');
+        pieces.forEach(function (x) {
+          var li = el('li');
+          li.appendChild(el('span', null, x));
+          li.appendChild(boutonSuivi('Reçue', x, function (b) { suivre('piece_recue', d.nom, { piece: x }, b, l.boite); }));
+          liste.appendChild(li);
+        });
+        l.li.insertBefore(liste, l.actions);
+      }
+      l.actions.appendChild(boutonSuivi('Dossier terminé', d.nom, function (b) {
+        b.hidden = true;
+        var possible = d.email && c && c.avis_google_url && !d.avis_demande_le, avis = document.createElement('input');
+        avis.type = 'checkbox';
+        if (possible) {
+          var lab = el('label', 'suivi-avis');
+          lab.appendChild(avis);
+          lab.appendChild(document.createTextNode(' Lui demander un avis Google (un brouillon à relire, à partir de demain)'));
+          l.actions.appendChild(lab);
+        } else {
+          l.actions.appendChild(el('p', 'hint', d.avis_demande_le ? 'Un avis Google lui a déjà été demandé.'
+            : !d.email ? 'Pas de demande d\'avis Google : nous n\'avons pas l\'email de ce client.'
+              : 'Pas de demande d\'avis Google : le lien de votre page d\'avis n\'est pas enregistré.'));
+        }
+        var ok = boutonSuivi('Confirmer', d.nom, function (x) { suivre('dossier_termine', d.nom, { avis: avis.checked ? 'oui' : 'non' }, x, l.boite); });
+        l.actions.appendChild(ok);
+        var non = boutonSuivi('Annuler', d.nom, function () { suiviDossiers(rows, c); });
+        non.className += ' suivi-non';
+        l.actions.appendChild(non);
+        ok.focus();
+      }));
+    });
+    rows.filter(function (d) { return d.statut === 'clos' && new Date(d.date_action).getTime() > limite; }).forEach(function (d) {
+      var l = ligneSuivi(ul, d.nom, 'Terminé le ' + fmtDay.format(new Date(d.date_action)), DOSSIER.clos);
+      var b = boutonSuivi('Rouvrir', d.nom, function (x) { suivre('dossier_rouvert', d.nom, {}, x, l.boite); });
+      b.className += ' suivi-non';
+      l.actions.appendChild(b);
+    });
+  }
+
+  $('s-ajout').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var form = this, v = {};
+    ['numero', 'nom', 'email', 'montant', 'le'].forEach(function (n) { v[n] = form.elements[n].value.trim(); });
+    suivre('facture_ajoutee', null, v, form.querySelector('.onb-submit'), form.querySelector('.onb-errors'), function () {
+      form.reset();
+      form.parentNode.open = false;
+    });
+  });
+
   function preparerFormulaires(id, c) {
     choixTva(factureForm.elements.taux_tva, c);
     majFacture();
@@ -907,10 +1047,15 @@
       remplir(factureForm.elements.devis, listeDevis);
       FORMULAIRES.signature.r('vide').hidden = signer.length > 0;
     });
-    db.from('dossiers_clients').select('nom,email').eq('client_id', id).eq('archive', false).order('date_action', { ascending: false }).limit(200).then(function (r) {
+    db.from('factures').select('numero,tiers,montant_ttc,statut,date_emission,payee_le').eq('client_id', id).eq('type', 'client').eq('archive', false).order('date_emission').limit(500).then(function (r) {
+      if (!r.error) suiviFactures(r.data || []);
+    });
+    db.from('dossiers_clients').select('nom,email,statut,prochaine_etape,pieces_manquantes,avis_demande_le,date_action').eq('client_id', id).eq('archive', false).order('date_action', { ascending: false }).limit(200).then(function (r) {
+      if (r.error) return;
       listeDossiers = r.data || [];
+      suiviDossiers(listeDossiers, c);
       $('liste-dossiers').textContent = '';
-      listeDossiers.forEach(function (d) { $('liste-dossiers').appendChild(option(d.nom, '')); });
+      listeDossiers.filter(function (d) { return d.statut !== 'clos'; }).forEach(function (d) { $('liste-dossiers').appendChild(option(d.nom, '')); });
     });
     // La première entrée (« À choisir », « Non, facture sans devis ») reste, ainsi que le choix en cours.
     function remplir(liste, devis) {
