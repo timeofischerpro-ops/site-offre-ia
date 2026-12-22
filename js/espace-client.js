@@ -1021,7 +1021,8 @@
           if (l.q === null) return erreur(t + 'indiquez la quantité, par exemple 1 ou 2,5.', champDe('quantite', t));
           if (l.p === null) return erreur(t + 'indiquez votre prix hors taxes, par exemple 1250 ou 1250,50.', champDe('prix', t));
         }
-        v.lignes = v.lignes.map(function (x) { return { designation: x.designation, quantite: String(x.q), prix: x.p.toFixed(2) }; });
+        // Virgule obligatoire : la base lirait « 2.125 » comme 2 125.
+        v.lignes = v.lignes.map(function (x) { return { designation: x.designation, quantite: String(x.q).replace('.', ','), prix: x.p.toFixed(2) }; });
         if (!v.taux_tva) return erreur('Choisissez le taux de TVA.', champs.taux_tva);
       }
       if (type === 'signature') {
