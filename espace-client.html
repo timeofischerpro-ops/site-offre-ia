@@ -133,7 +133,12 @@
 
       <div class="onglets" role="tablist" aria-label="Rubriques de votre espace" data-live hidden>
         <button type="button" role="tab" id="o-tableau" aria-controls="vue-tableau" aria-selected="true">Tableau de bord</button>
-        <button type="button" role="tab" id="o-devis" aria-controls="vue-devis" aria-selected="false" tabindex="-1">Créer un devis</button>
+        <button type="button" role="tab" id="o-devis" aria-controls="vue-devis" aria-selected="false" tabindex="-1">Devis</button>
+        <button type="button" role="tab" id="o-facture" aria-controls="vue-facture" aria-selected="false" tabindex="-1">Facture</button>
+        <button type="button" role="tab" id="o-signature" aria-controls="vue-signature" aria-selected="false" tabindex="-1">Devis signé</button>
+        <button type="button" role="tab" id="o-rendez-vous" aria-controls="vue-rendez-vous" aria-selected="false" tabindex="-1">Rendez-vous</button>
+        <button type="button" role="tab" id="o-dossier" aria-controls="vue-dossier" aria-selected="false" tabindex="-1">Dossier</button>
+        <button type="button" role="tab" id="o-compte-rendu" aria-controls="vue-compte-rendu" aria-selected="false" tabindex="-1">Compte rendu</button>
       </div>
 
       <!-- Onglet « Créer un devis » : l'artisan donne son prix, le devis PDF arrive en brouillon dans son Gmail (supabase/formulaire-devis.sql) -->
@@ -159,6 +164,129 @@
             <p id="devis-suite-texte"></p>
             <a class="btn btn-primary" id="devis-gmail" href="https://mail.google.com/mail/#drafts" target="_blank" rel="noopener" hidden>Ouvrir mes brouillons Gmail</a>
             <button type="button" class="btn" id="devis-autre" hidden>Créer un autre devis</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Autres formulaires : même principe (supabase/formulaires-espace-client.sql, « Formulaires » dans js/espace-client.js) -->
+      <div id="vue-facture" role="tabpanel" aria-labelledby="o-facture" data-demande="facture" hidden>
+        <section class="panel devis" aria-labelledby="t-facture">
+          <h1 id="t-facture">Créer une facture</h1>
+          <p class="devis-intro" data-r="intro">La facture en PDF arrive dans vos brouillons Gmail. Rien ne part chez votre client sans vous.</p>
+          <p class="devis-info" data-r="ferme" hidden>Cette fonction n'est pas encore en service pour votre entreprise. Nous vous prévenons dès qu'elle l'est.</p>
+          <form class="onb devis-form" novalidate>
+            <label>Reprendre un devis <span class="hint">Facultatif : remplit le nom, l'email, le travail et le prix.</span><select name="devis"><option value="">Non, facture sans devis</option></select></label>
+            <label>Nom de votre client <input name="nom" autocomplete="off" maxlength="120" required></label>
+            <label>Son email <input name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="200" required></label>
+            <label>Son adresse <span class="hint">Obligatoire sur une facture.</span><textarea name="adresse" rows="2" maxlength="300" required></textarea></label>
+            <div class="devis-prix">
+              <label>Votre client est <select name="pro" required><option value="">À choisir</option><option value="non">Un particulier</option><option value="oui">Un professionnel</option></select></label>
+              <label data-r="siren" hidden>Son SIREN <input name="siren" inputmode="numeric" autocomplete="off" maxlength="20"></label>
+            </div>
+            <label>Date de fin des travaux <input name="fin_travaux" type="date" required></label>
+            <div data-r="lignes"></div>
+            <button type="button" class="link-btn devis-ajout" data-r="ajouter">Ajouter une ligne</button>
+            <label>TVA <select name="taux_tva" required></select></label>
+            <p class="devis-total" data-r="total" aria-live="polite"></p>
+            <div class="onb-errors" data-r="erreur" role="alert" hidden></div>
+            <button type="submit" class="onb-submit">Préparer la facture</button>
+          </form>
+          <div class="devis-suite" data-r="suite" role="status" hidden>
+            <h2 data-r="titre"></h2>
+            <p data-r="texte"></p>
+            <a class="btn btn-primary" data-r="gmail" href="https://mail.google.com/mail/#drafts" target="_blank" rel="noopener" hidden>Ouvrir mes brouillons Gmail</a>
+            <button type="button" class="btn" data-r="autre" hidden>Créer une autre facture</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="vue-signature" role="tabpanel" aria-labelledby="o-signature" data-demande="signature" hidden>
+        <section class="panel devis" aria-labelledby="t-signature">
+          <h1 id="t-signature">Un devis est signé</h1>
+          <p class="devis-intro" data-r="intro">Le devis passe en signé, ses relances s'arrêtent et le dossier du client s'ouvre. Un mail de remerciement arrive dans vos brouillons Gmail.</p>
+          <p class="devis-info" data-r="ferme" hidden>Cette fonction n'est pas encore en service pour votre entreprise. Nous vous prévenons dès qu'elle l'est.</p>
+          <form class="onb devis-form" novalidate>
+            <label>Quel devis ? <select name="numero" required><option value="">À choisir</option></select></label>
+            <p class="devis-info devis-vide" data-r="vide" hidden>Aucun devis en attente de signature.</p>
+            <div class="onb-errors" data-r="erreur" role="alert" hidden></div>
+            <button type="submit" class="onb-submit">Noter le devis comme signé</button>
+          </form>
+          <div class="devis-suite" data-r="suite" role="status" hidden>
+            <h2 data-r="titre"></h2>
+            <p data-r="texte"></p>
+            <a class="btn btn-primary" data-r="gmail" href="https://mail.google.com/mail/#drafts" target="_blank" rel="noopener" hidden>Ouvrir mes brouillons Gmail</a>
+            <button type="button" class="btn" data-r="autre" hidden>Noter un autre devis signé</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="vue-rendez-vous" role="tabpanel" aria-labelledby="o-rendez-vous" data-demande="rendez_vous" hidden>
+        <section class="panel devis" aria-labelledby="t-rendez-vous">
+          <h1 id="t-rendez-vous">Prendre un rendez-vous</h1>
+          <p class="devis-intro" data-r="intro">Le rendez-vous s'ajoute à votre agenda Google. La confirmation pour votre client arrive dans vos brouillons Gmail.</p>
+          <p class="devis-info" data-r="ferme" hidden>Cette fonction n'est pas encore en service pour votre entreprise. Nous vous prévenons dès qu'elle l'est.</p>
+          <form class="onb devis-form" novalidate>
+            <label>Nom de votre client <input name="nom" autocomplete="off" maxlength="120" required></label>
+            <label>Son email <span class="hint">Facultatif : sans email, pas de mail de confirmation.</span> <input name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="200"></label>
+            <div class="devis-prix devis-trois">
+              <label>Jour <input name="jour" type="date" required></label>
+              <label>Heure <input name="heure" type="time" required></label>
+              <label>Durée <select name="duree"><option value="30">30 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option><option value="240">4 h</option><option value="480">8 h</option></select></label>
+            </div>
+            <label>Lieu <span class="hint">Facultatif</span><input name="lieu" autocomplete="off" maxlength="200"></label>
+            <label>Objet <span class="hint">Facultatif : repris dans la confirmation.</span><input name="objet" autocomplete="off" maxlength="200"></label>
+            <div class="onb-errors" data-r="erreur" role="alert" hidden></div>
+            <button type="submit" class="onb-submit">Enregistrer le rendez-vous</button>
+          </form>
+          <div class="devis-suite" data-r="suite" role="status" hidden>
+            <h2 data-r="titre"></h2>
+            <p data-r="texte"></p>
+            <a class="btn btn-primary" data-r="gmail" href="https://mail.google.com/mail/#drafts" target="_blank" rel="noopener" hidden>Ouvrir mes brouillons Gmail</a>
+            <button type="button" class="btn" data-r="autre" hidden>Prendre un autre rendez-vous</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="vue-dossier" role="tabpanel" aria-labelledby="o-dossier" data-demande="dossier" hidden>
+        <section class="panel devis" aria-labelledby="t-dossier">
+          <h1 id="t-dossier">Ouvrir un dossier client</h1>
+          <p class="devis-intro" data-r="intro">Un dossier Google Drive se crée au nom du client. Le mail de bienvenue arrive dans vos brouillons Gmail.</p>
+          <p class="devis-info" data-r="ferme" hidden>Cette fonction n'est pas encore en service pour votre entreprise. Nous vous prévenons dès qu'elle l'est.</p>
+          <form class="onb devis-form" novalidate>
+            <label>Nom de votre client <input name="nom" autocomplete="off" maxlength="120" required></label>
+            <label>Son email <span class="hint">Facultatif : sans email, pas de mail de bienvenue.</span> <input name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="200"></label>
+            <label>Pièces à lui demander <span class="hint">Facultatif : une par ligne. Elles figurent dans le mail de bienvenue.</span><textarea name="pieces" rows="4" maxlength="1000"></textarea></label>
+            <label>Prochaine étape <span class="hint">Facultatif : pour vous, votre client ne la voit pas.</span><input name="etape" autocomplete="off" maxlength="200"></label>
+            <div class="onb-errors" data-r="erreur" role="alert" hidden></div>
+            <button type="submit" class="onb-submit">Ouvrir le dossier</button>
+          </form>
+          <div class="devis-suite" data-r="suite" role="status" hidden>
+            <h2 data-r="titre"></h2>
+            <p data-r="texte"></p>
+            <a class="btn btn-primary" data-r="gmail" href="https://mail.google.com/mail/#drafts" target="_blank" rel="noopener" hidden>Ouvrir mes brouillons Gmail</a>
+            <button type="button" class="btn" data-r="autre" hidden>Ouvrir un autre dossier</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="vue-compte-rendu" role="tabpanel" aria-labelledby="o-compte-rendu" data-demande="compte_rendu" hidden>
+        <section class="panel devis" aria-labelledby="t-compte-rendu">
+          <h1 id="t-compte-rendu">Faire un compte rendu</h1>
+          <p class="devis-intro" data-r="intro">Écrivez ou dictez vos notes de chantier. Vous recevez dans vos brouillons Gmail un compte rendu pour vous et un mail de suivi pour votre client.</p>
+          <p class="devis-info" data-r="ferme" hidden>Cette fonction n'est pas encore en service pour votre entreprise. Nous vous prévenons dès qu'elle l'est.</p>
+          <form class="onb devis-form" novalidate>
+            <label>Client ou chantier <span class="hint">Choisissez un dossier ouvert, ou écrivez un nom.</span><input name="nom" list="liste-dossiers" autocomplete="off" maxlength="120" required></label>
+            <datalist id="liste-dossiers"></datalist>
+            <label>Son email <span class="hint">Facultatif : sans email, vous recevez seulement le compte rendu.</span> <input name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="200"></label>
+            <label>Vos notes <span class="hint">Ce qui a été vu, décidé et ce qu'il reste à faire. Rien n'est ajouté à ce que vous écrivez.</span><textarea name="notes" rows="9" maxlength="8000" required></textarea></label>
+            <div class="onb-errors" data-r="erreur" role="alert" hidden></div>
+            <button type="submit" class="onb-submit">Rédiger le compte rendu</button>
+          </form>
+          <div class="devis-suite" data-r="suite" role="status" hidden>
+            <h2 data-r="titre"></h2>
+            <p data-r="texte"></p>
+            <a class="btn btn-primary" data-r="gmail" href="https://mail.google.com/mail/#drafts" target="_blank" rel="noopener" hidden>Ouvrir mes brouillons Gmail</a>
+            <button type="button" class="btn" data-r="autre" hidden>Faire un autre compte rendu</button>
           </div>
         </section>
       </div>

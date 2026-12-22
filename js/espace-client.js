@@ -199,6 +199,7 @@
       var d = r.map(function (x) { return x.data || []; });
       renderClient(r[0].data);
       preparerDevis(r[0].data);
+      preparerFormulaires(id, r[0].data);
       applyOnboarding(r[0].data);
       renderDonnees(r[0].data);
       renderKpis(d, prefix, mois);
@@ -487,8 +488,8 @@
     });
   }
 
-  // Onglets « Tableau de bord » et « Créer un devis » (adresse directe : espace-client.html#devis).
-  var ONGLETS = ['tableau', 'devis'];
+  // Onglets de l'espace client (adresse directe : espace-client.html#devis, #facture, #rendez-vous…).
+  var ONGLETS = ['tableau', 'devis', 'facture', 'signature', 'rendez-vous', 'dossier', 'compte-rendu'];
   function ouvrirOnglet(nom, focus) {
     ONGLETS.forEach(function (n) {
       var actif = n === nom, o = $('o-' + n);
@@ -497,17 +498,18 @@
       $('vue-' + n).hidden = !actif;
       if (actif && focus) o.focus();
     });
-    if (window.history.replaceState) window.history.replaceState(null, '', window.location.pathname + (nom === 'devis' ? '#devis' : ''));
+    if (window.history.replaceState) window.history.replaceState(null, '', window.location.pathname + (nom === 'tableau' ? '' : '#' + nom));
   }
   $('vue-tableau').setAttribute('role', 'tabpanel');
   $('vue-tableau').setAttribute('aria-labelledby', 'o-tableau');
   ONGLETS.forEach(function (n, i) {
     $('o-' + n).addEventListener('click', function () { ouvrirOnglet(n); });
     $('o-' + n).addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') ouvrirOnglet(ONGLETS[1 - i], true);
+      var pas = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (pas) ouvrirOnglet(ONGLETS[(i + pas + ONGLETS.length) % ONGLETS.length], true);
     });
   });
-  if (window.location.hash === '#devis') ouvrirOnglet('devis');
+  if (ONGLETS.indexOf(window.location.hash.slice(1)) > 0) ouvrirOnglet(window.location.hash.slice(1));
 
   // Création d'un devis : la page envoie les 5 réponses, Make prépare le PDF et le brouillon Gmail.
   // Le prix et la TVA viennent toujours de l'artisan : rien n'est proposé ni calculé à sa place, sauf le total.
@@ -515,16 +517,24 @@
   var devisCle = null;   // une clé par devis : toucher deux fois le bouton ne crée pas deux devis
   var devisSuivi = null;
 
-  function preparerDevis(c) {
-    var franchise = /non applicable|293/i.test((c && c.mention_tva) || '');
-    var liste = devisForm.elements.taux_tva, choisi = liste.value;
+  // Entreprise en franchise : seul « Sans TVA » est proposé. Sinon l'artisan choisit, rien n'est présélectionné.
+  function choixTva(liste, c) {
+    var franchise = /non applicable|293/i.test((c && c.mention_tva) || ''), choisi = liste.value;
     liste.textContent = '';
     (franchise ? [['0', 'Sans TVA (art. 293 B)']] : [['', 'À choisir'], ['20', '20 %'], ['10', '10 %'], ['5.5', '5,5 %']]).forEach(function (x) {
-      var o = el('option', null, x[1]);
-      o.value = x[0];
-      liste.appendChild(o);
+      liste.appendChild(option(x[0], x[1]));
     });
     if (choisi) liste.value = choisi;
+  }
+
+  function option(valeur, texte) {
+    var o = el('option', null, texte);
+    o.value = valeur;
+    return o;
+  }
+
+  function preparerDevis(c) {
+    choixTva(devisForm.elements.taux_tva, c);
     totalDevis();
     db.rpc('formulaire_devis_branche').then(function (r) {
       var ferme = r.data === false;
@@ -637,6 +647,280 @@
     montrerFormulaire();
     devisForm.elements.destinataire.focus();
   });
+
+  // Formulaires « Facture », « Devis signé », « Rendez-vous », « Dossier » et « Compte rendu ».
+  // Chaque panneau porte data-demande="type". La base vérifie tout ; Make fait l'action et le brouillon.
+  var GMAIL = 'Relisez-le, puis cliquez sur «\u00a0Envoyer\u00a0».';
+  var FORMULAIRES = {
+    facture: {
+      attente: 'Préparation de la facture…',
+      requis: { nom: 'Indiquez le nom de votre client.', email: 'L\'adresse email de votre client n\'est pas valable.', adresse: 'Indiquez l\'adresse de votre client : elle est obligatoire sur une facture.', pro: 'Indiquez si votre client est un particulier ou un professionnel.', fin_travaux: 'Indiquez la date de fin des travaux.' },
+      fini: function (d) { return ['Facture ' + d.reference + ' prête', 'Elle est dans vos brouillons Gmail, avec le PDF joint. Relisez-la, puis cliquez sur «\u00a0Envoyer\u00a0».', true]; }
+    },
+    signature: {
+      attente: 'Enregistrement de la signature…',
+      requis: { numero: 'Choisissez le devis signé.' },
+      fini: function (d, v) {
+        return ['Devis noté comme signé', 'Ses relances sont arrêtées et le dossier du client est ouvert. ' + (v.mail ? 'Le mail de remerciement est dans vos brouillons Gmail. ' + GMAIL : 'Nous n\'avons pas l\'email de ce client : aucun mail n\'est préparé.'), v.mail];
+      }
+    },
+    rendez_vous: {
+      attente: 'Enregistrement du rendez-vous…',
+      requis: { nom: 'Indiquez le nom de votre client.', jour: 'Indiquez le jour.', heure: 'Indiquez l\'heure.' },
+      fini: function (d, v) { return ['Rendez-vous enregistré', 'Il est dans votre agenda Google. ' + (v.email ? 'La confirmation est dans vos brouillons Gmail. ' + GMAIL : ''), !!v.email]; }
+    },
+    dossier: {
+      attente: 'Ouverture du dossier…',
+      requis: { nom: 'Indiquez le nom de votre client.' },
+      fini: function (d, v) { return ['Dossier ouvert', (d.message ? '' : 'Le dossier Google Drive est créé. ') + (v.email ? 'Le mail de bienvenue est dans vos brouillons Gmail. ' + GMAIL : ''), !!v.email]; }
+    },
+    compte_rendu: {
+      attente: 'Rédaction du compte rendu…',
+      requis: { nom: 'Indiquez le client ou le chantier.', notes: 'Écrivez vos notes.' },
+      fini: function (d, v) { return ['Compte rendu prêt', (v.email ? 'Le compte rendu et le mail de suivi sont dans vos brouillons Gmail.' : 'Il est dans vos brouillons Gmail.') + ' Vérifiez chaque point avant de l\'envoyer.', true]; }
+    }
+  };
+  var listeDevis = [], listeDossiers = [];
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-demande]'), function (vue) {
+    var type = vue.getAttribute('data-demande'), F = FORMULAIRES[type];
+    var form = vue.querySelector('form'), bouton = form.querySelector('.onb-submit');
+    var cle = null, suivi = null;   // une clé par demande : toucher deux fois le bouton ne la fait pas deux fois
+    F.form = form;
+    F.r = function (nom) { return vue.querySelector('[data-r="' + nom + '"]'); };
+
+    F.ouvrir = function (enService) {
+      F.r('ferme').hidden = enService;
+      var montrer = enService && F.r('suite').hidden;
+      form.hidden = !montrer;
+      F.r('intro').hidden = !montrer;
+    };
+
+    function erreur(texte, champ) {
+      F.r('erreur').textContent = texte;
+      F.r('erreur').hidden = false;
+      if (champ && champ.setAttribute) { champ.setAttribute('aria-invalid', 'true'); champ.focus(); }
+    }
+
+    // Champ nommé par la base. Pour une ligne de facture, « Ligne 2 : … » donne la bonne ligne.
+    function champDe(nom, texte) {
+      var n = /^Ligne (\d+)/.exec(texte || ''), liste = nom ? form.querySelectorAll('[name="' + nom + '"]') : [];
+      return liste[n ? n[1] - 1 : 0];
+    }
+
+    function suite(titre, texte, gmail, fini) {
+      form.hidden = true;
+      F.r('intro').hidden = true;
+      F.r('suite').hidden = false;
+      F.r('titre').textContent = titre;
+      F.r('texte').textContent = texte;
+      F.r('gmail').hidden = !gmail;
+      F.r('autre').hidden = !fini;
+      vue.scrollIntoView({ block: 'nearest' });
+    }
+
+    function retour() {
+      F.r('suite').hidden = true;
+      F.r('intro').hidden = false;
+      form.hidden = false;
+    }
+
+    function suivre(id, v, debut) {
+      db.from('demandes').select('statut,reference,message').eq('id', id).maybeSingle().then(function (r) {
+        var d = r.data;
+        if (d && d.statut === 'prete') {
+          cle = null;
+          var x = F.fini(d, v);
+          // Un message de la base signale une étape manquante : il remplace la phrase sur le mail quand le mail manque.
+          var sansMail = d.message && /^Le mail/.test(d.message);
+          suite(x[0], sansMail ? d.message : x[1] + (d.message ? ' ' + d.message : ''), x[2] && !sansMail, true);
+          if (utilisateur) load(utilisateur);
+          return;
+        }
+        if (d && d.statut === 'erreur') {
+          // La clé est gardée : le nouvel essai reprend la même demande.
+          retour();
+          erreur(d.message || 'Cela n\'a pas marché. Rien n\'est parti chez votre client. Vos réponses sont gardées : réessayez dans quelques minutes.');
+          return;
+        }
+        if (Date.now() - debut > 90000) {
+          cle = null;
+          suite('Votre demande est enregistrée', 'La préparation prend plus de temps que prévu : inutile de recommencer. Si rien n\'est arrivé dans une heure, écrivez-nous.', false, true);
+          return;
+        }
+        suivi = setTimeout(function () { suivre(id, v, debut); }, 3000);
+      });
+    }
+
+    form.addEventListener('input', function (e) {
+      e.target.removeAttribute('aria-invalid');
+      F.r('erreur').hidden = true;
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      F.r('erreur').hidden = true;
+      Array.prototype.forEach.call(form.querySelectorAll('[aria-invalid]'), function (n) { n.removeAttribute('aria-invalid'); });
+      var v = {}, champs = form.elements, faute = null;
+      ['nom', 'email', 'adresse', 'pro', 'siren', 'fin_travaux', 'taux_tva', 'numero', 'jour', 'heure', 'duree', 'lieu', 'objet', 'pieces', 'etape', 'notes'].forEach(function (n) {
+        var c = champs[n];
+        if (!c) return;
+        v[n] = c.value.trim();
+        if (faute) return;
+        if ((F.requis[n] && !v[n]) || (n === 'email' && v[n] && !c.checkValidity())) faute = [F.requis[n] || 'L\'adresse email de votre client n\'est pas valable.', c];
+      });
+      if (faute) return erreur(faute[0], faute[1]);
+      if (type === 'facture') {
+        if (v.pro !== 'oui') v.siren = '';
+        v.lignes = lireLignes();
+        for (var i = 0; i < v.lignes.length; i++) {
+          var l = v.lignes[i], t = 'Ligne ' + (i + 1) + ' : ';
+          if (!l.designation) return erreur(t + 'décrivez le travail fait.', champDe('designation', t));
+          if (l.q === null) return erreur(t + 'indiquez la quantité, par exemple 1 ou 2,5.', champDe('quantite', t));
+          if (l.p === null) return erreur(t + 'indiquez votre prix hors taxes, par exemple 1250 ou 1250,50.', champDe('prix', t));
+        }
+        v.lignes = v.lignes.map(function (x) { return { designation: x.designation, quantite: String(x.q), prix: x.p.toFixed(2) }; });
+        if (!v.taux_tva) return erreur('Choisissez le taux de TVA.', champs.taux_tva);
+      }
+      if (type === 'signature') {
+        var choisi = listeDevis.filter(function (x) { return x.numero === v.numero; })[0];
+        v.mail = !!(choisi && choisi.email_destinataire);
+      }
+      v.cle = cle = cle || window.crypto.randomUUID();
+      bouton.disabled = true;
+      db.rpc('demander_automatisation', { p_type: type, p_demande: v }).then(function (r) {
+        bouton.disabled = false;
+        if (r.error || !r.data) return erreur('L\'envoi a échoué. Vérifiez votre connexion et réessayez.');
+        if (!r.data.ok) return erreur(r.data.erreur, champDe(r.data.champ, r.data.erreur));
+        suite(F.attente, 'Comptez une dizaine de secondes.', false, false);
+        suivre(r.data.id, v, Date.now());
+      });
+    });
+
+    F.r('autre').addEventListener('click', function () {
+      clearTimeout(suivi);
+      cle = null;
+      form.reset();
+      if (type === 'facture') { F.r('lignes').textContent = ''; ajouterLigne(); majFacture(); }
+      retour();
+      form.elements[0].focus();
+    });
+  });
+
+  // Facture : lignes, total et reprise d'un devis.
+  var factureForm = FORMULAIRES.facture.form, factureR = FORMULAIRES.facture.r;
+
+  function ajouterLigne(focus) {
+    var boite = factureR('lignes'), f = el('fieldset', 'ligne');
+    f.appendChild(el('legend'));
+    function champ(parent, texte, balise, nom, attrs) {
+      var lab = el('label', null, texte + ' '), c = document.createElement(balise);
+      c.name = nom;
+      c.autocomplete = 'off';
+      Object.keys(attrs).forEach(function (k) { c.setAttribute(k, attrs[k]); });
+      lab.appendChild(c);
+      parent.appendChild(lab);
+      return c;
+    }
+    var premier = champ(f, 'Travail fait', 'textarea', 'designation', { rows: 2, maxlength: 1000 });
+    var prix = el('div', 'devis-prix');
+    champ(prix, 'Prix unitaire hors taxes, en euros', 'input', 'prix', { inputmode: 'decimal', maxlength: 15 });
+    champ(prix, 'Quantité', 'input', 'quantite', { inputmode: 'decimal', maxlength: 9, value: '1' });
+    f.appendChild(prix);
+    var oter = el('button', 'link-btn', 'Retirer cette ligne');
+    oter.type = 'button';
+    oter.addEventListener('click', function () { f.remove(); majFacture(); factureR('ajouter').focus(); });
+    f.appendChild(oter);
+    boite.appendChild(f);
+    majFacture();
+    if (focus) premier.focus();
+    return f;
+  }
+
+  function lireQuantite(t) {
+    t = t.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
+    return /^\d{1,6}(\.\d{1,3})?$/.test(t) && Number(t) > 0 ? Number(t) : null;
+  }
+
+  function lireLignes() {
+    return Array.prototype.map.call(factureR('lignes').children, function (f) {
+      function val(n) { return f.querySelector('[name="' + n + '"]').value; }
+      return { designation: val('designation').trim(), q: lireQuantite(val('quantite')), p: lirePrix(val('prix')) };
+    });
+  }
+
+  function majFacture() {
+    var lignes = lireLignes(), taux = factureForm.elements.taux_tva.value;
+    Array.prototype.forEach.call(factureR('lignes').children, function (f, i) {
+      f.querySelector('legend').textContent = 'Ligne ' + (i + 1);
+      f.querySelector('.link-btn').hidden = lignes.length === 1;
+    });
+    factureR('ajouter').hidden = lignes.length >= 20;
+    factureR('siren').hidden = factureForm.elements.pro.value !== 'oui';
+    var complet = lignes.every(function (l) { return l.q !== null && l.p !== null; });
+    var ht = lignes.reduce(function (s, l) { return s + Math.round(l.q * l.p * 100 + 1e-6); }, 0) / 100;
+    factureR('total').textContent = !complet || taux === '' ? ''
+      : taux === '0' ? 'Total de la facture : ' + fmtEur.format(ht) + ', sans TVA'
+      : 'Total de la facture : ' + fmtEur.format(Math.round(ht * (100 + Number(taux)) + 1e-6) / 100) + ' TTC';
+  }
+  factureForm.addEventListener('input', majFacture);
+  factureForm.addEventListener('change', majFacture);
+  factureR('ajouter').addEventListener('click', function () { ajouterLigne(true); });
+  ajouterLigne();
+
+  factureForm.elements.devis.addEventListener('change', function () {
+    var num = this.value, d = listeDevis.filter(function (x) { return x.numero === num; })[0];
+    if (!d) return;
+    factureForm.elements.nom.value = d.destinataire || '';
+    factureForm.elements.email.value = d.email_destinataire || '';
+    factureR('lignes').textContent = '';
+    var f = ajouterLigne();
+    f.querySelector('[name="designation"]').value = d.designation || '';
+    f.querySelector('[name="prix"]').value = d.montant_ht ? String(d.montant_ht).replace('.', ',') : '';
+    if (d.taux_tva !== null && d.montant_ht) factureForm.elements.taux_tva.value = String(Number(d.taux_tva));
+    if (factureForm.elements.taux_tva.selectedIndex < 0) factureForm.elements.taux_tva.selectedIndex = 0;
+    majFacture();
+  });
+
+  // Compte rendu : un dossier choisi dans la liste apporte l'email du client.
+  FORMULAIRES.compte_rendu.form.elements.nom.addEventListener('change', function () {
+    var nom = this.value.trim(), d = listeDossiers.filter(function (x) { return x.nom === nom; })[0];
+    var mail = FORMULAIRES.compte_rendu.form.elements.email;
+    if (d && d.email && !mail.value) mail.value = d.email;
+  });
+
+  function nomDevis(d) {
+    return d.destinataire + ' – ' + (/^SANS-N-/.test(d.numero) ? 'devis du ' + d.date_envoi.split('-').reverse().join('/') : 'devis ' + d.numero);
+  }
+
+  function preparerFormulaires(id, c) {
+    choixTva(factureForm.elements.taux_tva, c);
+    majFacture();
+    db.rpc('formulaires_branches').then(function (r) {
+      if (r.error || !Array.isArray(r.data)) return;
+      Object.keys(FORMULAIRES).forEach(function (t) { FORMULAIRES[t].ouvrir(r.data.indexOf(t) >= 0); });
+    });
+    db.from('devis').select('numero,destinataire,email_destinataire,designation,montant_ht,taux_tva,statut,date_envoi').eq('client_id', id).eq('archive', false).order('date_envoi', { ascending: false }).limit(200).then(function (r) {
+      listeDevis = r.data || [];
+      var signer = listeDevis.filter(function (d) { return d.statut !== 'signe'; });
+      remplir(FORMULAIRES.signature.form.elements.numero, signer);
+      remplir(factureForm.elements.devis, listeDevis);
+      FORMULAIRES.signature.r('vide').hidden = signer.length > 0;
+    });
+    db.from('dossiers_clients').select('nom,email').eq('client_id', id).eq('archive', false).order('date_action', { ascending: false }).limit(200).then(function (r) {
+      listeDossiers = r.data || [];
+      $('liste-dossiers').textContent = '';
+      listeDossiers.forEach(function (d) { $('liste-dossiers').appendChild(option(d.nom, '')); });
+    });
+    // La première entrée (« À choisir », « Non, facture sans devis ») reste, ainsi que le choix en cours.
+    function remplir(liste, devis) {
+      var choisi = liste.value;
+      while (liste.options.length > 1) liste.remove(1);
+      devis.forEach(function (d) { liste.appendChild(option(d.numero, nomDevis(d))); });
+      liste.value = choisi;
+      if (liste.selectedIndex < 0) liste.selectedIndex = 0;
+    }
+  }
 
   function renderClient(c) {
     var name = (c && c.nom_entreprise) || 'votre entreprise';
