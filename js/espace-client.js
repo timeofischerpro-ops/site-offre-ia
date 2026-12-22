@@ -15,6 +15,15 @@
   // Lien « mot de passe oublié » (type=recovery) : seul l'écran « Nouveau mot de passe » s'affiche,
   // sans le tableau de bord derrière, jusqu'à l'enregistrement du nouveau mot de passe.
   var recuperation = /type=recovery/.test(window.location.hash);
+  // Lien de nos mails (#acces=…) : invitation ou mot de passe oublié, voir supabase/liens-acces.sql.
+  var acces = (/[#&]acces=([^&]*)/.exec(window.location.hash) || [])[1];
+  // Ancien lien Supabase refusé (#error=…) : à expliquer, au lieu d'afficher une connexion sans un mot.
+  var lienRefuse = /[#&]error(_code)?=/.test(window.location.hash);
+  // Le jeton ne reste ni dans la barre d'adresse ni dans l'historique.
+  if ((acces !== undefined || lienRefuse) && window.history.replaceState) {
+    window.history.replaceState(null, '', window.location.pathname);
+  }
+  var LIEN_EXPIRE = 'Ce lien n\'est plus valable : il a expiré ou a déjà servi. Si vous avez déjà choisi votre mot de passe, connectez-vous. Sinon, saisissez votre email puis cliquez sur « Mot de passe oublié ? » pour recevoir un nouveau lien.';
   var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   var fmtEur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
   var fmtDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -74,19 +83,47 @@
       return;
     }
     $('login-msg').textContent = 'Envoi en cours…';
-    db.auth.resetPasswordForEmail(email, {
-      redirectTo: 'https://timeofischerpro-ops.github.io/site-offre-ia/espace-client.html'
-    }).then(function (r) {
-      // Supabase limite le nombre de mails de réinitialisation par heure : le dire plutôt que d'annoncer un envoi.
-      if (r.error && (r.error.status === 429 || /rate limit|security purposes/i.test(r.error.message || ''))) {
-        $('login-msg').textContent = 'Trop de demandes en peu de temps. Réessayez dans une heure, ou utilisez le dernier mail déjà reçu.';
-      } else if (r.error) {
-        $('login-msg').textContent = 'L\'envoi a échoué. Réessayez dans quelques minutes.';
-      } else {
-        $('login-msg').textContent = 'Si un compte existe pour cet email, un lien de réinitialisation vient d\'être envoyé. Utilisez le dernier mail reçu.';
-      }
+    lienAcces({ action: 'oubli', email: email }).then(function (j) {
+      $('login-msg').textContent = j.ok
+        ? 'Si un compte existe pour cet email, un lien vient d\'être envoyé. Il est valable 1 heure. Utilisez le dernier mail reçu.'
+        : 'L\'envoi a échoué. Réessayez dans quelques minutes.';
     });
   });
+
+  // Fonction Supabase « lien-acces ». Répond toujours un objet : { ok: false } si le réseau ou le serveur échoue.
+  function lienAcces(corps) {
+    return fetch(SUPABASE_URL + '/functions/v1/lien-acces', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY },
+      body: JSON.stringify(corps)
+    }).then(function (r) { return r.json(); }).catch(function () { return { ok: false }; });
+  }
+
+  // Ouvre la session à partir du lien du mail, puis affiche le choix du mot de passe.
+  function ouvrirAcces() {
+    $('login').hidden = false;
+    $('login-form').hidden = true;
+    $('forgot').hidden = true;
+    var intro = document.querySelector('#login .login-card > p');
+    var texte = intro.textContent;
+    intro.textContent = 'Ouverture de votre lien…';
+    function retour(msg) {
+      intro.textContent = texte;
+      $('login-form').hidden = false;
+      $('forgot').hidden = false;
+      $('login').hidden = false;
+      $('login-msg').textContent = msg;
+    }
+    var PANNE = 'Impossible d\'ouvrir votre lien pour le moment. Vérifiez votre connexion, puis rouvrez-le depuis le mail.';
+    lienAcces({ action: 'ouvrir', jeton: acces }).then(function (j) {
+      if (!j.ok) { retour(j.expire ? LIEN_EXPIRE : PANNE); return; }
+      return db.auth.verifyOtp({ type: 'recovery', token_hash: j.code }).then(function (r) {
+        if (r.error || !r.data || !r.data.session) { retour(PANNE); return; }
+        invitation = j.motif === 'invitation';
+        showReset();
+      });
+    }).catch(function () { retour(PANNE); });
+  }
 
   function showReset() {
     $('login').hidden = true;
@@ -98,7 +135,7 @@
   }
 
   db.auth.onAuthStateChange(function (event) {
-    if (event === 'PASSWORD_RECOVERY' || ((invitation || recuperation) && event === 'SIGNED_IN')) showReset();
+    if ((event === 'PASSWORD_RECOVERY' && acces === undefined) || ((invitation || recuperation) && event === 'SIGNED_IN')) showReset();
   });
 
   $('reset-form').addEventListener('submit', function (e) {
@@ -118,6 +155,8 @@
       }
       f.password.value = '';
       $('reset').hidden = true;
+      // Le lien du mail ne sert plus. Best effort : il expire de toute façon.
+      db.rpc('fermer_mes_liens_acces').then(function () {}, function () {});
       enter(r.data.user);
     });
   });
@@ -533,6 +572,8 @@
     });
   }
 
+  if (acces !== undefined) { ouvrirAcces(); return; }
+
   // Session existante ?
   db.auth.getSession().then(function (r) {
     var session = r.data && r.data.session;
@@ -552,7 +593,8 @@
       }
       return;
     }
-    if (session) enter(session.user);
-    else $('login').hidden = false;
+    if (session) { enter(session.user); return; }
+    $('login').hidden = false;
+    if (lienRefuse) $('login-msg').textContent = LIEN_EXPIRE;
   });
 })();

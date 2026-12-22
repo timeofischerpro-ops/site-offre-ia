@@ -295,7 +295,9 @@
     }).then(function (res) {
       btn.disabled = false;
       if (!res.ok || !res.j.ok) { msg.textContent = res.j.erreur || 'Invitation impossible. Réessayez.'; return; }
-      msg.textContent = 'Invitation envoyée à ' + res.j.email + '. Sa fiche est créée.';
+      msg.textContent = res.j.renvoi
+        ? 'Ce client était déjà invité : un nouveau lien vient de partir à ' + res.j.email + '.'
+        : 'Invitation envoyée à ' + res.j.email + '. Sa fiche est créée.';
       f.reset();
       loadClients();
     }).catch(function () {

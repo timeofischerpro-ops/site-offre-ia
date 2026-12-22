@@ -1,7 +1,8 @@
 // Edge Function « inviter-client » (déployée sur le projet Supabase fischer-automate).
 // Appelée par le bouton « Envoyer l'invitation » de admin.html, uniquement avec une session administrateur.
-// 1. vérifie la session admin (est_admin), 2. envoie l'invitation Supabase (mail avec le lien d'accès),
-// 3. crée la fiche client et ses 5 automatisations en pause (initialiser_client).
+// 1. vérifie la session admin (est_admin), 2. crée le compte et la fiche client avec ses 5 automatisations
+// en pause (initialiser_client), 3. envoie le mail d'invitation (envoyer_lien_acces, lien valable 7 jours).
+// Même adresse invitée une 2e fois avant sa première connexion : un nouveau lien est envoyé.
 // La clé secrète reste dans l'environnement Supabase : jamais dans le dépôt ni dans le navigateur.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -10,8 +11,6 @@ const CORS = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
-
-const REDIRECT = 'https://timeofischerpro-ops.github.io/site-offre-ia/espace-client.html';
 
 const json = (corps: unknown, statut = 200) =>
   new Response(JSON.stringify(corps), { status: statut, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -45,29 +44,38 @@ Deno.serve(async (req: Request) => {
 
   const svc = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 
-  // 1. Invitation : Supabase envoie le mail avec le lien qui ouvre « Créez votre mot de passe ».
-  const { data: invitation, error: errInvitation } = await svc.auth.admin.inviteUserByEmail(email, { redirectTo: REDIRECT });
-  if (errInvitation || !invitation?.user) {
-    const existe = /already|registered|exists/i.test(errInvitation?.message ?? '');
-    return json({
-      ok: false,
-      erreur: existe ? 'Cette adresse a déjà un compte client.' : "Invitation impossible, vérifiez l'adresse.",
-    }, 400);
+  // 1. Compte de connexion, sans mail de Supabase (son service intégré refuse les adresses hors équipe).
+  const { data: compte, error: errCompte } = await svc.auth.admin.createUser({ email, email_confirm: false });
+  if (errCompte || !compte?.user) {
+    const existe = errCompte?.code === 'email_exists' || /already|registered|exists/i.test(errCompte?.message ?? '');
+    if (!existe) return json({ ok: false, erreur: "Invitation impossible, vérifiez l'adresse." }, 400);
+    // Client déjà invité mais jamais connecté : on renvoie un lien neuf.
+    const { data: renvoye } = await svc.rpc('renvoyer_invitation', { p_email: email });
+    if (!renvoye) return json({ ok: false, erreur: 'Cette adresse a déjà un compte client.' }, 400);
+    await svc.rpc('journaliser', { p_categorie: 'Invitation', p_client: renvoye, p_detail: 'Invitation renvoyée à ' + email });
+    return json({ ok: true, id: renvoye, email, renvoi: true });
   }
 
   // 2. Fiche client + 5 automatisations en pause (statut « à remplir »).
-  const id = invitation.user.id;
-  const { error: errInit } = await svc.rpc('initialiser_client', {
+  const id = compte.user.id;
+  const { data: fiche, error: errInit } = await svc.rpc('initialiser_client', {
     p_user: id,
     p_reglages: { nom_entreprise: nom, email_contact: email },
   });
-  if (errInit) {
+  if (errInit || fiche?.ok === false) {
     // Pas de compte orphelin : on annule l'invitation si la fiche n'a pas pu être créée.
     await svc.auth.admin.deleteUser(id);
     return json({ ok: false, erreur: 'Fiche client impossible à créer, invitation annulée.' }, 500);
   }
 
-  // 3. Trace dans le journal admin (et la feuille Google, via Make).
+  // 3. Mail d'invitation : lien personnel vers « Créez votre mot de passe ».
+  const { data: envoye, error: errMail } = await svc.rpc('envoyer_lien_acces', { p_user: id, p_motif: 'invitation' });
+  if (errMail || envoye !== true) {
+    await svc.auth.admin.deleteUser(id);
+    return json({ ok: false, erreur: "Mail d'invitation impossible à envoyer, invitation annulée. Réessayez." }, 500);
+  }
+
+  // 4. Trace dans le journal admin (et la feuille Google, via Make).
   await svc.rpc('journaliser', { p_categorie: 'Invitation', p_client: id, p_detail: 'Invitation envoyée à ' + email });
 
   return json({ ok: true, id, email });
