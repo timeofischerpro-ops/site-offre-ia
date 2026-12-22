@@ -54,7 +54,10 @@ end $function$;
 -- Relances du jour, avec la recherche Gmail à faire avant chacune. Un devis qui a déjà reçu une réponse n'y est plus.
 -- Heure d'envoi inconnue (devis plus ancien que cet ajout) : on compte à partir du lendemain, pour ne pas prendre
 -- la demande de devis du matin pour une réponse.
-create or replace function public.relances_devis_a_controler(p_client uuid)
+-- p_ecart : nombre de jours minimum entre deux relances d'un même devis (4 dans Make). Sans lui, un devis ancien
+-- jamais relancé (scénario en pause, par exemple) partirait trois fois en trois jours.
+drop function if exists public.relances_devis_a_controler(uuid);
+create or replace function public.relances_devis_a_controler(p_client uuid, p_ecart integer default 0)
  returns table(numero text, email_destinataire text, objet text, html text, rang integer, recherche text)
  language sql
  stable
@@ -71,6 +74,7 @@ as $function$
   cross join lateral (select public.email_ok(l.email_destinataire) as mail,
     floor(extract(epoch from coalesce(d.envoye_le, (d.date_envoi + 1)::timestamp at time zone 'Europe/Paris')))::bigint as ts) e
   where d.reponse_le is null
+    and (d.derniere_relance is null or public.aujourdhui() >= d.derniere_relance + p_ecart)
 $function$;
 
 -- p_message : « identifiant du signe trouvé | identifiant du mail de rejet », chaque partie vide si rien n'est trouvé.
@@ -99,9 +103,9 @@ end $function$;
 revoke all on function public.trg_devis_envoye_le() from public, anon, authenticated;
 revoke all on function public.marquer_documents_envoyes_le(uuid, text, text) from public, anon, authenticated;
 revoke all on function public.enregistrer_devis_pdf_le(uuid, text, text, text) from public, anon, authenticated;
-revoke all on function public.relances_devis_a_controler(uuid) from public, anon, authenticated;
+revoke all on function public.relances_devis_a_controler(uuid, integer) from public, anon, authenticated;
 revoke all on function public.decider_relance(uuid, text, text) from public, anon, authenticated;
 grant execute on function public.marquer_documents_envoyes_le(uuid, text, text) to service_role;
 grant execute on function public.enregistrer_devis_pdf_le(uuid, text, text, text) to service_role;
-grant execute on function public.relances_devis_a_controler(uuid) to service_role;
+grant execute on function public.relances_devis_a_controler(uuid, integer) to service_role;
 grant execute on function public.decider_relance(uuid, text, text) to service_role;
