@@ -246,7 +246,7 @@ h1, h2, h3 { font-family: var(--font-d); letter-spacing: -.01em; margin: 0; }
 .kpi-tag { position: absolute; top: 20px; right: 20px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(224, 83, 61, .14); color: var(--warn); }
 
 /* Tableaux */
-.table-wrap { overflow-x: auto; border-radius: var(--radius-m); background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .6); }
+.table-wrap { position: relative; overflow-x: auto; border-radius: var(--radius-m); background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .6); }
 .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .tbl th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; padding: 12px 14px; border-bottom: 1px solid rgba(14, 27, 38, .08); }
 .tbl td { padding: 12px 14px; border-bottom: 1px solid rgba(14, 27, 38, .06); vertical-align: middle; }
@@ -308,10 +308,6 @@ h1, h2, h3 { font-family: var(--font-d); letter-spacing: -.01em; margin: 0; }
 .bloc-choix { display: inline-flex; align-items: center; gap: 6px; margin: 0 16px 10px 0; font-size: 14px; cursor: pointer; }
 .bloc-choix input { accent-color: #1593c6; width: 16px; height: 16px; }
 .onb-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
-.onb-actions details { flex-basis: 100%; margin-top: 6px; padding: 12px 14px; border-radius: 14px; background: rgba(224, 83, 61, .07); border: 1px solid rgba(224, 83, 61, .2); }
-.onb-actions summary { cursor: pointer; font-weight: 600; color: #b8361f; font-size: 14px; }
-.onb-actions details[open] summary { margin-bottom: 10px; }
-.onb-actions details input { width: min(320px, 100%); margin-right: 10px; margin-bottom: 8px; }
 
 /* Les boutons créés par le script (classe btn) prennent l'allure des pilules */
 .btn {
@@ -356,3 +352,22 @@ h1, h2, h3 { font-family: var(--font-d); letter-spacing: -.01em; margin: 0; }
 .prospect-fiche > dl dd { margin: 0; overflow-wrap: anywhere; }
 .prospect-fiche textarea { font: inherit; font-size: 14px; border-radius: 10px; border: 1px solid rgba(15, 23, 42, .15); padding: 10px; margin-bottom: 8px; background: rgba(255, 255, 255, .8); }
 .prospect-fiche .onb-bloc > p:first-child { font-weight: 600; font-size: 14px; }
+
+/* Suppression d'un client ou d'un prospect : boutons et fenêtre de confirmation. */
+.tbl-actions { display: flex; align-items: center; gap: 8px; }
+.adm .pill-danger-light { background: rgba(224, 83, 61, .1); color: #a32c17; border: 1px solid rgba(224, 83, 61, .3); }
+.adm .pill-danger-light:hover { background: rgba(224, 83, 61, .2); }
+.adm .pill-danger { background: #b8361f; color: #fff; }
+.adm .pill-danger:hover { background: #9c2c18; }
+.pill-danger:disabled { cursor: not-allowed; }
+.dlg-suppr { width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 26px; border: 0; border-radius: 22px; background: #fff; color: var(--ink); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .55); }
+.dlg-suppr::backdrop { background: rgba(6, 20, 28, .6); }
+.dlg-suppr h2 { margin: 0 0 8px; font-size: 20px; overflow-wrap: anywhere; }
+.dlg-suppr p { margin: 0 0 12px; font-size: 15px; overflow-wrap: anywhere; }
+.dlg-suppr ul { margin: 0 0 16px; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); list-style: disc; }
+.dlg-suppr label { display: block; font-size: 14px; color: var(--ink-2); }
+.dlg-suppr label strong { color: var(--ink); overflow-wrap: anywhere; }
+.dlg-suppr input { display: block; width: 100%; height: 44px; margin-top: 8px; padding: 0 14px; border: 1px solid rgba(14, 27, 38, .25); border-radius: 12px; font: 16px var(--font); color: var(--ink); background: #fff; }
+.dlg-suppr .login-msg { margin: 10px 0 0; color: #a32c17; }
+.dlg-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.dlg-actions .pill-light { border-color: rgba(14, 27, 38, .2); }

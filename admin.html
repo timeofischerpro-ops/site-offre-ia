@@ -211,6 +211,7 @@
                 <tbody id="clients-body"></tbody>
               </table>
             </div>
+            <p class="muted" id="clients-msg" role="status"></p>
           </section>
 
           <section class="card prospects" id="prospects" aria-labelledby="t-prospects">
@@ -233,6 +234,7 @@
                 <tbody id="prospects-body"></tbody>
               </table>
             </div>
+            <p class="muted" id="prospects-msg" role="status"></p>
             <div class="prospect-fiche" id="prospect-fiche" hidden></div>
           </section>
 
@@ -350,6 +352,23 @@
       </main>
     </div>
   </div>
+
+  <!-- Confirmation avant suppression définitive (client ou prospect) -->
+  <dialog class="dlg-suppr" id="dlg-suppr" aria-labelledby="t-suppr" aria-describedby="suppr-texte">
+    <form id="suppr-form" novalidate>
+      <h2 id="t-suppr">Supprimer ?</h2>
+      <p id="suppr-texte"></p>
+      <ul id="suppr-points"></ul>
+      <label id="suppr-champ">Pour confirmer, recopiez : <strong id="suppr-attendu"></strong>
+        <input type="text" id="suppr-nom" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </label>
+      <p class="login-msg" id="suppr-msg" role="alert"></p>
+      <div class="dlg-actions">
+        <button type="button" class="pill pill-light" id="suppr-non">Annuler</button>
+        <button type="submit" class="pill pill-danger" id="suppr-ok">Supprimer définitivement</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="js/vendor/supabase.js" defer></script>
   <script src="js/admin.js" defer></script>

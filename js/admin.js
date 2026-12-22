@@ -122,6 +122,7 @@
   });
 
   function enter(user) {
+    monCompte = user.id;
     $('login').hidden = true;
     $('reset').hidden = true;
     $('shell').hidden = false;
@@ -200,7 +201,11 @@
         var btn = el('button', 'btn btn-small', 'Ouvrir');
         btn.type = 'button';
         btn.addEventListener('click', function () { loadDetail(l.client); });
-        tdB.appendChild(btn);
+        var act = el('div', 'tbl-actions');
+        act.appendChild(btn);
+        if (l.client.id === monCompte) act.appendChild(el('span', 'muted', 'Votre compte'));
+        else act.appendChild(boutonSupprimer(l.client.nom_entreprise, function () { demanderSuppressionClient(l.client); }));
+        tdB.appendChild(act);
         tr.appendChild(tdB);
         body.appendChild(tr);
       });
@@ -480,6 +485,8 @@
     perdu: ['', 'Perdu']
   };
   var prospectOuvert = null;
+  var monCompte = null;   // compte administrateur connecté : jamais supprimable (la base le refuse aussi)
+  var clientOuvert = null;
 
   function loadProspects() {
     db.from('prospects').select('*').order('created_at', { ascending: false }).limit(100).then(function (r) {
@@ -514,7 +521,10 @@
         var b = el('button', 'pill pill-light', 'Ouvrir');
         b.type = 'button';
         b.addEventListener('click', function () { ouvrirProspect(p); });
-        tdA.appendChild(b);
+        var act = el('div', 'tbl-actions');
+        act.appendChild(b);
+        act.appendChild(boutonSupprimer(p.entreprise || p.nom || 'ce prospect', function () { demanderSuppressionProspect(p); }));
+        tdA.appendChild(act);
         tr.appendChild(tdA);
         body.appendChild(tr);
         if (prospectOuvert === p.id) ouvrirProspect(p);
@@ -655,8 +665,111 @@
       });
       act.appendChild(bP);
     }
-    if (act.childNodes.length) box.appendChild(act);
+    act.appendChild(boutonSupprimer(p.entreprise || p.nom || 'ce prospect', function () { demanderSuppressionProspect(p); }));
+    box.appendChild(act);
     box.appendChild(msg);
+  }
+
+  // ---------- Suppression définitive (client ou prospect), toujours après confirmation ----------
+
+  function boutonSupprimer(nom, action) {
+    var b = el('button', 'pill pill-danger-light pill-sm', 'Supprimer');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Supprimer ' + nom);
+    b.addEventListener('click', action);
+    return b;
+  }
+
+  // o : titre, texte, points[], nomExact (à recopier, facultatif), executer() → requête, fini()
+  function confirmerSuppression(o) {
+    var dlg = $('dlg-suppr'), input = $('suppr-nom'), go = $('suppr-ok'), msg = $('suppr-msg');
+    var enCours = false;
+    $('t-suppr').textContent = o.titre;
+    $('suppr-texte').textContent = o.texte;
+    var ul = $('suppr-points');
+    ul.textContent = '';
+    o.points.forEach(function (t) { ul.appendChild(el('li', null, t)); });
+    $('suppr-champ').hidden = !o.nomExact;
+    $('suppr-attendu').textContent = o.nomExact || '';
+    input.value = '';
+    msg.textContent = '';
+
+    function valide() { return !o.nomExact || input.value.trim() === o.nomExact.trim(); }
+    function etat() { go.disabled = enCours || !valide(); $('suppr-non').disabled = enCours; }
+    input.oninput = etat;
+    dlg.oncancel = function (e) { if (enCours) e.preventDefault(); };
+    $('suppr-non').onclick = function () { dlg.close(); };
+    $('suppr-form').onsubmit = function (e) {
+      e.preventDefault();
+      if (enCours || !valide()) return;
+      enCours = true; etat();
+      msg.textContent = 'Suppression en cours…';
+      Promise.resolve(o.executer()).then(function (r) {
+        enCours = false; etat();
+        if (r.error || !r.data || !r.data.ok) { msg.textContent = (r.data && r.data.erreur) || 'Suppression impossible. Réessayez.'; return; }
+        dlg.close();
+        o.fini();
+      }, function () {
+        enCours = false; etat();
+        msg.textContent = 'Connexion impossible. Réessayez.';
+      });
+    };
+    etat();
+    dlg.showModal();
+    (o.nomExact ? input : $('suppr-non')).focus();
+  }
+
+  function demanderSuppressionClient(c) {
+    confirmerSuppression({
+      titre: 'Supprimer « ' + c.nom_entreprise + ' » ?',
+      texte: 'C’est définitif : rien ne pourra être récupéré.',
+      points: [
+        'Toutes ses données sont effacées : questionnaire, devis, factures, dossiers, documents, activité.',
+        'Son accès à l’espace client est supprimé. Aucun mail ne lui est envoyé.',
+        'Ses scénarios Make ne s’arrêtent pas seuls : désactivez-les à la main.',
+        'Pour garder une copie, exportez ses données depuis sa fiche avant de supprimer.'
+      ],
+      nomExact: c.nom_entreprise,
+      executer: function () { return db.rpc('supprimer_client', { p_client: c.id, p_confirmation: c.nom_entreprise }); },
+      fini: function () {
+        if (clientOuvert === c.id) {
+          clientOuvert = null;
+          $('detail').hidden = true;
+          $('nav-detail').hidden = true;
+        }
+        $('clients-msg').textContent = 'Client « ' + c.nom_entreprise + ' » supprimé.';
+        $('t-clients').scrollIntoView({ block: 'start' });
+        loadClients();
+        loadActivite();
+      }
+    });
+  }
+
+  function demanderSuppressionProspect(p) {
+    var nom = p.entreprise || p.nom || 'Sans nom';
+    var points = ['Sa fiche est effacée : coordonnées, demande, compte rendu, devis.'];
+    if (p.creneau_appel && new Date(p.creneau_appel).getTime() > Date.now()) {
+      points.push('Son appel du ' + moment(p.creneau_appel) + ' reste dans votre agenda : annulez-le à part.');
+    }
+    if (p.statut === 'devis_envoye') points.push('Le devis déjà envoyé reste dans sa boîte mail.');
+    if (p.statut !== 'perdu' && p.statut !== 'accepte') points.push('Pour garder une trace d’un refus, utilisez plutôt « Marquer perdu ».');
+    confirmerSuppression({
+      titre: 'Supprimer le prospect « ' + nom + ' » ?',
+      texte: (p.email ? p.email + '. ' : '') + 'C’est définitif : rien ne pourra être récupéré.',
+      points: points,
+      executer: function () { return db.rpc('supprimer_prospect', { p_prospect: p.id }); },
+      fini: function () {
+        if (prospectOuvert === p.id) {
+          prospectOuvert = null;
+          $('prospect-fiche').hidden = true;
+          $('prospect-fiche').textContent = '';
+        }
+        $('prospects-msg').textContent = 'Prospect « ' + nom + ' » supprimé.';
+        loadProspects();
+        loadJournal();
+        loadActivite();
+      }
+    });
   }
 
   // Sortie de client : export des données (portabilité) et suppression (effacement).
@@ -682,30 +795,13 @@
     });
     box.appendChild(exp);
 
-    var det = el('details');
-    det.appendChild(el('summary', null, 'Supprimer ce client (irréversible)'));
-    var input = el('input');
-    input.type = 'text';
-    input.placeholder = c.nom_entreprise;
-    input.setAttribute('aria-label', 'Recopiez le nom exact de l\'entreprise pour confirmer');
-    var go = el('button', 'btn btn-small', 'Supprimer définitivement');
-    go.type = 'button';
-    go.addEventListener('click', function () {
-      go.disabled = true;
-      db.rpc('supprimer_client', { p_client: c.id, p_confirmation: input.value }).then(function (r) {
-        go.disabled = false;
-        if (r.error || !r.data || !r.data.ok) return fail((r.data && r.data.erreur) || 'Suppression impossible.');
-        $('detail').hidden = true;
-        loadClients();
-      });
-    });
-    det.appendChild(input);
-    det.appendChild(go);
-    box.appendChild(det);
+    if (c.id === monCompte) box.appendChild(el('span', 'muted', 'Votre compte administrateur : suppression impossible, vous perdriez l’accès à cette page.'));
+    else box.appendChild(boutonSupprimer(c.nom_entreprise, function () { demanderSuppressionClient(c); }));
   }
 
   function loadDetail(c) {
     var id = c.id;
+    clientOuvert = id;
     var now = new Date();
     var prefix = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
     var mois = prefix + '-01';
