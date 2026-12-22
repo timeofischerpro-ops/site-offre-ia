@@ -269,7 +269,7 @@ AS $function$
     when p_detail ~* '(credit|billing|insufficient|balance|payment)' then
       json_build_object('cause','Le crédit du service d''intelligence artificielle est épuisé.','action','Recharger le crédit du service, puis relancer le traitement concerné.')
     when p_detail ~* '(\m(401|403)\M|unauthori[sz]ed|invalid_grant|invalid.?token|token|refresh|permission|forbidden|authoriz|connection.*(invalid|expired|revoked))' then
-      json_build_object('cause','La connexion à votre compte (Gmail, Agenda ou Drive) a expiré ou a été refusée.','action','Vous reconnecter à ce compte depuis la page des connexions, puis relancer le traitement concerné.')
+      json_build_object('cause','La connexion à votre compte (Gmail, Agenda ou Drive) a expiré ou a été refusée.','action','Nous répondre : nous vous enverrons un lien pour autoriser de nouveau ce compte.')
     when p_detail ~* '(\m429\M|rate.?limit|quota|too many|limit)' then
       json_build_object('cause','Une limite d''utilisation a été atteinte momentanément.','action','Patienter quelques minutes : si le message revient, le signaler.')
     when p_detail ~* '(\m404\M|not found|introuvable|does not exist)' then
@@ -1129,6 +1129,57 @@ begin
 
   return json_build_object('ok', true, 'to', p.email, 'objet', objet, 'html', html, 'html_devis', doc,
     'nom_pdf_devis', 'Devis ' || num || '.pdf', 'nom_pdf_cgv', 'conditions-generales-de-prestation.pdf');
+end $function$;
+
+-- Migration alertes_copie_proprietaire : copie au propriétaire, automatisation en « erreur » dans la vue admin.
+CREATE OR REPLACE FUNCTION public.alerte_erreur(p_client uuid, p_scenario text, p_etape text, p_detail text)
+ RETURNS json
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+declare c clients%rowtype; dest text; v_sc text; v_et text; v_det text; clair json; deja boolean; v_html text; v_admin text;
+begin
+  select * into c from clients where id = p_client;
+  if not found then return json_build_object('envoyer', false); end if;
+  v_sc := left(coalesce(nullif(trim(p_scenario),''),'Automatisation'), 120);
+  v_et := left(coalesce(nullif(trim(p_etape),''),'étape non précisée'), 120);
+  v_det := left(regexp_replace(coalesce(p_detail,''), '[[:cntrl:]]+', ' ', 'g'), 300);
+  clair := public.erreur_en_clair(v_det);
+  dest := coalesce(public.email_ok(c.email_alertes), public.email_ok(c.email_contact));
+  select exists (select 1 from alertes_erreurs where client_id = p_client and scenario = v_sc and envoye and created_at > now() - interval '30 minutes') into deja;
+  insert into alertes_erreurs (client_id, scenario, etape, detail, cause, envoye)
+    values (p_client, v_sc, v_et, v_det, clair->>'cause', (dest is not null and not deja));
+  insert into activite (client_id, texte) values (p_client, left('Automatisation en erreur : ' || v_sc || ' (' || v_et || ') – ' || (clair->>'cause'), 300));
+  -- Ligne existante seulement : une ligne créée ici ne repasserait jamais en « actif ».
+  update automatisations set statut = 'erreur', derniere_erreur = left(v_et, 120) where client_id = p_client and nom = v_sc;
+  if not deja then
+    begin
+      select public.email_ok(valeur) into v_admin from reglages_internes where cle = 'email_admin';
+      if v_admin is not null and v_admin is distinct from dest then
+        perform public.envoyer_mail(v_admin, left('Panne chez ' || c.nom_entreprise || ' – ' || v_sc, 200),
+          '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f2933;max-width:620px"><p><b>' || h(c.nom_entreprise) || '</b> : ' || h(v_sc)
+          || '</p><p>Étape : ' || h(v_et) || '<br>Cause probable : ' || h(clair->>'cause') || '<br>À faire : ' || h(clair->>'action')
+          || '</p><p style="font-size:12px;color:#7b8794">Détail technique : ' || h(v_det) || '</p><p>'
+          || case when dest is null then 'Le client n''a pas été prévenu : aucune adresse enregistrée.' else 'Le client reçoit aussi une alerte.' end || '</p></div>');
+      end if;
+    exception when others then null; -- la copie ne doit jamais bloquer l'alerte du client
+    end;
+  end if;
+  if dest is null or deja then return json_build_object('envoyer', false); end if;
+  v_html := '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f2933;max-width:620px">'
+    || 'Bonjour,<br><br>'
+    || 'Une automatisation de <b>' || h(c.nom_entreprise) || '</b> n''a pas pu aller au bout. Rien n''a été envoyé à vos clients à cause de cette erreur.<br><br>'
+    || '<table style="border-collapse:collapse;width:100%;font-size:14px">'
+    || '<tr><td style="padding:6px 10px;background:#f3f5f7;width:34%">Automatisation</td><td style="padding:6px 10px;border-bottom:1px solid #e4e7eb">' || h(v_sc) || '</td></tr>'
+    || '<tr><td style="padding:6px 10px;background:#f3f5f7">Étape concernée</td><td style="padding:6px 10px;border-bottom:1px solid #e4e7eb">' || h(v_et) || '</td></tr>'
+    || '<tr><td style="padding:6px 10px;background:#f3f5f7">Date et heure</td><td style="padding:6px 10px;border-bottom:1px solid #e4e7eb">' || h(public.date_heure_fr(now())) || '</td></tr>'
+    || '<tr><td style="padding:6px 10px;background:#f3f5f7">Cause probable</td><td style="padding:6px 10px;border-bottom:1px solid #e4e7eb">' || h(clair->>'cause') || '</td></tr>'
+    || '<tr><td style="padding:6px 10px;background:#f3f5f7">Ce qu''il faut faire</td><td style="padding:6px 10px;border-bottom:1px solid #e4e7eb">' || h(clair->>'action') || '</td></tr>'
+    || '</table><br>'
+    || 'Les autres automatisations continuent de fonctionner normalement.'
+    || case when v_det <> '' then '<br><br><span style="font-size:12px;color:#7b8794">Détail technique : ' || h(v_det) || '</span>' else '' end
+    || '<br><br>L''équipe fischer. automate</div>';
+  return json_build_object('envoyer', true, 'email', dest, 'objet', 'Une automatisation a rencontré un problème – ' || v_sc, 'html', v_html);
 end $function$;
 
 -- Nouveau : une demande restée sans réponse de Make plus de 15 minutes passe en erreur.
