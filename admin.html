@@ -78,6 +78,7 @@
         <a class="nav-link" href="#detail" id="nav-detail" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg>Dossier ouvert</a>
         <p class="nav-title">Système</p>
         <a class="nav-link" href="#t-journal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Journal des actions</a>
+        <a class="nav-link" href="#t-questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Questions du chatbot</a>
         <a class="nav-link" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg>Retour au site</a>
       </nav>
       <div class="side-goal">
@@ -290,6 +291,28 @@
                   </tr>
                 </thead>
                 <tbody id="journal-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="t-questions">
+            <div class="card-head">
+              <div>
+                <h2 id="t-questions">Questions posées au chatbot</h2>
+                <p class="muted">Site public et espace client. Les 200 dernières, gardées 90 jours.</p>
+              </div>
+            </div>
+            <div class="table-wrap journal-wrap">
+              <table class="tbl tbl-questions">
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Qui</th>
+                    <th scope="col">Question</th>
+                    <th scope="col">Réponse</th>
+                  </tr>
+                </thead>
+                <tbody id="questions-body"></tbody>
               </table>
             </div>
           </section>

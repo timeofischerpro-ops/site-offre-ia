@@ -1,0 +1,132 @@
+/* Chatbot de l'accueil et de l'espace client (js/chatbot.js). Couleurs reprises de css/style.css. */
+.chatbot {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 70;
+  font-family: var(--font);
+  color: var(--ink);
+}
+/* Espace client : rien avant la connexion. */
+.ec .chatbot { display: none; --sheet: #fff; --paper: #eef4f7; --green: #0d6f93; --green-dark: #0a5873; } /* fonds opaques : ceux de l'espace client sont en verre */
+.ec.is-in .chatbot { display: block; }
+/* Au-dessus du bandeau « Installer l'appli ». */
+.avec-bandeau-appli .chatbot:not(.est-ouvert) { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+
+.chatbot button { font: inherit; cursor: pointer; }
+.chatbot :focus-visible { outline: 3px solid var(--emerald); outline-offset: 2px; }
+
+.chatbot-ouvrir {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 999px;
+  background: var(--night);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 14px 30px -12px rgba(7, 11, 22, .7);
+}
+.chatbot-ouvrir:hover { background: var(--green-dark); }
+.est-ouvert .chatbot-ouvrir { display: none; }
+
+.chatbot-panneau {
+  display: flex;
+  flex-direction: column;
+  width: 390px;
+  height: min(600px, calc(100dvh - 110px));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  box-shadow: 0 30px 70px -24px rgba(7, 11, 22, .55);
+  overflow: hidden;
+}
+.chatbot-panneau[hidden] { display: none; }
+
+.chatbot-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 20px;
+  background: var(--night);
+  color: #fff;
+}
+.chatbot-tete h2 { margin: 0; font: 600 1.125rem/1.3 var(--font-display); letter-spacing: 0; color: #fff; }
+.chatbot-fermer { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #fff; font-size: 1.6rem !important; line-height: 1; }
+.chatbot-fermer:hover { background: rgba(255, 255, 255, .12); }
+
+.chatbot-fil {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.chatbot-bulle {
+  max-width: 88%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 1rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.est-ia { background: var(--paper); color: var(--ink); border-bottom-left-radius: 4px; }
+.est-moi { align-self: flex-end; background: var(--green); color: #fff; border-bottom-right-radius: 4px; }
+.est-attente { color: var(--muted); }
+.est-erreur { background: var(--warn-tint); color: var(--warn); }
+
+.chatbot-exemples { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.chatbot-exemples button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  background: var(--sheet);
+  color: var(--green-dark);
+  text-align: left;
+  line-height: 1.3;
+}
+.chatbot-exemples button:hover { background: var(--green-tint); }
+
+.chatbot-form { display: flex; align-items: flex-end; gap: 8px; padding: 12px 12px 8px; border-top: 1px solid var(--line); }
+/* 16 px minimum : en dessous, l'iPhone zoome à la saisie. */
+.chatbot-form textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  max-height: 120px;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: none;
+  field-sizing: content;
+}
+.chatbot-form button { min-height: 46px; padding: 0 16px; border: 0; border-radius: var(--radius-md); background: var(--green); color: #fff; font-weight: 600; }
+.chatbot-form button:hover { background: var(--green-dark); }
+.chatbot-form button:disabled { opacity: .55; cursor: default; }
+
+.chatbot-note { margin: 0; padding: 0 16px 12px; font-size: .8125rem; line-height: 1.4; color: var(--muted); }
+.chatbot-note a { color: inherit; text-decoration: underline; }
+
+@media (max-width: 720px) {
+  .chatbot { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  /* Accueil : la pastille « devis » occupe la droite, le chatbot se place à gauche. */
+  body:not(.ec) .chatbot { left: 16px; right: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .chatbot-ouvrir { min-height: 46px; padding: 0 18px; }
+  body .chatbot.chatbot.est-ouvert { inset: 0; }
+  .chatbot-panneau { width: 100%; height: 100%; border: 0; border-radius: 0; }
+  .chatbot-tete { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .chatbot-note { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+}
+@media print { .chatbot { display: none !important; } }

@@ -202,6 +202,7 @@
       db.from('automatisations').select('client_id,nom,statut,dernier_passage')
     ]).then(function (r) {
       loadJournal();
+      loadQuestions();
       if (r[0].error || r[1].error) return fail('Impossible de charger les clients.');
       var clients = r[0].data || [];
       var autos = r[1].data || [];
@@ -324,6 +325,32 @@
         ligne.appendChild(tdC);
         ligne.appendChild(el('td', null, j.nom_client || '—'));
         ligne.appendChild(el('td', null, j.detail));
+        body.appendChild(ligne);
+      });
+      filtrer();
+    });
+  }
+
+  // Questions posées aux chatbots (table chatbot_messages, lecture réservée à l'administrateur, 90 jours).
+  function loadQuestions() {
+    db.from('chatbot_messages').select('cree_le,espace,question,reponse,clients(nom_entreprise)').order('cree_le', { ascending: false }).limit(200).then(function (r) {
+      var body = $('questions-body');
+      body.textContent = '';
+      if (r.error || !r.data.length) {
+        var vide = el('tr');
+        var td = el('td', null, r.error ? 'Questions indisponibles pour le moment.' : 'Aucune question pour le moment.');
+        td.colSpan = 4;
+        vide.appendChild(td); body.appendChild(vide);
+        return;
+      }
+      r.data.forEach(function (m) {
+        var ligne = el('tr');
+        ligne.appendChild(el('td', null, fmtMoment.format(new Date(m.cree_le))));
+        var qui = el('td');
+        qui.appendChild(el('span', 'cat', m.espace === 'site' ? 'Visiteur du site' : (m.clients && m.clients.nom_entreprise) || 'Client'));
+        ligne.appendChild(qui);
+        ligne.appendChild(el('td', null, m.question));
+        ligne.appendChild(el('td', null, m.reponse || 'Pas de réponse (panne)'));
         body.appendChild(ligne);
       });
       filtrer();
@@ -506,8 +533,31 @@
           if (x.error || !x.data) { devisOut.appendChild(el('p', 'muted', 'Calcul impossible.')); return; }
           if (!x.data.ok) { devisOut.appendChild(el('p', 'muted', x.data.erreur || 'Calcul impossible.')); return; }
           afficherDevis(devisOut, x.data);
+          proposerAbonnement(nbBoites);
         });
       });
+      // Ce que paie le client : le chatbot de son espace s'appuie sur ce montant.
+      function proposerAbonnement(nbBoites) {
+        devisOut.appendChild(el('p', 'muted', 'Une fois le devis signé, enregistrez l’abonnement : le chatbot de l’espace client pourra répondre dessus. Calculé avec les blocs enregistrés.'));
+        var choix = el('label', 'bloc-choix');
+        var engagement = document.createElement('input');
+        engagement.type = 'checkbox';
+        choix.appendChild(engagement);
+        choix.appendChild(document.createTextNode(' Engagement 12 mois'));
+        var garder = el('button', 'btn btn-small', 'Enregistrer comme abonnement du client');
+        garder.type = 'button';
+        var msg = el('p', 'muted');
+        msg.setAttribute('role', 'status');
+        garder.addEventListener('click', function () {
+          garder.disabled = true;
+          db.rpc('admin_enregistrer_abonnement', { p_client: c.id, p_boites: nbBoites, p_engagement: engagement.checked }).then(function (y) {
+            garder.disabled = false;
+            msg.textContent = !y.error && y.data && y.data.ok ? 'Abonnement enregistré.' : (y.data && y.data.erreur) || 'Échec de l’enregistrement.';
+            if (!y.error && y.data && y.data.ok) loadJournal();
+          });
+        });
+        [choix, garder, msg].forEach(function (n) { devisOut.appendChild(n); });
+      }
       devisBox.appendChild(devisBtn);
       devisBox.appendChild(devisOut);
       box.appendChild(devisBox);
@@ -1102,10 +1152,10 @@
     });
   });
 
-  // Recherche : filtre les lignes des clients et du journal (dans la page, rien n'est envoyé).
+  // Recherche : filtre les lignes des clients, du journal et des questions (dans la page, rien n'est envoyé).
   function filtrer() {
     var q = $('search').value.trim().toLowerCase();
-    ['clients-body', 'journal-body'].forEach(function (id) {
+    ['clients-body', 'journal-body', 'questions-body'].forEach(function (id) {
       Array.prototype.forEach.call($(id).rows, function (tr) {
         if (tr.cells.length < 2) return;
         tr.hidden = !!q && tr.textContent.toLowerCase().indexOf(q) === -1;

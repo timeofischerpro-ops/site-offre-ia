@@ -25,6 +25,7 @@
   }
   var LIEN_EXPIRE = 'Ce lien n\'est plus valable : il a expiré ou a déjà servi. Si vous avez déjà choisi votre mot de passe, connectez-vous. Sinon, saisissez votre email puis cliquez sur « Mot de passe oublié ? » pour recevoir un nouveau lien.';
   var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  window.__db = db; // même session pour js/chatbot.js
   var fmtEur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
   var fmtDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
   var fmtMoment = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
