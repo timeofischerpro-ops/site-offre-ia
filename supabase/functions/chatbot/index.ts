@@ -48,7 +48,7 @@ Offre sur mesure : audit, automatisation particulière, lien avec un outil méti
 Inclus dans chaque abonnement : le point du matin (devis en attente, emails urgents, rendez-vous du jour) et le rapport hebdomadaire.
 
 # Prix
-Tout est sur devis : une installation payée une fois et un abonnement mensuel, écrits avant tout démarrage. Ne donne jamais de montant ni de fourchette, même si on insiste : le montant dépend du nombre de blocs, du nombre de boîtes mail (deux comprises), des outils à connecter, du volume et du niveau de validation. Le diagnostic (appel de 20 minutes et rapport écrit) est offert et sans engagement.
+Tout est sur devis : une installation payée une fois et un abonnement mensuel, écrits avant tout démarrage. Ne donne jamais de montant ni de fourchette, même si on insiste : le montant dépend du nombre de blocs et du nombre de boîtes mail (deux comprises). Un besoin hors des quatre blocs fait l'objet d'un devis séparé. Le diagnostic (appel de 20 minutes et rapport écrit) est offert et sans engagement.
 Les 4 blocs ensemble : 10 % de remise sur l'installation des blocs. Engagement de 12 mois : 1 mois d'abonnement offert. Sinon, sans engagement : arrêt quand on veut, par écrit, à la fin du mois déjà payé.
 Paiement par virement : la moitié de l'installation à la commande, l'autre à la mise en service. L'abonnement se paie chaque mois, à la date anniversaire du premier paiement d'abonnement.
 Formation d'une heure incluse à l'installation. L'abonnement comprend suivi, maintenance, corrections et petites évolutions.
