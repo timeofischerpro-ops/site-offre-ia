@@ -79,6 +79,7 @@ Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet 
 | `supabase/correctifs-verification-23-12.sql` | `Base de données (supabase)/Fonctions SQL - correctifs du 23 décembre.sql` |
 | `supabase/noreply-et-reponses-impayes.sql` | `Base de données (supabase)/Fonctions SQL - formulaires noreply et réponses aux impayés.sql` |
 | `supabase/reprendre-relances.sql` | `Base de données (supabase)/Fonctions SQL - reprise des relances.sql` |
+| `supabase/devis-lignes.sql` | `Base de données (supabase)/Fonctions SQL - lignes et mentions des devis et factures.sql` |
 | `supabase/messageries.sql` | `Base de données (supabase)/Fonctions SQL - autres messageries (Outlook, Orange).sql` |
 | `supabase/liens-acces.sql` | `Base de données (supabase)/Fonctions SQL - liens d'accès à l'espace client.sql` |
 | `supabase/functions/lien-acces/index.ts` | `Base de données (supabase)/Fonctions serveur (Edge)/Lien d'accès/index.ts` |
@@ -198,4 +199,10 @@ Rien de secret ici : aucune clé, aucun mot de passe, aucune URL de webhook (ell
   - *Alertes* : envoyées par la base (`messagerie_alerte`), donc aucun module d'alerte à brancher.
   - *Installation* : « Client concerné », connexion du client sur chaque module mail, dossiers (Brouillons, Envoyés, « Factures fournisseurs ») et point de départ « à partir de maintenant » sur les déclencheurs. L'étiquette « Stop relance » n'existe que dans Gmail : ailleurs, bouton « Arrêter les relances » de l'espace client.
   - À lancer après les autres fichiers SQL ; `prevenir_artisan` et `surveiller_demandes` y ont leur version en vigueur.
+- **Devis et factures à plusieurs lignes** (demande du propriétaire du 23/12, `supabase/devis-lignes.sql`, sans changement dans Make) : jusqu'à 40 lignes (désignation, quantité, unité, prix unitaire, TVA par ligne), adresse du client final, lieu des travaux, validité, délai, acompte, déchets, bon pour accord. `lire_lignes` calcule les totaux dans la base, jamais dans la page. Détail gardé dans `devis.details` et `factures.details` ; `taux_tva` est vide si plusieurs taux.
+  - *Mentions de l'artisan* (statut, assurance, médiateur, déchetterie) : saisies une fois par lui (`enregistrer_mentions`, `clients.mentions`), obligatoires avant le premier devis ou la première facture, visibles dans la vue admin. Une mention qu'il n'a pas donnée n'est jamais inventée.
+  - *Selon le cas* : attestation de TVA réduite (logement de plus de 2 ans), pièces remplacées (dépannage), droit de rétractation et formulaire (devis signé à distance ou chez le client). Sources en tête du fichier SQL. **Non relu par un juriste ni un comptable.**
+  - *PDF* : fabriqué par Google Docs, qui ignore les sauts de page et ajoute du blanc après un `<br>` dans une cellule ; `doc_page` corrige cela. Toujours relire un vrai PDF passé par Make, pas seulement le HTML.
+  - *Manque* : pas de ligne de remise, et une facture ne déduit pas l'acompte déjà versé.
+  - À lancer après les autres fichiers SQL ; `demander_devis`, `document_devis`, `preparer_devis_demande`, `demander_automatisation`, `preparer_demande`, `document_facture` et `export_mensuel` y ont leur version en vigueur.
 - **Règles de la page questionnaire** : aucun prix ni montant dans les textes, aucune donnée fictive, jamais de secret dans `espace-client.js` (seule la clé publique « anon » y figure).

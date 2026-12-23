@@ -176,7 +176,19 @@ html:has(body.ec) { background: #0b2f40; }
 .ec .devis-vide { margin-bottom: 16px; }
 .ec .ligne { margin: 0 0 14px; padding: 16px 16px 2px; border: 1px solid rgba(255, 255, 255, .7); border-radius: 14px; }
 .ec .ligne legend { padding: 0 6px; font-weight: 700; color: var(--ink); }
-.ec .ligne .link-btn, .ec .devis-ajout { min-height: 44px; }
+.ec .ligne .link-btn, .ec .ligne-prix { display: grid; grid-template-columns: 1fr 1.3fr 1.5fr 1.1fr; gap: 0 12px; align-items: end; }
+.ec .ligne-pied { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; margin: -4px 0 10px; }
+.ec .ligne-pied .link-btn { white-space: nowrap; }
+.ec .ligne-total { margin-left: auto; color: var(--ink); white-space: nowrap; }
+.ec .devis-form > h2 { margin: 26px 0 14px; font-size: 1.15rem; }
+.ec .devis-form > h2:first-child { margin-top: 0; }
+.ec .devis-deux { grid-template-columns: 1fr 1fr; align-items: end; }
+.ec .devis-note { margin: -4px 0 16px; }
+.ec .devis-case { display: flex; align-items: flex-start; gap: 12px; }
+.ec .devis-case input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; }
+.ec .mentions { margin: 0 0 22px; padding: 6px 16px; border: 1px solid rgba(11, 18, 32, .18); border-radius: 14px; }
+.ec .mentions-ok { margin: 0 0 22px; }
+.ec .devis-ajout { min-height: 44px; }
 .ec .devis-ajout { display: block; margin: 0 0 12px; font-weight: 700; }
 .ec .suivi { margin-top: 20px; }
 .ec .suivi h2 { margin: 0 0 6px; font-size: 1.25rem; }
@@ -210,6 +222,7 @@ html:has(body.ec) { background: #0b2f40; }
   .ec .onglets button { flex: 1 1 auto; padding: 0 12px; }
   .ec .devis { padding: 20px; }
   .ec .devis-prix { grid-template-columns: minmax(0, 1fr); }
+  .ec .ligne-prix { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .ec .devis-suite .btn { width: 100%; margin-right: 0; }
   .ec .dash > .container { padding: 18px; border-radius: 22px; width: calc(100% - 16px); }
 }

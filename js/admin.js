@@ -486,6 +486,10 @@
           dl.appendChild(el('dt', null, k[1]));
           dl.appendChild(el('dd', null, v === null || v === undefined || v === '' ? '—' : String(v)));
         });
+        var m = cl.mentions;
+        dl.appendChild(el('dt', null, 'Mentions des devis et factures'));
+        dl.appendChild(el('dd', null, !m ? 'À remplir par le client (onglet Devis)'
+          : (m.assurance === 'oui' ? 'Assurance : ' + m.assureur : 'Sans assurance obligatoire') + ' · ' + (m.mediateur ? 'médiateur indiqué' : 'médiateur manquant')));
         dl.appendChild(el('dt', null, 'Accès à autoriser'));
         dl.appendChild(el('dd', null, (rep.reponses && rep.reponses.acces) || '—'));
         dl.appendChild(el('dt', null, 'Message du client'));

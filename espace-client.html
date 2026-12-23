@@ -159,16 +159,67 @@
       <div id="vue-devis" role="tabpanel" aria-labelledby="o-devis" hidden>
         <section class="panel devis" aria-labelledby="t-devis">
           <h1 id="t-devis">Créer un devis</h1>
-          <p class="devis-intro" id="devis-intro">Remplissez ces 5 cases. Le devis en PDF arrive dans vos brouillons Gmail. Rien ne part chez votre client sans vous.</p>
+          <p class="devis-intro" id="devis-intro">Ajoutez autant de lignes que vous voulez. Le devis en PDF arrive dans vos brouillons Gmail. Rien ne part chez votre client sans vous.</p>
           <p class="devis-info" id="devis-ferme" hidden>La création de devis n'est pas encore en service pour votre entreprise. Nous vous prévenons dès qu'elle l'est.</p>
+          <details class="suivi-ajout mentions" id="mentions" hidden>
+            <summary><span id="mentions-titre">Mentions de votre entreprise</span></summary>
+            <p class="devis-intro">À remplir une seule fois. Elles sont reprises sur chaque devis et chaque facture. Recopiez-les de vos papiers : rien n'est inventé à votre place.</p>
+            <form class="onb devis-form" id="mentions-form" novalidate>
+              <label>Votre statut <select name="statut"><option value="">À choisir</option><option value="ei">Entrepreneur individuel (micro-entreprise comprise)</option><option value="societe">Société (SARL, SAS, EURL…)</option></select></label>
+              <label data-si="societe" hidden>Forme et capital <span class="hint">Par exemple : SARL au capital de 5 000 €.</span><input name="forme" autocomplete="off" maxlength="120"></label>
+              <label>Numéro de TVA <span class="hint">Seulement si vous en avez un. Il commence par FR.</span><input name="tva_intra" autocomplete="off" autocapitalize="characters" maxlength="20"></label>
+              <label>Assurance obligatoire <span class="hint">Pour les travaux du bâtiment : l'assurance décennale.</span><select name="assurance"><option value="">À choisir</option><option value="oui">Oui, je suis assuré</option><option value="non">Mon activité n'en demande pas</option></select></label>
+              <div data-si="oui" hidden>
+                <label>Nom et adresse de votre assureur <span class="hint">Sur votre attestation d'assurance.</span><input name="assureur" autocomplete="off" maxlength="300"></label>
+                <div class="devis-prix">
+                  <label>Zone couverte <span class="hint">Par exemple : France métropolitaine.</span><input name="zone" autocomplete="off" maxlength="200"></label>
+                  <label>N° de contrat <span class="hint">Facultatif.</span><input name="contrat" autocomplete="off" maxlength="60"></label>
+                </div>
+                <label>Comment triez-vous vos déchets de chantier ? <span class="hint">Obligatoire sur un devis de travaux avec déchets. Par exemple : gravats et bois triés, enlevés par nos soins.</span><input name="dechets_tri" autocomplete="off" maxlength="300"></label>
+                <label>Où les déposez-vous ? <span class="hint">Nom, adresse et type de lieu, par exemple une déchetterie professionnelle.</span><input name="dechets_lieu" autocomplete="off" maxlength="300"></label>
+              </div>
+              <label>Médiateur de la consommation <span class="hint">Son nom, son adresse et son site. Tout professionnel qui vend à des particuliers doit en avoir un.</span><input name="mediateur" autocomplete="off" maxlength="300"></label>
+              <div class="onb-errors" id="mentions-erreur" role="alert" hidden></div>
+              <button type="submit" class="onb-submit">Enregistrer les mentions</button>
+            </form>
+          </details>
+          <p class="devis-info mentions-ok" id="mentions-ok" role="status" hidden></p>
           <form class="onb devis-form" id="devis-form" novalidate>
-            <label>Nom de votre client <input name="destinataire" autocomplete="off" maxlength="120" required></label>
-            <label>Son email <input name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="200" required></label>
-            <label>Travail à faire <span class="hint">Repris tel quel sur le devis. Une ligne par point si besoin.</span><textarea name="designation" rows="5" maxlength="2000" required></textarea></label>
-            <div class="devis-prix">
-              <label>Votre prix hors taxes, en euros <input name="montant_ht" inputmode="decimal" autocomplete="off" maxlength="15" required></label>
-              <label>TVA <select name="taux_tva" required></select></label>
+            <h2>Votre client</h2>
+            <div class="devis-prix devis-deux">
+              <label>Son nom <input name="destinataire" autocomplete="off" maxlength="120" required></label>
+              <label>Son email <input name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="200" required></label>
             </div>
+            <label>Son adresse <textarea name="adresse" rows="2" maxlength="300" required></textarea></label>
+            <label>Lieu des travaux <span class="hint">Laissez vide si c'est la même adresse.</span><input name="chantier" autocomplete="off" maxlength="300"></label>
+            <div class="devis-prix devis-deux">
+              <label>Votre client est <select name="pro" required><option value="">À choisir</option><option value="non">Un particulier</option><option value="oui">Un professionnel</option></select></label>
+              <label data-si="oui" hidden>Son SIREN <input name="siren" inputmode="numeric" autocomplete="off" maxlength="20"></label>
+              <label data-si="non" hidden>Il signera le devis <select name="signature"><option value="">À choisir</option><option value="distance">Par mail ou chez lui</option><option value="local">Dans vos locaux</option><option value="urgence">Dépannage urgent chez lui</option></select></label>
+            </div>
+            <p class="hint devis-note" data-note="distance" hidden>Il a 14 jours pour changer d'avis : la page d'information et le formulaire obligatoires sont ajoutés au PDF. S'il signe chez lui, n'encaissez rien avant 7 jours.</p>
+            <h2>Les travaux</h2>
+            <div id="devis-lignes"></div>
+            <button type="button" class="link-btn devis-ajout" id="devis-ajouter">Ajouter une ligne</button>
+            <label data-reduit hidden>Pourquoi un taux réduit ? <span class="hint">Pour des travaux de rénovation, votre client certifie par écrit que le logement a plus de 2 ans : le texte est ajouté.</span><select name="logement"><option value="">À choisir</option><option value="oui">Travaux dans un logement de plus de 2 ans</option><option value="non">Autre cas</option></select></label>
+            <h2>Les conditions</h2>
+            <label>Début et durée des travaux <span class="hint">Par exemple : semaine du 11 janvier, 5 jours.</span><input name="delai" autocomplete="off" maxlength="200" required></label>
+            <div class="devis-prix devis-deux">
+              <label>Valable <select name="validite"><option value="15">15 jours</option><option value="30" selected>30 jours</option><option value="60">60 jours</option><option value="90">90 jours</option></select></label>
+              <label>Acompte à la commande, en % <input name="acompte" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="Aucun"></label>
+            </div>
+            <div data-btp hidden>
+              <label>Déchets à évacuer <select name="dechets"><option value="">À choisir</option><option value="non">Aucun</option><option value="oui">Oui</option></select></label>
+              <div class="devis-prix devis-deux" data-si-dechets hidden>
+                <label>Quantité estimée <input name="dechets_quantite" autocomplete="off" maxlength="200" placeholder="0,5 m³ de gravats"></label>
+                <label>Coût <input name="dechets_cout" autocomplete="off" maxlength="100" placeholder="compris dans le prix"></label>
+              </div>
+            </div>
+            <div class="devis-prix devis-deux">
+              <label>Ce devis est <select name="payant"><option value="non">Gratuit</option><option value="oui">Payant</option></select></label>
+              <label data-si-payant hidden>Prix du devis, en euros <input name="prix_devis" inputmode="decimal" autocomplete="off" maxlength="15"></label>
+            </div>
+            <label class="devis-case" data-particulier hidden><input type="checkbox" name="pieces" value="oui"> <span>Dépannage ou réparation : demander au client s'il garde les pièces remplacées</span></label>
             <p class="devis-total" id="devis-total" aria-live="polite"></p>
             <p class="devis-info" id="devis-auto" hidden></p>
             <div class="onb-errors" id="devis-erreur" role="alert" hidden></div>
@@ -200,7 +251,7 @@
           <p class="devis-intro" data-r="intro">La facture en PDF arrive dans vos brouillons Gmail. Rien ne part chez votre client sans vous.</p>
           <p class="devis-info" data-r="ferme" hidden>Cette fonction n'est pas encore en service pour votre entreprise. Nous vous prévenons dès qu'elle l'est.</p>
           <form class="onb devis-form" novalidate>
-            <label>Reprendre un devis <span class="hint">Facultatif : remplit le nom, l'email, le travail et le prix.</span><select name="devis"><option value="">Non, facture sans devis</option></select></label>
+            <label>Reprendre un devis <span class="hint">Facultatif : remplit le client, son adresse et toutes les lignes.</span><select name="devis"><option value="">Non, facture sans devis</option></select></label>
             <label>Nom de votre client <input name="nom" autocomplete="off" maxlength="120" required></label>
             <label>Son email <input name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="200" required></label>
             <label>Son adresse <span class="hint">Obligatoire sur une facture.</span><textarea name="adresse" rows="2" maxlength="300" required></textarea></label>
@@ -208,10 +259,11 @@
               <label>Votre client est <select name="pro" required><option value="">À choisir</option><option value="non">Un particulier</option><option value="oui">Un professionnel</option></select></label>
               <label data-r="siren" hidden>Son SIREN <input name="siren" inputmode="numeric" autocomplete="off" maxlength="20"></label>
             </div>
+            <label>Lieu des travaux <span class="hint">Seulement s'il est différent de son adresse.</span><input name="chantier" autocomplete="off" maxlength="300"></label>
             <label>Date de fin des travaux <input name="fin_travaux" type="date" required></label>
             <div data-r="lignes"></div>
             <button type="button" class="link-btn devis-ajout" data-r="ajouter">Ajouter une ligne</button>
-            <label>TVA <select name="taux_tva" required></select></label>
+            <label data-reduit hidden>Pourquoi un taux réduit ? <span class="hint">Pour des travaux de rénovation dans un logement, la mention obligatoire est ajoutée.</span><select name="logement"><option value="">À choisir</option><option value="oui">Travaux dans un logement de plus de 2 ans</option><option value="non">Autre cas</option></select></label>
             <p class="devis-total" data-r="total" aria-live="polite"></p>
             <p class="devis-info" data-r="auto" hidden></p>
             <div class="onb-errors" data-r="erreur" role="alert" hidden></div>
