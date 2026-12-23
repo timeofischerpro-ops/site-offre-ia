@@ -183,7 +183,7 @@
     var mois = prefix + '-01';
     // Les lignes archivées (données de tests d'avant la mise en service) ne sont jamais montrées.
     Promise.all([
-      db.from('clients').select('nom_entreprise,adresse,siren,telephone,email_contact,mention_tva,delai_paiement_jours,iban,email_comptable,signature,delai_reponse,faq,avis_google_url,email_alertes,feuille_echeances_url,onboarding_statut,sortie_demandee_le').eq('id', id).maybeSingle(),
+      db.from('clients').select('nom_entreprise,adresse,siren,telephone,email_contact,mention_tva,delai_paiement_jours,iban,email_comptable,signature,delai_reponse,faq,avis_google_url,email_alertes,feuille_echeances_url,fournisseur_mail,messagerie,boite_mail,onboarding_statut,sortie_demandee_le').eq('id', id).maybeSingle(),
       db.from('emails_tries').select('semaine_debut,nombre').eq('client_id', id).eq('archive', false).order('semaine_debut', { ascending: false }).limit(8),
       db.from('automatisations').select('nom,statut,dernier_passage,derniere_erreur').eq('client_id', id).order('nom'),
       db.from('documents').select('nom,date_doc,url').eq('client_id', id).eq('archive', false).order('date_doc', { ascending: false }).limit(20),
@@ -199,6 +199,7 @@
       }
       var d = r.map(function (x) { return x.data || []; });
       renderClient(r[0].data);
+      reglerMessagerie(r[0].data);
       preparerDevis(r[0].data);
       preparerFormulaires(id, r[0].data);
       preparerEnvoi(id);
@@ -217,6 +218,26 @@
       renderHeures(d[8], mois);
       renderMatin(d[9]);
       bureau3d(id, r[0].data, d, prefix, mois);
+    });
+  }
+
+  // Messagerie du client : les textes de la page sont écrits pour Gmail, puis adaptés ici.
+  var MESSAGERIE = 'gmail';
+  function boite(t) {
+    return MESSAGERIE === 'gmail' ? t : t.replace(/brouillons Gmail/g, MESSAGERIE === 'outlook' ? 'brouillons Outlook' : 'brouillons');
+  }
+  function reglerMessagerie(c) {
+    MESSAGERIE = (c && c.messagerie) || 'gmail';
+    var perso = /@(outlook|hotmail|live|msn)\./i.test((c && (c.boite_mail || c.email_contact)) || '');
+    Array.prototype.forEach.call(document.querySelectorAll('.devis-intro'), function (p) {
+      p._gmail = p._gmail || p.textContent;
+      p.textContent = boite(p._gmail);
+      if (p._texte) p._texte = p.textContent;
+    });
+    // Hors Gmail et Outlook, chaque messagerie a sa propre adresse : le bouton n'est pas proposé (voir suite).
+    Array.prototype.forEach.call(document.querySelectorAll('#devis-gmail, [data-r="gmail"]'), function (a) {
+      a.href = MESSAGERIE === 'outlook' ? (perso ? 'https://outlook.live.com/mail/0/drafts' : 'https://outlook.office.com/mail/drafts') : 'https://mail.google.com/mail/#drafts';
+      a.textContent = boite('Ouvrir mes brouillons Gmail');
     });
   }
 
@@ -292,8 +313,8 @@
   });
 
   // Questionnaire de démarrage : affiché à la première connexion, puis modifiable jusqu'à la mise en service.
-  var CHAMPS = ['nom_entreprise', 'adresse', 'siren', 'telephone', 'email_contact', 'mention_tva', 'delai_paiement_jours', 'iban', 'email_comptable', 'signature', 'delai_reponse', 'faq', 'avis_google_url', 'email_alertes', 'feuille_echeances_url'];
-  var LIBELLES = { nom_entreprise: 'Nom de l\'entreprise', adresse: 'Adresse', siren: 'SIREN ou SIRET', telephone: 'Téléphone', email_contact: 'Email de contact', mention_tva: 'Mention de TVA', delai_paiement_jours: 'Délai de paiement', iban: 'IBAN', email_comptable: 'Email du comptable', signature: 'Signature', delai_reponse: 'Délai de réponse', faq: 'Informations pour vos clients', avis_google_url: 'Lien d\'avis Google', email_alertes: 'Adresse des alertes', feuille_echeances_url: 'Lien de la feuille d\'échéances' };
+  var CHAMPS = ['nom_entreprise', 'adresse', 'siren', 'telephone', 'email_contact', 'mention_tva', 'delai_paiement_jours', 'iban', 'email_comptable', 'signature', 'delai_reponse', 'faq', 'avis_google_url', 'email_alertes', 'feuille_echeances_url', 'fournisseur_mail'];
+  var LIBELLES = { nom_entreprise: 'Nom de l\'entreprise', adresse: 'Adresse', siren: 'SIREN ou SIRET', telephone: 'Téléphone', email_contact: 'Email de contact', mention_tva: 'Mention de TVA', delai_paiement_jours: 'Délai de paiement', iban: 'IBAN', email_comptable: 'Email du comptable', signature: 'Signature', delai_reponse: 'Délai de réponse', faq: 'Informations pour vos clients', avis_google_url: 'Lien d\'avis Google', email_alertes: 'Adresse des alertes', feuille_echeances_url: 'Lien de la feuille d\'échéances', fournisseur_mail: 'Votre messagerie' };
   var saveTimer = null;
 
   function applyOnboarding(c) {
@@ -625,7 +646,7 @@
       if (t === 'facture') note.textContent = note.textContent.replace('il reste', 'elle reste');
       if (!intro._texte) { intro._texte = intro.textContent; bouton._texte = bouton.textContent; }
       intro.textContent = !actif ? intro._texte : t === 'devis' || t === 'facture' ? 'Remplissez ces cases, puis vérifiez-les : le document part sans autre relecture.'
-        : intro._texte.replace('arrive dans vos brouillons Gmail', 'part tout seul').replace('La confirmation pour votre client part tout seul', 'La confirmation part toute seule chez votre client');
+        : intro._texte.replace(boite('arrive dans vos brouillons Gmail'), 'part tout seul').replace('La confirmation pour votre client part tout seul', 'La confirmation part toute seule chez votre client');
       if (FORM_ENVOI[t][1]) bouton.textContent = actif ? FORM_ENVOI[t][1] : bouton._texte;
     });
   }
@@ -652,7 +673,7 @@
         return;
       }
       vises.forEach(function (t) { ENVOI.types[t] = 'eteint'; });
-      lireAccord(foyer, 'Arrêté. Vos prochains mails vous attendront dans vos brouillons Gmail.');
+      lireAccord(foyer, boite('Arrêté. Vos prochains mails vous attendront dans vos brouillons Gmail.'));
     });
   }
   $('envoi-tout').addEventListener('change', function () { reglerEnvoi('tout', this); });
@@ -736,7 +757,7 @@
     });
   });
 
-  // Création d'un devis : la page envoie les 5 réponses, Make prépare le PDF et le brouillon Gmail.
+  // Création d'un devis : la page envoie les 5 réponses, Make prépare le PDF et le brouillon.
   // Le prix et la TVA viennent toujours de l'artisan : rien n'est proposé ni calculé à sa place, sauf le total.
   var devisForm = $('devis-form');
   var devisCle = null;   // une clé par devis : toucher deux fois le bouton ne crée pas deux devis
@@ -803,8 +824,8 @@
     $('devis-intro').hidden = true;
     $('devis-suite').hidden = false;
     $('devis-suite-titre').textContent = titre;
-    $('devis-suite-texte').textContent = texte;
-    $('devis-gmail').hidden = fini !== 'pret';
+    $('devis-suite-texte').textContent = boite(texte);
+    $('devis-gmail').hidden = fini !== 'pret' || MESSAGERIE === 'imap';
     $('devis-autre').hidden = !fini;
     $('vue-devis').scrollIntoView({ block: 'nearest' });
   }
@@ -948,8 +969,8 @@
       F.r('intro').hidden = true;
       F.r('suite').hidden = false;
       F.r('titre').textContent = titre;
-      F.r('texte').textContent = texte;
-      F.r('gmail').hidden = !gmail;
+      F.r('texte').textContent = boite(texte);
+      F.r('gmail').hidden = !gmail || MESSAGERIE === 'imap';
       F.r('autre').hidden = !fini;
       vue.scrollIntoView({ block: 'nearest' });
     }
@@ -1218,7 +1239,7 @@
       if (seules && (devis || x.nb_relances < 2)) texte += devis ? 'La prochaine part toute seule, un matin de semaine.' : 'Le prochain part tout seul, un matin de semaine.';
       else texte += devis ? 'La prochaine arrive dans vos brouillons Gmail, un matin de semaine.' : 'Le prochain arrive dans vos brouillons Gmail, un matin de semaine.';
       if (devis) texte += ' S\'il y reste une ancienne relance de ce devis, supprimez-la.';
-      l.li.insertBefore(el('p', 'hint', texte), l.actions);
+      l.li.insertBefore(el('p', 'hint', boite(texte)), l.actions);
       var arret = boutonSuivi('Arrêter les ' + mot.toLowerCase(), nom, function (b) { suivre('relances_arretees', x.numero, { type: type }, b, l.boite); });
       arret.className += ' suivi-non';
       l.actions.appendChild(arret);

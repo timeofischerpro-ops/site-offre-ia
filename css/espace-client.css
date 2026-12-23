@@ -120,8 +120,10 @@ html:has(body.ec) { background: #0b2f40; }
 
 /* Questionnaire */
 .ec .onb input:not([type=checkbox]),
+.ec .onb select,
 .ec .onb textarea { background: rgba(255, 255, 255, .72); border-color: rgba(255, 255, 255, .9); }
 .ec .onb input:not([type=checkbox]):focus,
+.ec .onb select:focus,
 .ec .onb textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(41, 182, 230, .2); outline: none; }
 .ec .onb fieldset { border-color: rgba(14, 27, 38, .1); }
 .ec .onb .check input { accent-color: #1593c6; }

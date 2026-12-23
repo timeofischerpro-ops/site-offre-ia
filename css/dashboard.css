@@ -785,9 +785,9 @@
 .onb legend { font-weight: 700; font-size: 1.05rem; padding: 0 10px 0 0; }
 .onb label { display: block; font-weight: 600; margin-bottom: 16px; }
 .onb .hint { display: block; font-weight: 400; color: #6b7280; font-size: 0.88rem; margin-top: 2px; }
-.onb input:not([type=checkbox]), .onb textarea { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid #cbd2db; border-radius: 10px; font: inherit; font-weight: 400; background: #fff; }
+.onb input:not([type=checkbox]), .onb select, .onb textarea { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid #cbd2db; border-radius: 10px; font: inherit; font-weight: 400; background: #fff; }
 .onb textarea { resize: vertical; }
-.onb input[aria-invalid=true], .onb textarea[aria-invalid=true] { border-color: #b42318; }
+.onb input[aria-invalid=true], .onb select[aria-invalid=true], .onb textarea[aria-invalid=true] { border-color: #b42318; }
 .onb .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; margin-bottom: 10px; }
 .onb .check input { margin-top: 4px; width: auto; flex: none; }
 .onb .check-cgv { margin-top: 12px; }

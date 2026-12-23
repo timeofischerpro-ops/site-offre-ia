@@ -399,7 +399,7 @@
   });
 
   var ONB = { a_remplir: ['', 'Questionnaire à remplir'], recu: ['warn', 'Questionnaire reçu'], en_service: ['ok', 'En service'] };
-  var ONB_CHAMPS = [['nom_entreprise', 'Entreprise'], ['email_contact', 'Email de contact'], ['telephone', 'Téléphone'], ['adresse', 'Adresse'], ['siren', 'SIREN / SIRET'], ['mention_tva', 'Mention de TVA'], ['delai_paiement_jours', 'Délai de paiement (jours)'], ['iban', 'IBAN'], ['email_comptable', 'Email du comptable'], ['delai_reponse', 'Délai de réponse'], ['signature', 'Signature'], ['faq', 'Informations pour les clients'], ['avis_google_url', 'Lien d\'avis Google'], ['email_alertes', 'Adresse des alertes'], ['feuille_echeances_url', 'Feuille des échéances']];
+  var ONB_CHAMPS = [['nom_entreprise', 'Entreprise'], ['email_contact', 'Email de contact'], ['telephone', 'Téléphone'], ['adresse', 'Adresse'], ['siren', 'SIREN / SIRET'], ['mention_tva', 'Mention de TVA'], ['delai_paiement_jours', 'Délai de paiement (jours)'], ['iban', 'IBAN'], ['email_comptable', 'Email du comptable'], ['delai_reponse', 'Délai de réponse'], ['signature', 'Signature'], ['faq', 'Informations pour les clients'], ['avis_google_url', 'Lien d\'avis Google'], ['email_alertes', 'Adresse des alertes'], ['feuille_echeances_url', 'Feuille des échéances'], ['fournisseur_mail', 'Messagerie']];
 
   function eur(n) {
     return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';

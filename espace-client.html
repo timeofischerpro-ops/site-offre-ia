@@ -97,6 +97,16 @@
             </fieldset>
             <fieldset>
               <legend>Vos mails</legend>
+              <label>Votre messagerie <span class="hint">Celle de la boîte à brancher. Hors Gmail, nous vérifions le branchement avec vous.</span><select name="fournisseur_mail" required>
+                <option value="">À choisir</option>
+                <option>Gmail</option>
+                <option>Outlook ou Microsoft 365</option>
+                <option>Orange ou Wanadoo</option>
+                <option>La Poste</option>
+                <option>SFR</option>
+                <option>Free</option>
+                <option>Autre</option>
+              </select></label>
               <label>Votre signature <span class="hint">Telle qu'elle doit terminer chaque mail</span><textarea name="signature" rows="4" maxlength="600" required></textarea></label>
               <label>Délai habituel de réponse <span class="hint">Par exemple « sous 24 heures ouvrées » : il figure dans l'accusé de réception</span><input name="delai_reponse" maxlength="120" required></label>
               <label>Informations que l'on peut redonner telles quelles à vos clients <span class="hint">Horaires, zone d'intervention, délai d'un devis, règles de paiement. Rien d'autre ne sera annoncé : ni prix, ni date, ni promesse.</span><textarea name="faq" rows="5" maxlength="4000"></textarea></label>
@@ -106,8 +116,8 @@
             </fieldset>
             <fieldset>
               <legend>Accès à autoriser ensemble</legend>
-              <p class="hint">Nous les autorisons avec vous, en 10 minutes. Vous les retirez quand vous voulez depuis votre compte Google.</p>
-              <label class="check"><input type="checkbox" name="acces" value="Gmail"> Gmail (tri des mails, brouillons)</label>
+              <p class="hint">Nous les autorisons avec vous, en 10 minutes. Vous les retirez quand vous voulez. Pour l'agenda et Drive, un compte Google gratuit suffit, même sans Gmail.</p>
+              <label class="check"><input type="checkbox" name="acces" value="Messagerie"> Votre boîte mail (tri des mails, brouillons)</label>
               <label class="check"><input type="checkbox" name="acces" value="Agenda"> Agenda Google (rendez-vous, point du matin)</label>
               <label class="check"><input type="checkbox" name="acces" value="Drive"> Google Drive (un dossier par dossier client)</label>
               <label>Un message ou une précision ? <textarea name="message" rows="3" maxlength="1000"></textarea></label>
@@ -145,7 +155,7 @@
         <button type="button" role="tab" id="o-fiche-paie" aria-controls="vue-fiche-paie" aria-selected="false" tabindex="-1">Fiche de paie</button>
       </div>
 
-      <!-- Onglet « Créer un devis » : l'artisan donne son prix, le devis PDF arrive en brouillon dans son Gmail (supabase/formulaire-devis.sql) -->
+      <!-- Onglet « Créer un devis » : l'artisan donne son prix, le devis PDF arrive en brouillon dans sa boîte mail (supabase/formulaire-devis.sql) -->
       <div id="vue-devis" role="tabpanel" aria-labelledby="o-devis" hidden>
         <section class="panel devis" aria-labelledby="t-devis">
           <h1 id="t-devis">Créer un devis</h1>
@@ -479,7 +489,7 @@
                 <tr>
                   <td>Devis et relances</td>
                   <td><span class="status warn">Attention</span></td>
-                  <td>connexion Gmail à renouveler</td>
+                  <td>connexion mail à renouveler</td>
                   <td class="num">24</td>
                 </tr>
                 <tr>

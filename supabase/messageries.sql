@@ -345,6 +345,43 @@ begin
   return n;
 end $function$;
 
+-- ===== 5. Questionnaire, chatbot et message de connexion refusée =====
+
+alter table public.clients add column if not exists fournisseur_mail text;   -- réponse du client : Gmail, Outlook ou Microsoft 365, Orange…
+
+-- Ajouts ciblés, faits sur la version en base de chaque fonction. Relancer ce bloc ne change rien.
+do $patch$
+declare p record; v text;
+begin
+  for p in select * from (values
+    ('configurer_client', 'fournisseur_mail', $a$  select * into c from clients where id = p_client;
+  if coalesce(c.nom_entreprise,'')$a$, $b$  -- Messagerie de la boîte à brancher : elle choisit les scénarios (Gmail, Outlook ou IMAP) et les mots de la page
+  if r ? 'fournisseur_mail' and trim(coalesce(r->>'fournisseur_mail','')) <> '' then
+    v := trim(r->>'fournisseur_mail');
+    if v in ('Gmail', 'Outlook ou Microsoft 365', 'Orange ou Wanadoo', 'La Poste', 'SFR', 'Free', 'Autre') then
+      update clients set fournisseur_mail = v,
+        messagerie = case when v = 'Gmail' then 'gmail' when v like 'Outlook%' then 'outlook' else 'imap' end
+       where id = p_client;
+      appl := appl || 'fournisseur_mail'::text;
+    else ign := ign || jsonb_build_object('champ','fournisseur_mail','raison','choix inconnu'); end if;
+  end if;
+
+  select * into c from clients where id = p_client;
+  if coalesce(c.nom_entreprise,'')$b$),
+    ('soumettre_questionnaire', 'fournisseur_mail', $a$'email_alertes','feuille_echeances_url']$a$, $b$'email_alertes','feuille_echeances_url','fournisseur_mail']$b$),
+    ('soumettre_questionnaire', 'c.fournisseur_mail', $a$          (15,'Accès à autoriser'$a$, $b$          (14.7,'Messagerie', coalesce(c.fournisseur_mail,'—')),
+          (15,'Accès à autoriser'$b$),
+    ('sauver_brouillon_questionnaire', 'fournisseur_mail', $a$'feuille_echeances_url','acces'$a$, $b$'feuille_echeances_url','fournisseur_mail','acces'$b$),
+    ('mon_contexte_chatbot', 'fournisseur_mail', $a$'email_contact', c.email_contact,$a$, $b$'email_contact', c.email_contact, 'messagerie', coalesce(c.fournisseur_mail, case when c.messagerie = 'gmail' then 'Gmail' when c.messagerie = 'outlook' then 'Outlook ou Microsoft 365' else 'autre que Gmail' end),$b$),
+    ('erreur_en_clair', 'authentication', $a$unauthori[sz]ed|$a$, $b$unauthori[sz]ed|authentication|credentials|login failed|$b$)
+  ) as t(fn, deja, avant, apres) loop
+    select pg_get_functiondef(oid) into v from pg_proc where pronamespace = 'public'::regnamespace and proname = p.fn;
+    if position(p.deja in v) > 0 then continue; end if;
+    if (length(v) - length(replace(v, p.avant, ''))) <> length(p.avant) then raise exception 'Texte attendu introuvable dans %', p.fn; end if;
+    execute replace(v, p.avant, p.apres);
+  end loop;
+end $patch$;
+
 -- ===== Droits : service_role seulement =====
 do $$ declare f record; begin
   for f in select oid::regprocedure as sig from pg_proc where pronamespace = 'public'::regnamespace
