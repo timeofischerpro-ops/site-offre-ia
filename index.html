@@ -119,50 +119,37 @@
 
           <article class="tile tile--wide">
             <h3>Devis et relances</h3>
-            <div class="vg vg-timeline" aria-hidden="true">
-              <ol>
-                <li><b>J0</b><span>Devis envoyé</span></li>
-                <li><b>J+3</b><span>Relance</span></li>
-                <li><b>J+7</b><span>Relance</span></li>
-                <li><b>J+14</b><span>Relance</span></li>
-                <li><b>Signé</b><span>Dossier créé</span></li>
-              </ol>
+            <div class="tile-scene tile-scene--duo" aria-hidden="true">
+              <img class="objet objet--bloc" src="img/objet-devis.webp" width="900" height="647" alt="" loading="lazy" decoding="async">
+              <ul class="tile-liste">
+                <li><b>J0</b> Devis envoyé</li>
+                <li><b>J+3</b> Relance</li>
+                <li><b>J+7</b> Relance</li>
+                <li><b>J+14</b> Relance</li>
+                <li><b>Signé</b> Dossier créé</li>
+              </ul>
             </div>
           </article>
 
           <article class="tile">
             <h3>Emails et demandes</h3>
-            <div class="vg vg-inbox" aria-hidden="true">
-              <div class="mail"><i></i><span class="tag tag--a">Demande de devis</span></div>
-              <div class="mail"><i></i><span class="tag tag--b">Question fréquente</span></div>
-              <div class="mail"><i></i><span class="tag tag--c">Prospect qualifié</span></div>
+            <div class="tile-scene" aria-hidden="true">
+              <img class="objet objet--bloc" src="img/objet-mails.webp" width="900" height="741" alt="" loading="lazy" decoding="async">
             </div>
           </article>
 
           <article class="tile">
             <h3>Facturation en brouillon</h3>
-            <div class="vg vg-invoice" aria-hidden="true">
-              <div class="sheet">
-                <span class="sheet-title">Facture</span>
-                <span class="row"><em>Fournisseur</em><i></i></span>
-                <span class="row"><em>Date</em><i></i></span>
-                <span class="row"><em>Échéance</em><i></i></span>
-                <span class="row"><em>Total</em><i></i></span>
-                <span class="scan"></span>
-              </div>
-              <span class="ready">Prêt à valider</span>
+            <div class="tile-scene" aria-hidden="true">
+              <img class="objet objet--bloc" src="img/objet-facture.webp" width="900" height="704" alt="" loading="lazy" decoding="async">
             </div>
           </article>
 
           <article class="tile tile--wide">
             <h3>Suivi et dossiers clients</h3>
-            <div class="vg vg-meeting" aria-hidden="true">
-              <div class="note">
-                <span class="note-title">Réunion client</span>
-                <i></i><i></i><i class="short"></i><i></i>
-              </div>
-              <span class="arrow"></span>
-              <ul class="checks">
+            <div class="tile-scene tile-scene--duo" aria-hidden="true">
+              <img class="objet objet--bloc" src="img/objet-dossiers.webp" width="900" height="740" alt="" loading="lazy" decoding="async">
+              <ul class="tile-liste">
                 <li>Compte rendu partagé</li>
                 <li>Trois tâches créées</li>
                 <li>Mail de suivi envoyé</li>
@@ -172,7 +159,8 @@
 
           <article class="tile tile--full">
             <h3>Point du matin</h3>
-            <div class="vg vg-digest" aria-hidden="true">
+            <div class="tile-scene tile-scene--duo" aria-hidden="true">
+              <img class="objet objet--bloc" src="img/objet-matin.webp" width="900" height="687" alt="" loading="lazy" decoding="async">
               <div class="digest">
                 <p class="digest-head">Exemple d'email du matin</p>
                 <div class="digest-row"><span>Devis en attente</span><b>3</b></div>
@@ -190,6 +178,7 @@
     <section class="section section--night on-dark gain" id="gain" aria-labelledby="t-gain">
       <div class="container">
         <div class="section-head section-head--center">
+          <img class="objet objet--tete" src="img/objet-reveil.webp" width="806" height="763" alt="" loading="lazy" decoding="async">
           <h2 id="t-gain">Combien de temps vous récupérez</h2>
           <p>Indiquez votre volume habituel. Le calcul est volontairement prudent, et ses hypothèses sont écrites juste en dessous.</p>
         </div>
@@ -413,6 +402,7 @@
               <h3>Demande et appel de 20 minutes</h3>
               <p>Vous décrivez votre besoin et choisissez un créneau. Je vous appelle à l'heure prévue pour identifier les tâches les plus chronophages et les outils déjà utilisés.</p>
             </div>
+            <img class="objet objet--etape" src="img/objet-appel.webp" width="806" height="685" alt="" loading="lazy" decoding="async">
           </li>
           <li class="step">
             <span class="step-num">2</span>
@@ -420,6 +410,7 @@
               <h3>Devis clair</h3>
               <p>Vous recevez par écrit les tâches à automatiser, le périmètre, les délais, les montants fermes et les conditions générales. Vous validez avant tout démarrage.</p>
             </div>
+            <img class="objet objet--etape" src="img/objet-papier.webp" width="806" height="695" alt="" loading="lazy" decoding="async">
           </li>
           <li class="step">
             <span class="step-num">3</span>
@@ -427,6 +418,7 @@
               <h3>Virement et espace client</h3>
               <p>Dès le virement reçu, vous recevez une invitation à votre espace client. Vous y remplissez un questionnaire de quelques minutes, qui sert à paramétrer vos automatisations.</p>
             </div>
+            <img class="objet objet--etape" src="img/objet-espace.webp" width="896" height="681" alt="" loading="lazy" decoding="async">
           </li>
           <li class="step">
             <span class="step-num">4</span>
@@ -434,6 +426,7 @@
               <h3>Installation en visio</h3>
               <p>En partage d'écran, vous connectez vous-même votre boîte mail, votre agenda et votre dossier Google Drive. Avec Outlook, Orange ou une autre messagerie, nous vérifions le branchement avec vous. Nous fixons ensemble ce rendez-vous pendant le premier appel.</p>
             </div>
+            <img class="objet objet--etape" src="img/objet-visio.webp" width="896" height="681" alt="" loading="lazy" decoding="async">
           </li>
           <li class="step">
             <span class="step-num">5</span>
@@ -441,6 +434,7 @@
               <h3>Mise en service</h3>
               <p>Les automatisations sont testées sur vos vraies données, puis mises en service. Vous recevez un mail de confirmation et un mode d'emploi d'une page.</p>
             </div>
+            <img class="objet objet--etape" src="img/objet-service.webp" width="872" height="662" alt="" loading="lazy" decoding="async">
           </li>
         </ol>
       </div>
@@ -455,22 +449,22 @@
         </div>
         <ul class="guards">
           <li>
-            <span class="guard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 11l2 2 4-4"/></svg></span>
+            <img class="objet objet--garde" src="img/objet-validation.webp" width="762" height="414" alt="" loading="lazy" decoding="async">
             <h3>Validation humaine</h3>
             <p>Brouillons d'abord : pendant les deux premières semaines, rien ne part sans votre accord. Ensuite, les étapes sensibles restent soumises à votre validation.</p>
           </li>
           <li>
-            <span class="guard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></span>
+            <img class="objet objet--garde" src="img/objet-alerte.webp" width="762" height="633" alt="" loading="lazy" decoding="async">
             <h3>Alerte à chaque erreur</h3>
             <p>Si une étape échoue, vous êtes prévenu. Les corrections sont incluses pendant 30 jours après la mise en service.</p>
           </li>
           <li>
-            <span class="guard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span>
+            <img class="objet objet--garde" src="img/objet-livre.webp" width="762" height="469" alt="" loading="lazy" decoding="async">
             <h3>Tout est documenté</h3>
             <p>Chaque automatisation est décrite : ce qu'elle lit, ce qu'elle fait, où elle écrit. Vous recevez un mode d'emploi d'une page et une vidéo de 3 minutes.</p>
           </li>
           <li>
-            <span class="guard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+            <img class="objet objet--garde" src="img/objet-cadenas.webp" width="762" height="616" alt="" loading="lazy" decoding="async">
             <h3>Accès limités</h3>
             <p>Je me connecte à vos outils avec des accès limités au strict nécessaire, que vous pouvez retirer à tout moment. Si vous arrêtez, mes accès sont coupés.</p>
           </li>
@@ -496,6 +490,7 @@
           </div>
           <h2 id="t-apropos">Un seul interlocuteur, du premier appel au suivi</h2>
           <p class="section-lead">Je mets en place vos automatisations moi-même, pour des artisans et des TPE. Celui qui les construit est aussi celui qui les surveille et les corrige : pas de standard, pas de ticket.</p>
+          <img class="objet objet--colonne" src="img/objet-duo.webp" width="900" height="688" alt="" loading="lazy" decoding="async">
         </div>
         <div class="nots">
           <h3>Ce que je ne fais pas</h3>
@@ -514,6 +509,7 @@
         <div class="section-head">
           <h2 id="t-questions">Questions fréquentes</h2>
           <p>Une autre question ? Posez-la dans votre <a href="#devis">demande de devis</a>.</p>
+          <img class="objet objet--colonne" src="img/objet-question.webp" width="900" height="700" alt="" loading="lazy" decoding="async">
         </div>
         <div class="faq">
           <details>
@@ -555,6 +551,7 @@
         <div class="devis-copy">
           <h2 id="t-devis">Parlons de votre entreprise</h2>
           <p>Quelques lignes suffisent. Je vous réponds sous 24 h ouvrées.</p>
+          <img class="objet objet--colonne" src="img/objet-courrier.webp" width="900" height="733" alt="" loading="lazy" decoding="async">
         </div>
 
         <form class="quote-form" id="quote-form" action="https://formspree.io/f/xbgykyvd" method="post">
