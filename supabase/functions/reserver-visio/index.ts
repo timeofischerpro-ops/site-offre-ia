@@ -33,6 +33,11 @@ function nettoyerProspect(brut: unknown): Record<string, string> {
 const json = (corps: unknown, statut = 200) =>
   new Response(JSON.stringify(corps), { status: statut, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
+async function empreinte(texte: string): Promise<string> {
+  const octets = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texte));
+  return Array.from(new Uint8Array(octets), (o) => o.toString(16).padStart(2, '0')).join('');
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return json({ ok: false, erreur: 'Méthode non autorisée.' }, 405);
@@ -80,6 +85,25 @@ Deno.serve(async (req: Request) => {
     c.status === 'available' && new Date(c.start_time).getTime() === debut.getTime());
   if (!libre) return json({ ok: false, erreur: 'Ce créneau vient d\'être pris. Choisissez-en un autre.' }, 409);
 
+  // Plafond par jour (supabase/limites-usage.sql), pour qu'un robot ne remplisse pas l'agenda.
+  // En cas de panne du compteur, la réservation passe : un vrai prospect n'est jamais bloqué par erreur.
+  const svc = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  try {
+    // cf-connecting-ip est écrit par Cloudflare : le visiteur ne peut pas le choisir.
+    // Empreinte différente chaque jour : l'adresse IP n'est ni enregistrée ni retrouvable.
+    const ip = req.headers.get('cf-connecting-ip');
+    const empreinteIp = ip ? await empreinte(`${new Date().toISOString().slice(0, 10)}|${ip}|${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`) : '';
+    const { data: autorisee, error } = await svc.rpc('reservation_autorisee', { p_email: email, p_ip: empreinteIp });
+    if (error) console.error('reserver-visio limite', error.message);
+    else if (autorisee === false) {
+      return json({ ok: false, erreur: 'Trop de réservations aujourd\'hui. Écrivez-moi ou appelez-moi directement.' }, 429);
+    }
+  } catch (e) {
+    console.error('reserver-visio limite', e);
+  }
+
   // 2. Réservation de la visio : Calendly envoie la confirmation et le lien Zoom au prospect.
   const reservation = await fetch('https://api.calendly.com/invitees', {
     method: 'POST',
@@ -103,9 +127,6 @@ Deno.serve(async (req: Request) => {
   // 3. Trace dans le journal admin (et la feuille Google, via Make) et fiche prospect pour l'appel.
   const quand = debut.toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' });
   try {
-    const svc = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
     const fiche = nettoyerProspect(corps.prospect);
     const { error: erreurProspect } = await svc.from('prospects').insert({
       creneau_appel: debut.toISOString(),

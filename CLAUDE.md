@@ -80,6 +80,8 @@ Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet 
 | `supabase/noreply-et-reponses-impayes.sql` | `Base de données (supabase)/Fonctions SQL - formulaires noreply et réponses aux impayés.sql` |
 | `supabase/liens-acces.sql` | `Base de données (supabase)/Fonctions SQL - liens d'accès à l'espace client.sql` |
 | `supabase/functions/lien-acces/index.ts` | `Base de données (supabase)/Fonctions serveur (Edge)/Lien d'accès/index.ts` |
+| `supabase/limites-usage.sql` | `Base de données (supabase)/Fonctions SQL - limites d'usage.sql` |
+| `supabase/droits-minimaux.sql` | `Base de données (supabase)/Droits des tables et fonctions.sql` |
 | `supabase/chatbot.sql` | `Base de données (supabase)/Fonctions SQL - chatbot.sql` |
 | `supabase/functions/chatbot/index.ts` | `Base de données (supabase)/Fonctions serveur (Edge)/Chatbot/index.ts` |
 | `supabase/functions/creneaux-visio/index.ts` | `Base de données (supabase)/Fonctions serveur (Edge)/Créneaux de visio/index.ts` |
@@ -98,6 +100,11 @@ Seuls `espace-client.html` et `admin.html` sont installables (manifestes `espace
 ## Sécurité des pages privées
 
 `espace-client.html` et `admin.html` portent une politique de sécurité (CSP, balise `meta`) : scripts du site seulement, connexions vers Supabase seulement. Donc aucun script ni gestionnaire `onclick=` écrit dans le HTML, et tout nouveau service externe s'ajoute à la balise.
+
+**Base et abus** (23/12, `supabase/limites-usage.sql`, `supabase/droits-minimaux.sql`) :
+- Droits : le visiteur n'a aucun droit sur les tables ; le client connecté lit seulement, sauf `paie_*`. Une nouvelle table lue par le site doit donner son droit (`grant select … to authenticated`) en plus de ses règles RLS.
+- Limites par jour (`compter_usage`, table `usages_jour`, empreintes seulement) : réservation de visio 2 par email, 4 par connexion, 12 au total ; demande de sortie 3 et questionnaire 6 par client. Si le compteur tombe en panne, la réservation passe.
+- Tout texte envoyé à une feuille Google passe par `texte_feuille` (jamais lu comme une formule).
 
 ## Journal de bord
 
