@@ -208,6 +208,26 @@ html:has(body.sv) { scroll-padding-top: 98px; }
 .sv .upcoming li { border-top-color: var(--line); color: var(--ink); }
 .sv .console-note { padding: 14px 2px 4px; border: 0; background: none; color: var(--sv-white-2); }
 
+/* Haut de l'accueil : titre à gauche, atelier en 3D à droite (image fixe img/atelier-3d.webp) */
+.sv .hero--atelier { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: center; gap: 16px; padding: calc(var(--header-h) + 60px) max(32px, calc((100% - 1216px) / 2)) 56px; }
+.sv .hero--atelier .hero-inner { align-items: flex-start; width: auto; margin: 0; padding: 0; text-align: left; }
+.sv .hero--atelier h1 { max-width: none; margin: 24px 0 22px; font-size: clamp(2.9rem, 4.6vw, 4.15rem); line-height: 1.02; }
+.sv .hero--atelier .h1-soft { display: block; }
+.sv .hero--atelier .lead { margin: 0 0 30px; font-size: 1.12rem; }
+.sv .hero--atelier .actions { margin-bottom: 28px; }
+.sv .hero--atelier .assurances { flex-direction: column; gap: 9px; }
+.atelier { position: relative; padding: 76px 0 64px; }
+.atelier img { display: block; width: 100%; height: auto; }
+.atelier-cartes { margin: 0; padding: 0; list-style: none; }
+.atelier-carte { position: absolute; display: flex; align-items: center; gap: 13px; padding: 13px 20px 13px 13px; border-radius: 20px; background: linear-gradient(150deg, #fff, #e2eff4); box-shadow: 0 26px 50px -22px rgba(2, 20, 30, .75), inset 0 1px 1px #fff; color: #384f5e; font-size: .88rem; line-height: 1.4; text-align: left; white-space: nowrap; }
+.atelier-carte strong { display: block; font: 600 1.03rem/1.25 var(--font-display); color: #0e1b26; }
+.atelier-carte--mails { left: 0; top: 40px; }
+.atelier-carte--devis { right: 0; top: 0; }
+.atelier-carte--valide { right: 0; bottom: 0; }
+.atelier-ico { display: grid; flex: none; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(180deg, #24313c, #0c151d); }
+.atelier-ico--ok { background: #0c7a48; }
+.atelier-ico svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
 /* Vidéo */
 .sv .video-offre__note { color: var(--sv-white-2); }
 .sv .video-offre__cadre video { box-shadow: 0 0 0 1px rgba(255, 255, 255, .35), 0 30px 60px -20px rgba(2, 20, 30, .8); }
@@ -312,11 +332,23 @@ html:has(body.sv) { scroll-padding-top: 98px; }
   .sv .site-header.site-header.site-header .menu-bars::after,
   .sv .site-header.site-header.site-header:not(.is-open) .menu-bars { background: #fff; }
 }
+@media (max-width: 960px) {
+  .sv .hero--atelier { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: calc(var(--header-h) + 48px) 20px 40px; }
+  .sv .hero--atelier .hero-inner { align-items: center; text-align: center; }
+  .sv .hero--atelier h1 { margin: 22px auto 18px; font-size: clamp(2.35rem, 10.6vw, 3.9rem); }
+  .sv .hero--atelier .lead { margin: 0 auto 26px; }
+  .sv .hero--atelier .actions { margin-bottom: 24px; }
+  .sv .hero--atelier .assurances { align-items: center; }
+  .atelier { width: 100%; max-width: 600px; margin: 0 auto; }
+}
 @media (max-width: 720px) {
   .sv .site-header.site-header.site-header.site-header { inset: 8px 8px auto; }
-  .sv .hero { padding: calc(var(--header-h) + 48px) 0 14px; }
-  .sv .console-stage { width: calc(100% - 16px); margin-top: 36px; }
-  .sv .console { padding: 6px 14px 10px; border-radius: 22px; }
+  .atelier { padding: 66px 0 50px; }
+  .atelier-carte { gap: 10px; padding: 9px 14px 9px 9px; border-radius: 16px; font-size: .78rem; }
+  .atelier-carte strong { font-size: .88rem; }
+  .atelier-carte--mails { top: 26px; }
+  .atelier-ico { width: 32px; height: 32px; border-radius: 10px; }
+  .atelier-ico svg { width: 17px; height: 17px; }
   .sv .section { padding: 0 0 14px; }
   .sv #video, .sv #changements { padding-top: 0; }
   .sv .section > .container { width: calc(100% - 16px); padding: 32px 20px; border-radius: 22px; overflow: clip; }
@@ -331,4 +363,8 @@ html:has(body.sv) { scroll-padding-top: 98px; }
   .sv .mobile-cta .btn.btn { background: linear-gradient(180deg, #fff, #dcecf2); color: #0e1b26; box-shadow: 0 10px 24px -8px rgba(2, 20, 30, .7); }
   .sv .legal-card { border-radius: 22px; }
   .sv .legal > .container { padding: 0 8px; }
+}
+@media (max-width: 370px) {
+  .atelier { padding-top: 92px; }
+  .atelier-carte--mails { top: 50px; }
 }

@@ -63,7 +63,7 @@
   <main id="contenu">
 
     <!-- Accueil -->
-    <section class="hero on-dark" id="top">
+    <section class="hero hero--atelier on-dark" id="top">
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="container hero-inner">
         <p class="hero-badge intro" style="--i:0"><span class="badge-dot" aria-hidden="true"></span><span>Automatisation IA pour artisans et TPE</span></p>
@@ -79,84 +79,13 @@
           <li>Votre validation sur les étapes sensibles</li>
         </ul>
       </div>
-
-      <div class="container console-stage">
-        <figure class="console" id="console" aria-label="Démonstration : console d'automatisation d'une petite entreprise">
-          <div class="console-bar">
-            <span class="console-title">
-              Votre tableau de bord
-            </span>
-            <span class="console-state"><span class="pulse" aria-hidden="true"></span>Tout fonctionne</span>
-          </div>
-          <div class="console-body">
-            <div class="console-side" aria-hidden="true">
-              <p class="side-label">Blocs actifs</p>
-              <ul>
-                <li><span class="dot"></span>Emails et demandes</li>
-                <li><span class="dot"></span>Devis et relances</li>
-                <li><span class="dot"></span>Facturation en brouillon</li>
-                <li><span class="dot"></span>Suivi et dossiers clients</li>
-                <li><span class="dot"></span>Point du matin, inclus</li>
-              </ul>
-            </div>
-
-            <div class="console-main">
-              <div class="feed-head">
-                <span class="feed-title">Aujourd'hui</span>
-                <span class="feed-sub">Fil d'activité</span>
-              </div>
-              <ol class="journal-list">
-                <li class="j-item">
-                  <span class="j-time">08:02</span>
-                  <span class="j-icon" aria-hidden="true"></span>
-                  <span class="j-text"><strong>Relance J+3 envoyée</strong><span>Devis en attente de réponse</span></span>
-                </li>
-                <li class="j-item">
-                  <span class="j-time">08:05</span>
-                  <span class="j-icon" aria-hidden="true"></span>
-                  <span class="j-text"><strong>Emails du matin triés</strong><span>Deux demandes de devis, brouillons prêts</span></span>
-                </li>
-                <li class="j-item">
-                  <span class="j-time">08:09</span>
-                  <span class="j-icon" aria-hidden="true"></span>
-                  <span class="j-text"><strong>Fiche CRM créée</strong><span>Nouveau prospect, coordonnées reprises</span></span>
-                </li>
-                <li class="j-item">
-                  <span class="j-time">08:11</span>
-                  <span class="j-icon" aria-hidden="true"></span>
-                  <span class="j-text"><strong>Compte rendu envoyé</strong><span>Réunion d'hier, trois actions créées</span></span>
-                </li>
-                <li class="j-item j-item--wait">
-                  <span class="j-time">08:14</span>
-                  <span class="j-icon" aria-hidden="true"></span>
-                  <span class="j-text"><strong>Facture fournisseur pré-saisie</strong><span class="j-wait-text">Attend votre validation</span></span>
-                  <button class="j-validate j-validate--inline" type="button">Valider</button>
-                </li>
-              </ol>
-            </div>
-
-            <div class="console-right">
-              <div class="approve" id="approve">
-                <p class="approve-label"><span class="approve-dot" aria-hidden="true"></span>À valider</p>
-                <p class="approve-title">Facture fournisseur pré-saisie</p>
-                <p class="approve-text">Lue dans votre boîte mail, prête à être enregistrée.</p>
-                <div class="approve-actions">
-                  <button class="j-validate" type="button">Valider</button>
-                  <span class="approve-done">Validée par vous</span>
-                </div>
-              </div>
-              <div class="upcoming" aria-hidden="true">
-                <p class="side-label">Prochaines actions</p>
-                <ul>
-                  <li><span>Jeudi</span>Relance J+7 d'un devis</li>
-                  <li><span>Demain</span>Point du matin envoyé</li>
-                  <li><span>Le 1er</span>Export mensuel comptable</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          <figcaption class="console-note">Démonstration. Rien de sensible ne part sans votre accord.</figcaption>
-        </figure>
+      <div class="atelier">
+        <img src="img/atelier-3d.webp" width="1280" height="873" alt="Un artisan devant son atelier, son téléphone à la main, avec l'assistant et la camionnette" fetchpriority="high">
+        <ul class="atelier-cartes">
+          <li class="atelier-carte atelier-carte--mails"><span class="atelier-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg></span><span><strong>Emails triés</strong>Brouillons prêts</span></li>
+          <li class="atelier-carte atelier-carte--devis"><span class="atelier-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span><span><strong>Devis relancé</strong>À J+3, J+7 et J+14</span></li>
+          <li class="atelier-carte atelier-carte--valide"><span class="atelier-ico atelier-ico--ok"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><strong>Validé par vous</strong>Rien ne part sans vous</span></li>
+        </ul>
       </div>
     </section>
 

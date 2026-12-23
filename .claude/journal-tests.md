@@ -162,6 +162,7 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
   - *Nettoyage* : 2 prospects, 3 factures, 2 avis et 1 payeur d'essai effacés de la base (accord du propriétaire), scénario temporaire 9381704 supprimé. Restent des mails [TEST] dans les deux boîtes.
 
 - **24/12/2026, 0 h 20 (Paris)** : le site public prend le style « verre » du tableau de bord de l'espace client (demande du propriétaire, aperçu montré puis accord donné sur la carte de décision). Nouvelle feuille `css/site-verre.css`, chargée après `style.css` par l'accueil, les pages légales et la page 404 (classe `sv` sur `body`). Apparence seulement : aucun texte, prix ni script modifié. Contrôlé dans Chromium en 1440 et 390 px (captures, contrastes, menu mobile, choix des blocs) ; pas essayé sur un vrai téléphone. Image d'aperçu des liens partagés (`img/og-image.png`) refaite dans le même style, sans mention de ville. Retour en arrière : retirer la feuille et la classe.
+- 24/12/2026, 0 h 34 (choix du propriétaire parmi trois propositions) : haut de l'accueil, le tableau de bord de démonstration est remplacé par l'atelier en 3D (`img/atelier-3d.webp`, image fixe de 65 Ko, trois étiquettes en HTML). Titre à gauche, atelier à droite ; l'un sous l'autre jusqu'à 960 px. Textes du titre inchangés. Vérifié en Chromium à 1440, 1100, 820, 390 et 340 px, pas sur un vrai téléphone. Le script de l'ancienne démonstration reste dans `js/main.js`, sans effet.
 
 ---
 
