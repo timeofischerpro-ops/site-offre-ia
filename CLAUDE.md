@@ -93,6 +93,10 @@ Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet 
 
 Seuls `espace-client.html` et `admin.html` sont installables (manifestes `espace-client.webmanifest` et `admin.webmanifest`, `scope` limité à la page). Le site public n'a ni manifeste ni service worker. `sw-appli.js` ne met en cache que `hors-ligne.html` : jamais de données Supabase, de scripts ni de pages de connexion. `js/appli.js` enregistre le service worker et affiche le bandeau « Installer l'appli ».
 
+## Sécurité des pages privées
+
+`espace-client.html` et `admin.html` portent une politique de sécurité (CSP, balise `meta`) : scripts du site seulement, connexions vers Supabase seulement. Donc aucun script ni gestionnaire `onclick=` écrit dans le HTML, et tout nouveau service externe s'ajoute à la balise.
+
 ## Journal de bord
 
 Le fichier `.claude/journal-tests.md` garde l'état des automatisations Make, les tests, les anomalies et les décisions.

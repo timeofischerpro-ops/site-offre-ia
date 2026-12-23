@@ -152,8 +152,9 @@ function envoyerAMake(e) {
   }
 
   var feuille = SpreadsheetApp.openById(props.getProperty('SHEET_ID')).getSheetByName(ONGLET_TRIE);
-  feuille.appendRow([e.response.getTimestamp(), priorite, resume, demande.nom, demande.telephone,
-    demande.commune, demande.besoin, demande.urgence, demande.rappel, false]);
+  feuille.appendRow([e.response.getTimestamp(), priorite].concat(
+    [resume, demande.nom, demande.telephone, demande.commune, demande.besoin, demande.urgence, demande.rappel].map(texteSansFormule_),
+    [false]));
   var ligne = feuille.getLastRow();
   var couleur = /URGENT/i.test(priorite) ? '#fde2e1' : (/devis/i.test(priorite) ? '#e3f5ec' : null);
   if (couleur) feuille.getRange(ligne, 1, 1, 9).setBackground(couleur);
@@ -191,4 +192,9 @@ function trouverQuestion_(form, titre) {
   var items = form.getItems();
   for (var i = 0; i < items.length; i++) if (items[i].getTitle() === titre) return items[i];
   throw new Error('Question introuvable : ' + titre);
+}
+
+// Empêche qu'un texte saisi par l'appelant soit interprété comme une formule par le tableur.
+function texteSansFormule_(valeur) {
+  return typeof valeur === 'string' && /^\s*[=+\-@]/.test(valeur) ? "'" + valeur : valeur;
 }
