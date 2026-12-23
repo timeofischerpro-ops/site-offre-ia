@@ -930,7 +930,7 @@
     Promise.all([
       db.from('automatisations').select('nom,statut,dernier_passage,derniere_erreur').eq('client_id', id).order('nom'),
       db.from('emails_tries').select('semaine_debut,nombre').eq('client_id', id).order('semaine_debut', { ascending: false }).limit(8),
-      db.from('devis').select('numero,destinataire,montant_ttc,statut,date_envoi,nb_relances,derniere_relance').eq('client_id', id).order('date_envoi', { ascending: false }).limit(20),
+      db.from('devis').select('numero,destinataire,montant_ttc,statut,date_envoi,nb_relances,derniere_relance,reponse_le').eq('client_id', id).order('date_envoi', { ascending: false }).limit(20),
       db.from('dossiers_clients').select('nom,statut,derniere_action,prochaine_etape').eq('client_id', id).order('date_action', { ascending: false }).limit(20),
       db.from('heures_bloc').select('bloc,heures,mois').eq('client_id', id).eq('mois', mois),
       db.from('point_du_matin').select('date_envoi,elements_a_valider').eq('client_id', id).order('date_envoi', { ascending: false }).limit(7),
@@ -968,7 +968,7 @@
         li.appendChild(el('span', null, x.numero + ' · ' + x.destinataire));
         li.appendChild(el('span', null, x.montant_ttc !== null ? fmtEur.format(Number(x.montant_ttc)) : '—'));
         li.appendChild(badge(DEVIS[x.statut] || ['', x.statut]));
-        li.appendChild(el('span', 'muted', 'Relances : ' + x.nb_relances));
+        li.appendChild(el('span', 'muted', 'Relances : ' + x.nb_relances + (x.statut === 'envoye' && x.reponse_le ? ', arrêtées' : '')));
         ul.appendChild(li);
       });
 

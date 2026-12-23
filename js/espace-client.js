@@ -189,7 +189,7 @@
       db.from('documents').select('nom,date_doc,url').eq('client_id', id).eq('archive', false).order('date_doc', { ascending: false }).limit(20),
       db.from('factures').select('numero,type,montant_ttc,statut,date_emission').eq('client_id', id).eq('archive', false).order('date_emission', { ascending: false }).limit(50),
       db.from('activite').select('date_evt,texte').eq('client_id', id).eq('archive', false).order('date_evt', { ascending: false }).limit(60),
-      db.from('devis').select('numero,destinataire,montant_ttc,statut,date_envoi,nb_relances,derniere_relance').eq('client_id', id).eq('archive', false).order('date_envoi', { ascending: false }).limit(20),
+      db.from('devis').select('numero,destinataire,montant_ttc,statut,date_envoi,nb_relances,derniere_relance,reponse_le').eq('client_id', id).eq('archive', false).order('date_envoi', { ascending: false }).limit(20),
       db.from('dossiers_clients').select('nom,statut,derniere_action,prochaine_etape').eq('client_id', id).eq('archive', false).order('date_action', { ascending: false }).limit(20),
       db.from('heures_bloc').select('bloc,heures,mois').eq('client_id', id).eq('archive', false),
       db.from('point_du_matin').select('date_envoi,elements_a_valider').eq('client_id', id).eq('archive', false).order('date_envoi', { ascending: false }).limit(7)
@@ -441,7 +441,7 @@
       li.appendChild(el('span', null, x.numero + ' · ' + x.destinataire));
       li.appendChild(el('span', null, x.montant_ttc !== null ? fmtEur.format(Number(x.montant_ttc)) : '—'));
       li.appendChild(status(DEVIS[x.statut] || ['', x.statut]));
-      li.appendChild(el('span', 'muted', 'Relances : ' + x.nb_relances + (x.derniere_relance ? ' (dernière le ' + fmtDay.format(new Date(x.derniere_relance)) + ')' : '')));
+      li.appendChild(el('span', 'muted', 'Relances : ' + x.nb_relances + (x.derniere_relance ? ' (dernière le ' + fmtDay.format(new Date(x.derniere_relance)) + ')' : '') + (x.statut === 'envoye' && x.reponse_le ? ', arrêtées' : '')));
       ul.appendChild(li);
     });
   }
@@ -1185,6 +1185,59 @@
     return { li: li, actions: actions, boite: boite };
   }
 
+  var MOTIFS = { reponse: 'votre client a répondu', demande: 'à votre demande', adresse: 'son adresse email a refusé un mail', remplace: 'ce devis a été remplacé par un autre' };
+
+  // Relances arrêtées : dire pourquoi et proposer de les reprendre. Relances reprises : le dire et pouvoir les arrêter.
+  function relancesSuivi(l, type, x, nom, redessiner) {
+    var devis = type === 'devis', mot = devis ? 'Relances' : 'Rappels', e = devis ? 'es' : 's', texte;
+    var seules = part(devis ? 'relance_devis' : 'impaye');
+    if (x.reponse_le) {
+      texte = mot + ' arrêt' + (devis ? 'ées' : 'és') + ' le ' + jourFr(jourLocal(new Date(x.reponse_le))) + (MOTIFS[x.arret_motif] ? ' : ' + MOTIFS[x.arret_motif] : '') + '.';
+      if (x.arret_motif === 'remplace') return l.li.insertBefore(el('p', 'hint', texte), l.actions);
+      if (x.nb_relances >= 3) return l.li.insertBefore(el('p', 'hint', texte + ' Les 3 ' + mot.toLowerCase() + ' sont déjà fait' + e + '.'), l.actions);
+      if (x.arret_motif === 'reponse') texte += ' Sa réponse est dans votre boîte mail.';
+      l.li.insertBefore(el('p', 'hint', texte), l.actions);
+      l.actions.appendChild(boutonSuivi('Reprendre les ' + mot.toLowerCase(), nom, function (b) {
+        if (x.arret_motif !== 'adresse') return suivre('relances_reprises', x.numero, { type: type }, b, l.boite);
+        b.hidden = true;
+        var lab = el('label', null, 'Sa bonne adresse '), mail = document.createElement('input');
+        mail.type = 'email';
+        mail.maxLength = 200;
+        mail.autocomplete = 'off';
+        mail.setAttribute('autocapitalize', 'none');
+        lab.appendChild(mail);
+        l.actions.appendChild(lab);
+        l.actions.appendChild(boutonSuivi('Confirmer', nom, function (ok) { suivre('relances_reprises', x.numero, { type: type, email: mail.value }, ok, l.boite); }));
+        var non = boutonSuivi('Annuler', nom, redessiner);
+        non.className += ' suivi-non';
+        l.actions.appendChild(non);
+        mail.focus();
+      }));
+    } else if (x.relances_reprises_le && x.nb_relances < 3) {
+      texte = mot + ' repris' + (devis ? 'es' : '') + ' le ' + jourFr(jourLocal(new Date(x.relances_reprises_le))) + '. ';
+      if (seules && (devis || x.nb_relances < 2)) texte += devis ? 'La prochaine part toute seule, un matin de semaine.' : 'Le prochain part tout seul, un matin de semaine.';
+      else texte += devis ? 'La prochaine arrive dans vos brouillons Gmail, un matin de semaine.' : 'Le prochain arrive dans vos brouillons Gmail, un matin de semaine.';
+      if (devis) texte += ' S\'il y reste une ancienne relance de ce devis, supprimez-la.';
+      l.li.insertBefore(el('p', 'hint', texte), l.actions);
+      var arret = boutonSuivi('Arrêter les ' + mot.toLowerCase(), nom, function (b) { suivre('relances_arretees', x.numero, { type: type }, b, l.boite); });
+      arret.className += ' suivi-non';
+      l.actions.appendChild(arret);
+    }
+  }
+
+  // Onglet « Devis » : seulement les devis en attente dont les relances ont été arrêtées ou reprises.
+  function suiviRelances(rows) {
+    var ul = $('s-relances');
+    ul.textContent = '';
+    rows = rows.filter(function (d) { return d.statut === 'envoye' && (d.reponse_le || d.relances_reprises_le); });
+    $('relances-devis').hidden = !rows.length;
+    rows.forEach(function (d) {
+      var nom = nomDevis(d);
+      var l = ligneSuivi(ul, nom, d.nb_relances + (d.nb_relances > 1 ? ' relances faites' : ' relance faite') + ' sur 3');
+      relancesSuivi(l, 'devis', d, nom, function () { suiviRelances(rows); });
+    });
+  }
+
   function suiviFactures(rows) {
     var ul = $('s-factures'), limite = jourLocal(new Date(Date.now() - 7 * 24 * 3600 * 1000));
     ul.textContent = '';
@@ -1207,6 +1260,7 @@
         l.actions.appendChild(non);
         date.focus();
       }));
+      if (f.statut === 'retard') relancesSuivi(l, 'facture', f, nom, function () { suiviFactures(rows); });
     });
     payees.forEach(function (f) {
       var nom = (f.tiers || 'Client') + ' – ' + f.numero;
@@ -1283,14 +1337,15 @@
       if (r.error || !Array.isArray(r.data)) return;
       Object.keys(FORMULAIRES).forEach(function (t) { FORMULAIRES[t].ouvrir(r.data.indexOf(t) >= 0); });
     });
-    db.from('devis').select('numero,destinataire,email_destinataire,designation,montant_ht,taux_tva,statut,date_envoi').eq('client_id', id).eq('archive', false).order('date_envoi', { ascending: false }).limit(200).then(function (r) {
+    db.from('devis').select('numero,destinataire,email_destinataire,designation,montant_ht,taux_tva,statut,date_envoi,nb_relances,reponse_le,arret_motif,relances_reprises_le').eq('client_id', id).eq('archive', false).order('date_envoi', { ascending: false }).limit(200).then(function (r) {
       listeDevis = r.data || [];
+      suiviRelances(listeDevis);
       var signer = listeDevis.filter(function (d) { return d.statut !== 'signe'; });
       remplir(FORMULAIRES.signature.form.elements.numero, signer);
       remplir(factureForm.elements.devis, listeDevis);
       FORMULAIRES.signature.r('vide').hidden = signer.length > 0;
     });
-    db.from('factures').select('numero,tiers,montant_ttc,statut,date_emission,payee_le').eq('client_id', id).eq('type', 'client').eq('archive', false).order('date_emission').limit(500).then(function (r) {
+    db.from('factures').select('numero,tiers,montant_ttc,statut,date_emission,payee_le,nb_relances,reponse_le,arret_motif,relances_reprises_le').eq('client_id', id).eq('type', 'client').eq('archive', false).order('date_emission').limit(500).then(function (r) {
       if (!r.error) suiviFactures(r.data || []);
     });
     db.from('dossiers_clients').select('nom,email,statut,prochaine_etape,pieces_manquantes,avis_demande_le,date_action').eq('client_id', id).eq('archive', false).order('date_action', { ascending: false }).limit(200).then(function (r) {

@@ -185,7 +185,7 @@ html:has(body.ec) { background: #0b2f40; }
 .ec .suivi .hint { display: block; margin: 2px 0 0; font-size: 14px; color: var(--ink-2, #33475b); }
 .ec .suivi-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
 .ec .suivi-actions label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
-.ec .suivi-actions input[type="date"] { min-height: 44px; padding: 0 12px; border: 1px solid rgba(11, 18, 32, .3); border-radius: 12px; background: #fff; font: inherit; font-size: 16px; color: var(--ink); }
+.ec .suivi-actions input[type="date"], .ec .suivi-actions input[type="email"] { min-height: 44px; padding: 0 12px; border: 1px solid rgba(11, 18, 32, .3); border-radius: 12px; background: #fff; font: inherit; font-size: 16px; color: var(--ink); }
 .ec .suivi-actions .suivi-avis, .ec .suivi-actions .hint { flex-basis: 100%; }
 .ec .suivi-avis input { flex: none; width: 22px; height: 22px; }
 .ec .suivi-btn { min-height: 44px; }

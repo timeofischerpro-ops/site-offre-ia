@@ -171,6 +171,11 @@
             <button type="button" class="btn" id="devis-autre" hidden>Créer un autre devis</button>
           </div>
         </section>
+        <section class="panel devis suivi" id="relances-devis" aria-labelledby="t-relances" hidden>
+          <h2 id="t-relances">Suivi des relances</h2>
+          <p class="devis-intro">Dès que votre client répond, ses relances s'arrêtent. Sa réponse ne vous convient pas ? Reprenez-les ici.</p>
+          <ul class="suivi-liste" id="s-relances"></ul>
+        </section>
       </div>
 
       <!-- Onglet « Fiche de paie » : questions, calcul et PDF dans le navigateur (js/fiche-paie.js, supabase/fiches-de-paie.sql) -->
@@ -211,7 +216,7 @@
         </section>
         <section class="panel devis suivi" aria-labelledby="t-encaisser">
           <h2 id="t-encaisser">Factures à encaisser</h2>
-          <p class="devis-intro">Notez ici vos factures payées : leurs relances s'arrêtent aussitôt.</p>
+          <p class="devis-intro">Notez ici vos factures payées : leurs rappels s'arrêtent aussitôt. Ils s'arrêtent aussi quand votre client répond ; si sa réponse ne vous convient pas, reprenez-les ici.</p>
           <ul class="suivi-liste" id="s-factures"></ul>
           <details class="suivi-ajout">
             <summary>Ajouter une facture faite ailleurs</summary>
