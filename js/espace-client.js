@@ -1358,28 +1358,46 @@
         l.actions.appendChild(non);
         mail.focus();
       }));
-    } else if (x.relances_reprises_le && x.nb_relances < 3) {
-      texte = mot + ' repris' + (devis ? 'es' : '') + ' le ' + jourFr(jourLocal(new Date(x.relances_reprises_le))) + '. ';
-      if (seules && (devis || x.nb_relances < 2)) texte += devis ? 'La prochaine part toute seule, un matin de semaine.' : 'Le prochain part tout seul, un matin de semaine.';
-      else texte += devis ? 'La prochaine arrive dans vos brouillons Gmail, un matin de semaine.' : 'Le prochain arrive dans vos brouillons Gmail, un matin de semaine.';
-      if (devis) texte += ' S\'il y reste une ancienne relance de ce devis, supprimez-la.';
-      l.li.insertBefore(el('p', 'hint', boite(texte)), l.actions);
+    } else if (x.nb_relances < 3 && (devis || x.relances_reprises_le)) {
+      if (x.relances_reprises_le) {
+        texte = mot + ' repris' + (devis ? 'es' : '') + ' le ' + jourFr(jourLocal(new Date(x.relances_reprises_le))) + '. ';
+        if (seules && (devis || x.nb_relances < 2)) texte += devis ? 'La prochaine part toute seule, un matin de semaine.' : 'Le prochain part tout seul, un matin de semaine.';
+        else texte += devis ? 'La prochaine arrive dans vos brouillons Gmail, un matin de semaine.' : 'Le prochain arrive dans vos brouillons Gmail, un matin de semaine.';
+        if (devis) texte += ' S\'il y reste une ancienne relance de ce devis, supprimez-la.';
+        l.li.insertBefore(el('p', 'hint', boite(texte)), l.actions);
+      }
       var arret = boutonSuivi('Arrêter les ' + mot.toLowerCase(), nom, function (b) { suivre('relances_arretees', x.numero, { type: type }, b, l.boite); });
       arret.className += ' suivi-non';
       l.actions.appendChild(arret);
     }
   }
 
-  // Onglet « Devis » : seulement les devis en attente dont les relances ont été arrêtées ou reprises.
-  function suiviRelances(rows) {
-    var ul = $('s-relances');
+  // Onglet « Devis » : les devis sans réponse (20 d'abord), puis ceux refusés depuis moins de 7 jours.
+  function suiviRelances(rows, tous) {
+    var ul = $('s-relances'), limite = Date.now() - 7 * 24 * 3600 * 1000;
     ul.textContent = '';
-    rows = rows.filter(function (d) { return d.statut === 'envoye' && (d.reponse_le || d.relances_reprises_le); });
-    $('relances-devis').hidden = !rows.length;
-    rows.forEach(function (d) {
+    var attente = rows.filter(function (d) { return d.statut === 'envoye' || d.statut === 'en_attente'; });
+    var refuses = rows.filter(function (d) { return d.statut === 'refuse' && d.refuse_le && new Date(d.refuse_le).getTime() > limite; });
+    $('relances-devis').hidden = !attente.length && !refuses.length;
+    if (!attente.length) emptyItem(ul, 'Aucun devis en attente de réponse.');
+    (tous ? attente : attente.slice(0, 20)).forEach(function (d) {
       var nom = nomDevis(d);
       var l = ligneSuivi(ul, nom, d.nb_relances + (d.nb_relances > 1 ? ' relances faites' : ' relance faite') + ' sur 3');
-      relancesSuivi(l, 'devis', d, nom, function () { suiviRelances(rows); });
+      l.actions.appendChild(boutonSuivi('Refusé', nom, function (b) { suivre('devis_refuse', d.numero, {}, b, l.boite); }));
+      if (d.statut === 'envoye') relancesSuivi(l, 'devis', d, nom, function () { suiviRelances(rows, tous); });
+    });
+    if (!tous && attente.length > 20) {
+      var plus = el('li');
+      plus.appendChild(boutonSuivi('Voir les ' + (attente.length - 20) + ' autres', 'devis en attente', function () { suiviRelances(rows, true); }));
+      ul.appendChild(plus);
+    }
+    refuses.forEach(function (d) {
+      var nom = nomDevis(d);
+      var l = ligneSuivi(ul, nom, 'Refusé le ' + jourFr(jourLocal(new Date(d.refuse_le))) + ', plus de relance', DEVIS.refuse);
+      if (d.relance_preparee_le) l.li.insertBefore(el('p', 'hint', boite('Une relance attend peut-être encore dans vos brouillons Gmail : supprimez-la.')), l.actions);
+      var b = boutonSuivi('Pas refusé, finalement', nom, function (x) { suivre('devis_non_refuse', d.numero, {}, x, l.boite); });
+      b.className += ' suivi-non';
+      l.actions.appendChild(b);
     });
   }
 
@@ -1434,6 +1452,12 @@
           liste.appendChild(li);
         });
         l.li.insertBefore(liste, l.actions);
+        if (d.nb_relances_pieces >= 3) {
+          l.li.insertBefore(el('p', 'hint', 'Les 3 relances sont faites : un appel sera plus efficace. Vous pouvez aussi demander 3 relances de plus.'), l.actions);
+          l.actions.appendChild(boutonSuivi('Relancer encore', d.nom, function (b) { suivre('pieces_relancer', d.nom, {}, b, l.boite); }));
+        } else if (d.email) {
+          l.li.insertBefore(el('p', 'hint', d.nb_relances_pieces + (d.nb_relances_pieces > 1 ? ' relances faites' : ' relance faite') + ' sur 3'), l.actions);
+        }
       }
       l.actions.appendChild(boutonSuivi('Dossier terminé', d.nom, function (b) {
         b.hidden = true;
@@ -1481,7 +1505,7 @@
       if (r.error || !Array.isArray(r.data)) return;
       Object.keys(FORMULAIRES).forEach(function (t) { FORMULAIRES[t].ouvrir(r.data.indexOf(t) >= 0); });
     });
-    db.from('devis').select('numero,destinataire,email_destinataire,designation,montant_ht,montant_ttc,taux_tva,details,statut,date_envoi,nb_relances,reponse_le,arret_motif,relances_reprises_le').eq('client_id', id).eq('archive', false).order('date_envoi', { ascending: false }).limit(200).then(function (r) {
+    db.from('devis').select('numero,destinataire,email_destinataire,designation,montant_ht,montant_ttc,taux_tva,details,statut,date_envoi,nb_relances,reponse_le,arret_motif,relances_reprises_le,relance_preparee_le,refuse_le').eq('client_id', id).eq('archive', false).order('date_envoi', { ascending: false }).limit(200).then(function (r) {
       listeDevis = r.data || [];
       suiviRelances(listeDevis);
       var signer = listeDevis.filter(function (d) { return d.statut !== 'signe'; });
@@ -1492,7 +1516,7 @@
     db.from('factures').select('numero,tiers,montant_ttc,statut,date_emission,payee_le,nb_relances,reponse_le,arret_motif,relances_reprises_le').eq('client_id', id).eq('type', 'client').eq('archive', false).order('date_emission').limit(500).then(function (r) {
       if (!r.error) suiviFactures(r.data || []);
     });
-    db.from('dossiers_clients').select('nom,email,statut,prochaine_etape,pieces_manquantes,avis_demande_le,date_action').eq('client_id', id).eq('archive', false).order('date_action', { ascending: false }).limit(200).then(function (r) {
+    db.from('dossiers_clients').select('nom,email,statut,prochaine_etape,pieces_manquantes,nb_relances_pieces,avis_demande_le,date_action').eq('client_id', id).eq('archive', false).order('date_action', { ascending: false }).limit(200).then(function (r) {
       if (r.error) return;
       listeDossiers = r.data || [];
       suiviDossiers(listeDossiers, c);

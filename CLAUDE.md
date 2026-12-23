@@ -80,6 +80,7 @@ Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet 
 | `supabase/noreply-et-reponses-impayes.sql` | `Base de données (supabase)/Fonctions SQL - formulaires noreply et réponses aux impayés.sql` |
 | `supabase/reprendre-relances.sql` | `Base de données (supabase)/Fonctions SQL - reprise des relances.sql` |
 | `supabase/devis-lignes.sql` | `Base de données (supabase)/Fonctions SQL - lignes et mentions des devis et factures.sql` |
+| `supabase/devis-refuse-et-alertes-fiables.sql` | `Base de données (supabase)/Fonctions SQL - devis refusé et alertes fiables.sql` |
 | `supabase/messageries.sql` | `Base de données (supabase)/Fonctions SQL - autres messageries (Outlook, Orange).sql` |
 | `supabase/liens-acces.sql` | `Base de données (supabase)/Fonctions SQL - liens d'accès à l'espace client.sql` |
 | `supabase/functions/lien-acces/index.ts` | `Base de données (supabase)/Fonctions serveur (Edge)/Lien d'accès/index.ts` |
@@ -206,4 +207,10 @@ Rien de secret ici : aucune clé, aucun mot de passe, aucune URL de webhook (ell
   - *Couleurs* (demande du propriétaire du 23/12) : les devis et factures des artisans à leurs clients sont sobres, noir, gris et ardoise, **sans vert** (ni le bouton de la demande d'avis). Le devis du propriétaire à ses prospects (`devis_prospect_mail`) garde son design avec le vert.
   - *Manque* : pas de ligne de remise, et une facture ne déduit pas l'acompte déjà versé.
   - À lancer après les autres fichiers SQL ; `demander_devis`, `document_devis`, `preparer_devis_demande`, `demander_automatisation`, `preparer_demande`, `document_facture` et `export_mensuel` y ont leur version en vigueur.
+- **Devis refusé, pièces manquantes et alertes fiables** (demande du propriétaire du 23/12, `supabase/devis-refuse-et-alertes-fiables.sql`) :
+  - *Devis refusé* : onglet « Devis », section « Vos devis en attente » (tous les devis sans réponse, avec « Refusé » et « Arrêter les relances »). `suivre('devis_refuse' | 'devis_non_refuse', numéro)`, `devis.refuse_le` ; annulable 7 jours dans la page. Renvoyé sous le même numéro avec un autre montant, le devis redevient « envoyé ».
+  - *Pièces manquantes* : 3 relances au plus, à 5 jours d'écart, la première 5 jours après la demande (`dossiers_clients.nb_relances_pieces`, comptées à la préparation du brouillon). Ensuite, une ligne dans le point du matin, une seule fois, et le bouton « Relancer encore » (`pieces_relancer`). Une nouvelle pièce demandée ou un dossier rouvert remet le compte à zéro (déclencheur `pieces_demandees`). Sans changement dans Make.
+  - *Veille des marchés et alerte payeurs* (modèles 9278399 et 9279695) : la préparation ne note plus rien comme signalé ; elle rend un `lot`, et le module placé après l'envoi confirme (`noter_veille_envoyee`, `noter_payeurs_signales`). **Garder ce module dans chaque copie**, sinon les mêmes lignes reviennent chaque lundi. Envoi raté : tout revient le lundi suivant, sauf les marchés dont la date limite est passée.
+  - *Envoi du devis prospect* (9282648) : chaque étape a sa gestion d'erreur → `echec_devis_prospect` rend le devis « à valider » et prévient le propriétaire aussitôt. Si seul l'enregistrement après l'envoi échoue, il est retenté une fois après 20 secondes. `surveiller_devis_prospects` (15 minutes) reste en secours.
+  - À lancer après les autres fichiers SQL. Pour modifier `suivre`, `preparer_point_du_matin`, `preparer_alerte_payeurs`, `enregistrer_devis_version` ou `mon_contexte_chatbot`, partir de la version en base.
 - **Règles de la page questionnaire** : aucun prix ni montant dans les textes, aucune donnée fictive, jamais de secret dans `espace-client.js` (seule la clé publique « anon » y figure).
