@@ -49,7 +49,7 @@
       { n: 'ape', l: 'Code APE', h: 'Sur votre avis de situation Insee, par exemple 4322A.', req: 1, ok: function (v) { return /^\d{2}\.?\d{2}[A-Za-z]$/.test(v.trim()) || 'Le code APE a 4 chiffres et une lettre.'; } },
       { n: 'activite', l: 'Votre activité', t: 'choix', req: 1, o: [['batiment', 'Bâtiment'], ['autre', 'Autre activité']] },
       { n: 'convention', l: 'Convention collective', h: 'Son nom et son numéro IDCC, comme sur vos contrats.', req: 1, si: function (v) { return v.activite === 'autre'; } },
-      { n: 'effectif', l: 'Nombre de salariés', t: 'choix', req: 1, o: [['moins de 11', 'Moins de 11'], ['11 à 19', '11 à 19'], ['20 à 49', '20 à 49'], ['50 ou plus', '50 ou plus']] },
+      { n: 'effectif', l: 'Nombre de salariés', h: 'Effectif moyen de l’année dernière. Passer à 11 ou à 20 salariés ne compte qu’après 5 années de suite au-dessus : d’ici là, gardez la tranche d’avant.', t: 'choix', req: 1, o: [['moins de 11', 'Moins de 11'], ['11 à 19', '11 à 19'], ['20 à 49', '20 à 49'], ['50 ou plus', '50 ou plus']] },
       { n: 'lieu', l: 'Lieu de travail', t: 'choix', req: 1, o: [['metropole', 'Métropole, hors Alsace-Moselle'], ['autre', 'Alsace, Moselle ou outre-mer']] }
     ]],
     ['Vos taux', [
@@ -84,6 +84,7 @@
       { n: 'mutuelle_emp', l: 'Mutuelle, part de l’employeur, en euros par mois', h: 'Au moins la moitié du total.', t: 'nombre', req: 1, max: 500 },
       { n: 'prev_sal', l: 'Prévoyance, part du salarié, en % du brut', h: 'Sur votre contrat (PRO BTP ou autre). Vide si aucune.', t: 'nombre', max: 10 },
       { n: 'prev_emp', l: 'Prévoyance, part de l’employeur, en % du brut', h: 'Dans le bâtiment, un taux courant est proposé : comparez-le à votre contrat.', t: 'nombre', max: 10 },
+      { n: 'prev_ifc', l: 'Dont fin de carrière et maintien de salaire, en %', h: 'Part déjà comprise dans le taux de l’employeur, non soumise à la CSG. 0,60 chez PRO BTP. 0 si votre contrat n’en a pas.', t: 'nombre', max: 10, si: function (v) { return v.categorie === 'ouvrier' && estBat(entreprise || {}); } },
       { n: 'pas_type', l: 'Impôt à la source', t: 'choix', req: 1, o: [['personnalise', 'Taux transmis par les impôts'], ['neutre', 'Aucun taux reçu (taux neutre)']] },
       { n: 'pas_taux', l: 'Taux du salarié, en %', h: 'Dans votre retour DSN ou sur le service TOPAze. 0 est possible.', t: 'nombre', req: 1, max: 43, si: function (v) { return v.pas_type === 'personnalise'; } }
     ]]
@@ -360,6 +361,8 @@
           if (i.value && !(propose && i.value === propose[k[1]])) return;
           i.value = v[k[0]] = String(t[k[1]]).replace('.', ',');
         });
+        var ifc = f.querySelector('#p-sal-prev_ifc');
+        if (v.categorie === 'ouvrier' && ifc && !ifc.value) ifc.value = v.prev_ifc = String(P.IFC_OUVRIER_BTP.toFixed(2)).replace('.', ',');
         propose = { sal: String(t.sal).replace('.', ','), emp: String(t.emp).replace('.', ',') };
       },
       suite: function (x) {
