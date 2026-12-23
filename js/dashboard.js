@@ -43,6 +43,8 @@
     }
     $('out-payback').textContent = payback;
   }
+  var formRoi = document.getElementById('roi-form');
+  if (formRoi) formRoi.addEventListener('submit', function (e) { e.preventDefault(); });
   ['roi-hours', 'roi-rate', 'roi-sub', 'roi-install'].forEach(function (id) {
     $(id).addEventListener('input', recalc);
   });
