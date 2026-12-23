@@ -149,6 +149,8 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
 
 - **23/12/2026, vers 12 h 40 (Paris)** : autres messageries (demande du propriétaire). Base : 3 migrations `messageries_*` (fichier `supabase/messageries.sql`). Make : 12 scénarios créés, inactifs, sans boîte branchée (6 Outlook, 6 IMAP, numéros dans CLAUDE.md), jamais lancés ; 9373642 est un essai vide à supprimer avec l'accord du propriétaire. Essais dans la base seulement, annulés après coup : relances et impayés (réponse, autre adresse, mail refusé, absence), tri, 5 formulaires et devis (préparé, prêt, échec, deuxième appel ignoré), demande sans réponse, facture fournisseur, entretien : conformes. **Aucun essai sur une vraie boîte Outlook ou Orange** : attend les connexions du propriétaire. Rien d'annoncé sur le site.
 
+- **23/12/2026, 13 h 40 (Paris)** : le propriétaire a coché les 4 blocs d'« Entreprise test », mais les onglets de l'espace client restaient « pas encore en service ». Cause : cocher un bloc n'ouvre pas les onglets, et ce compte n'avait aucune ligne dans `formulaires` et `formulaires_devis`. Corrigé : les 6 onglets utilisent les copies Make de « test programme » (module 2 modifié pour accepter ces deux comptes), copies 9358160, 9358957, 9358958, 9358959, 9358961 et 9358962 **activées**. Essais réels sous l'identité d'« Entreprise test » : devis D-2026-044, facture, devis signé et compte rendu ; brouillons [TEST] dans le Gmail de « test programme ». Rendez-vous et dossier non essayés avec ce compte. Vue admin : les onglets branchés et fermés s'affichent sous les blocs (migration `admin_onglets_client`), page essayée avec des données simulées.
+
 ---
 
 ## 4. Site et dépôt

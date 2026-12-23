@@ -520,10 +520,28 @@
           enregistrer.disabled = false;
           if (x.error || !x.data || !x.data.ok) { blocMsg.textContent = ' Échec de l’enregistrement.'; return; }
           blocMsg.textContent = ' Enregistré.';
+          afficherOnglets();
         });
       });
       blocsBox.appendChild(enregistrer);
       blocsBox.appendChild(blocMsg);
+      // Cocher un bloc ne suffit pas : chaque onglet s'ouvre quand son scénario Make est branché.
+      var onglets = el('p', 'muted');
+      onglets.setAttribute('role', 'status');
+      blocsBox.appendChild(onglets);
+      function afficherOnglets() {
+        db.rpc('admin_onglets_client', { p_client: c.id }).then(function (x) {
+          if (x.error || !x.data || !x.data.ok) { onglets.textContent = 'Impossible de vérifier les onglets de l’espace client.'; return; }
+          var ouverts = [], fermes = [];
+          [['devis', 'Devis'], ['facture', 'Facture'], ['signature', 'Devis signé'], ['rendez_vous', 'Rendez-vous'], ['dossier', 'Dossier'], ['compte_rendu', 'Compte rendu']].forEach(function (t) {
+            var ouvert = t[0] === 'devis' ? x.data.devis : x.data.autres.indexOf(t[0]) !== -1;
+            (ouvert ? ouverts : fermes).push(t[1]);
+          });
+          onglets.textContent = 'Onglets branchés dans l’espace client : ' + (ouverts.join(', ') || 'aucun') + '.'
+            + (fermes.length ? ' Encore fermés : ' + fermes.join(', ') + '. Cocher un bloc ne les ouvre pas, il faut brancher leurs scénarios Make.' : '');
+        });
+      }
+      afficherOnglets();
       box.appendChild(blocsBox);
 
       // Devis : calculé à partir des blocs cochés ci-dessus (ou déjà enregistrés).
