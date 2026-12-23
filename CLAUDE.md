@@ -35,6 +35,7 @@ Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet 
 | `css/chatbot.css` | `Mise en forme (css)/Mise en forme du chatbot.css` |
 | `js/chatbot.js` | `Scripts du site (js)/Chatbot (chatbot).js` |
 | `css/style.css` | `Mise en forme (css)/Mise en forme du site.css` |
+| `css/site-verre.css` | `Mise en forme (css)/Mise en forme verre (site public).css` |
 | `css/dashboard.css` | `Mise en forme (css)/Mise en forme du tableau de bord.css` |
 | `css/admin.css` | `Mise en forme (css)/Mise en forme de la vue admin.css` |
 | `css/espace-client.css` | `Mise en forme (css)/Mise en forme de l'espace client.css` |
