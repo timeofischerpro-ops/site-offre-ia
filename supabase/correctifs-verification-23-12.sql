@@ -1227,4 +1227,31 @@ end $function$;
 revoke all on function public.surveiller_demandes() from public, anon, authenticated;
 select cron.schedule('surveiller-demandes', '*/10 * * * *', 'select public.surveiller_demandes()');
 
+-- Migration surveillance_devis_prospects : devis validé mais envoi non confirmé après 15 minutes.
+CREATE OR REPLACE FUNCTION public.surveiller_devis_prospects()
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare p record; v_admin text; n integer := 0;
+begin
+  select valeur into v_admin from public.reglages_internes where cle = 'email_admin';
+  for p in
+    -- Le devis redevient « à valider » : le bouton « Valider et envoyer » remarche.
+    update public.prospects set devis_valide_le = null
+     where statut = 'devis_a_envoyer' and devis_envoye_le is null and devis_valide_le < now() - interval '15 minutes'
+    returning coalesce(nullif(trim(entreprise), ''), nom) as nom, devis_numero
+  loop
+    perform public.envoyer_mail(v_admin, left('Devis non envoyé – ' || p.nom, 200),
+      '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6"><p>Le devis ' || public.h(p.devis_numero) || ' pour <b>' || public.h(p.nom)
+      || '</b> a été validé, mais son envoi n''a pas été confirmé après 15 minutes.</p><p>1. Regardez dans vos mails envoyés s''il est parti.<br>2. Vérifiez dans Make que le scénario « Prospect – envoi du devis validé » est actif.<br>3. S''il n''est pas parti, cliquez de nouveau sur « Valider et envoyer » dans la vue admin.</p></div>');
+    perform public.journaliser('Devis prospect', null, 'Envoi non confirmé après 15 minutes : devis à valider de nouveau');
+    n := n + 1;
+  end loop;
+  return n;
+end $function$;
+revoke all on function public.surveiller_devis_prospects() from public, anon, authenticated;
+select cron.schedule('surveiller-devis-prospects', '5-59/10 * * * *', 'select public.surveiller_devis_prospects()');
+
 commit;
