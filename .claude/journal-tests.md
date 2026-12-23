@@ -147,6 +147,8 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
 
 - **23/12/2026, 12 h (Paris) – reprise des relances par l'artisan** (décision du propriétaire : une réponse arrête l'automatisation, l'artisan reprend lui-même si la réponse ne convient pas). Aucun bouton n'existait, ni pour les devis ni pour les impayés. Migrations `reprendre_relances_colonnes` et `reprendre_relances` (9 fonctions). Essais : 37 cas SQL sur 37 en base locale ; page essayée sur ordinateur et mobile avec réponses Supabase simulées ; en réel sur « test programme », reprise du devis 2026-041 et de la facture F-TEST-IMP-A avec l'identité du client, puis un passage des copies Make 9350821 et 9359859 : chacune a préparé un brouillon, rien n'est parti. Copies remises en pause, facture d'essai archivée de nouveau. Pas essayé : clic dans une vraie session client connectée.
 
+- **23/12/2026, vers 12 h 40 (Paris)** : autres messageries (demande du propriétaire). Base : 3 migrations `messageries_*` (fichier `supabase/messageries.sql`). Make : 12 scénarios créés, inactifs, sans boîte branchée (6 Outlook, 6 IMAP, numéros dans CLAUDE.md), jamais lancés ; 9373642 est un essai vide à supprimer avec l'accord du propriétaire. Essais dans la base seulement, annulés après coup : relances et impayés (réponse, autre adresse, mail refusé, absence), tri, 5 formulaires et devis (préparé, prêt, échec, deuxième appel ignoré), demande sans réponse, facture fournisseur, entretien : conformes. **Aucun essai sur une vraie boîte Outlook ou Orange** : attend les connexions du propriétaire. Rien d'annoncé sur le site.
+
 ---
 
 ## 4. Site et dépôt
