@@ -141,7 +141,7 @@ immutable
 set search_path = ''
 as $$
   with s as (select
-      '<td bgcolor="#e3f5ec" style="background-color:#e3f5ec;border:0;padding:9px 6px;color:#066446;font-weight:bold;font-size:8pt;'::text th,
+      '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;border:0;padding:9px 6px;color:#0b1220;font-weight:bold;font-size:8pt;'::text th,
       '<td style="border:0;border-bottom:1px solid #d9e2ec;padding:9px 6px;vertical-align:top;font-size:9pt;'::text td)
   select '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:14px"><tr>'
     || th || 'width:' || case when p_avec_tva then '42' else '49' end || '%">DÉSIGNATION</td>'
@@ -175,9 +175,9 @@ as $$
             || case when jsonb_array_length(p_tva) > 1 then ' sur ' || public.eur((x->>'base')::numeric) else '' end || '</td>'
             || b || public.eur((x->>'montant')::numeric) || '</td></tr>', '' order by (x->>'taux')::numeric) from jsonb_array_elements(p_tva) x)
       else '' end
-    || '<tr><td bgcolor="#0a7d57" style="background-color:#0a7d57;border:0;padding:10px 14px;color:#ffffff;font-size:12pt"><strong>'
+    || '<tr><td bgcolor="#e6e9ee" style="background-color:#e6e9ee;border:0;padding:10px 14px;color:#0b1220;font-size:12pt"><strong>'
     || case when avec then 'Total TTC' || case when p_regler then ' à régler' else '' end when p_regler then 'Total à régler' else 'Total' end || '</strong></td>'
-    || '<td bgcolor="#0a7d57" style="width:25%;background-color:#0a7d57;border:0;padding:10px 14px;color:#ffffff;font-size:14pt;text-align:right;white-space:nowrap"><strong>'
+    || '<td bgcolor="#e6e9ee" style="width:25%;background-color:#e6e9ee;border:0;padding:10px 14px;color:#0b1220;font-size:14pt;text-align:right;white-space:nowrap"><strong>'
     || public.eur(p_ttc) || '</strong></td></tr></table>'
     || case when not avec and coalesce(p_mention_tva, '') <> '' then '<p style="margin:8px 0 0;font-size:9pt;color:#5d6779">' || public.h(p_mention_tva) || '</p>' else '' end
   from s;
@@ -342,7 +342,7 @@ declare
   v public.devis%rowtype;
   d jsonb; v_cond text; v_reduit numeric; v_pro boolean; v_btp boolean;
   t constant text := '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse';
-  titre constant text := '<span style="font-size:8pt;font-weight:bold;color:#0a7d57;letter-spacing:1px">';
+  titre constant text := '<span style="font-size:8pt;font-weight:bold;color:#0b1220;letter-spacing:1px">';
   ligne constant text := '<p style="margin:0 0 3px;font-size:9pt;color:#0b1220;line-height:1.3">';
   gris constant text := 'bgcolor="#f4f6f9" style="background-color:#f4f6f9;border:0;padding:14px 16px';
 begin
@@ -366,9 +366,9 @@ begin
 
   return public.doc_page(t || '"><tr>'
     || '<td ' || gris || '"><span style="font-size:16pt;font-weight:bold;color:#0b1220">' || public.h(c.nom_entreprise) || '</span></td>'
-    || '<td ' || gris || ';text-align:right"><span style="font-size:18pt;font-weight:bold;color:#0a7d57">DEVIS</span><br><span style="font-size:10pt;color:#0b1220">N° ' || public.h(v.numero) || '</span><br><span style="font-size:9pt;color:#5d6779">' || public.date_fr(public.aujourdhui()) || ' · valable jusqu''au ' || public.date_fr(v.valide_jusqu_au) || '</span></td>'
+    || '<td ' || gris || ';text-align:right"><span style="font-size:18pt;font-weight:bold;color:#0b1220">DEVIS</span><br><span style="font-size:10pt;color:#0b1220">N° ' || public.h(v.numero) || '</span><br><span style="font-size:9pt;color:#5d6779">' || public.date_fr(public.aujourdhui()) || ' · valable jusqu''au ' || public.date_fr(v.valide_jusqu_au) || '</span></td>'
     || '</tr></table>'
-    || t || '"><tr><td bgcolor="#10b981" style="background-color:#10b981;border:0;font-size:3pt;line-height:3pt;height:5px">&nbsp;</td></tr></table>'
+    || t || '"><tr><td bgcolor="#334155" style="background-color:#334155;border:0;font-size:1pt;line-height:1pt;height:2px">&nbsp;</td></tr></table>'
     || t || ';margin-top:10px"><tr>'
     || '<td style="width:50%;border:0;padding:8px 4px;vertical-align:top">' || titre || 'ÉMIS PAR</span><br>' || public.doc_emetteur(c) || '</td>'
     || '<td style="width:50%;border:0;padding:8px 4px;vertical-align:top">' || titre || 'CLIENT</span><br><strong>' || public.h(v.destinataire) || '</strong>'
@@ -393,7 +393,7 @@ begin
     || case when d ? 'pieces' then '« Lu et approuvé, bon pour accord »' else '« Bon pour accord »' end || '.</span><br>&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;</td>'
     || '</tr></table>'
     || case when d->>'signature' = 'distance' then
-         '<p style="margin:14px 0 6px"><span style="font-size:13pt;font-weight:bold;color:#0a7d57">Droit de rétractation</span></p>'
+         '<p style="margin:14px 0 6px"><span style="font-size:13pt;font-weight:bold;color:#0b1220">Droit de rétractation</span></p>'
       || '<p style="font-size:9pt;line-height:1.45;margin:0 0 8px">Vous avez le droit de vous rétracter du présent contrat sans donner de motif dans un délai de quatorze jours. Le délai de rétractation expire quatorze jours après le jour de la conclusion du contrat.</p>'
       || '<p style="font-size:9pt;line-height:1.45;margin:0 0 8px">Pour exercer le droit de rétractation, vous devez nous notifier (' || public.h(concat_ws(', ', c.nom_entreprise, regexp_replace(c.adresse, '\s*\n\s*', ', ', 'g'), nullif(c.telephone, ''), c.email_contact))
       || ') votre décision de rétractation du présent contrat au moyen d''une déclaration dénuée d''ambiguïté (par exemple, lettre envoyée par la poste ou courrier électronique). Vous pouvez utiliser le modèle de formulaire de rétractation mais ce n''est pas obligatoire.</p>'
@@ -577,7 +577,7 @@ declare
   f public.factures%rowtype;
   v_ech date; v_delai int; v_tva jsonb; v_pro boolean := coalesce((d->>'pro')::boolean, false);
   t constant text := '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse';
-  titre constant text := '<span style="font-size:8pt;font-weight:bold;color:#0a7d57;letter-spacing:1px">';
+  titre constant text := '<span style="font-size:8pt;font-weight:bold;color:#0b1220;letter-spacing:1px">';
   ligne constant text := '<p style="margin:6px 0 0;font-size:8pt;color:#5d6779;line-height:1.3">';
 begin
   select * into c from public.clients where id = p_client;
@@ -588,9 +588,9 @@ begin
 
   return public.doc_page(t || '"><tr>'
     || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;border:0;padding:14px 16px"><span style="font-size:16pt;font-weight:bold;color:#0b1220">' || public.h(c.nom_entreprise) || '</span></td>'
-    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;border:0;padding:14px 16px;text-align:right"><span style="font-size:18pt;font-weight:bold;color:#0a7d57">FACTURE</span><br><span style="font-size:10pt;color:#0b1220">N° ' || public.h(f.numero) || '</span><br><span style="font-size:9pt;color:#5d6779">Émise le ' || public.date_fr(f.date_emission) || '</span><br><span style="font-size:9pt;color:#5d6779">À payer avant le ' || public.date_fr(v_ech) || '</span></td>'
+    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;border:0;padding:14px 16px;text-align:right"><span style="font-size:18pt;font-weight:bold;color:#0b1220">FACTURE</span><br><span style="font-size:10pt;color:#0b1220">N° ' || public.h(f.numero) || '</span><br><span style="font-size:9pt;color:#5d6779">Émise le ' || public.date_fr(f.date_emission) || '</span><br><span style="font-size:9pt;color:#5d6779">À payer avant le ' || public.date_fr(v_ech) || '</span></td>'
     || '</tr></table>'
-    || t || '"><tr><td bgcolor="#10b981" style="background-color:#10b981;border:0;font-size:3pt;line-height:3pt;height:5px">&nbsp;</td></tr></table>'
+    || t || '"><tr><td bgcolor="#334155" style="background-color:#334155;border:0;font-size:1pt;line-height:1pt;height:2px">&nbsp;</td></tr></table>'
     || t || ';margin-top:10px"><tr>'
     || '<td style="width:50%;border:0;padding:8px 4px;vertical-align:top">' || titre || 'ÉMISE PAR</span><br>' || public.doc_emetteur(c) || '</td>'
     || '<td style="width:50%;border:0;padding:8px 4px;vertical-align:top">' || titre || 'FACTURÉE À</span><br><strong>' || public.h(d->>'nom') || '</strong><br>' || public.h_br(d->>'adresse')

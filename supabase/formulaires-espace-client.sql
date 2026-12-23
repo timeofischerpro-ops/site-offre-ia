@@ -206,8 +206,8 @@ declare
   f public.factures%rowtype;
   v_ech date; v_lignes text; v_delai int;
   t constant text := '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse';
-  titre constant text := '<span style="font-size:8pt;font-weight:bold;color:#0a7d57;letter-spacing:1px">';
-  th constant text := '<td bgcolor="#e3f5ec" style="background-color:#e3f5ec;border:0;padding:9px 12px;color:#066446;font-weight:bold;font-size:9pt;';
+  titre constant text := '<span style="font-size:8pt;font-weight:bold;color:#0b1220;letter-spacing:1px">';
+  th constant text := '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;border:0;padding:9px 12px;color:#0b1220;font-weight:bold;font-size:9pt;';
   td constant text := '<td style="border:0;border-bottom:1px solid #d9e2ec;padding:12px;vertical-align:top;';
 begin
   select * into c from public.clients where id = p_client;
@@ -223,9 +223,9 @@ begin
   return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#0b1220">'
     || t || '"><tr>'
     || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;border:0;padding:14px 16px"><span style="font-size:16pt;font-weight:bold;color:#0b1220">' || public.h(c.nom_entreprise) || '</span></td>'
-    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;border:0;padding:14px 16px;text-align:right"><span style="font-size:18pt;font-weight:bold;color:#0a7d57">FACTURE</span><br><span style="font-size:10pt;color:#0b1220">N° ' || public.h(f.numero) || '</span><br><span style="font-size:9pt;color:#5d6779">Émise le ' || public.date_fr(f.date_emission) || '<br>À payer avant le ' || public.date_fr(v_ech) || '</span></td>'
+    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;border:0;padding:14px 16px;text-align:right"><span style="font-size:18pt;font-weight:bold;color:#0b1220">FACTURE</span><br><span style="font-size:10pt;color:#0b1220">N° ' || public.h(f.numero) || '</span><br><span style="font-size:9pt;color:#5d6779">Émise le ' || public.date_fr(f.date_emission) || '<br>À payer avant le ' || public.date_fr(v_ech) || '</span></td>'
     || '</tr></table>'
-    || t || '"><tr><td bgcolor="#10b981" style="background-color:#10b981;border:0;font-size:3pt;line-height:3pt;height:5px">&nbsp;</td></tr></table>'
+    || t || '"><tr><td bgcolor="#334155" style="background-color:#334155;border:0;font-size:1pt;line-height:1pt;height:2px">&nbsp;</td></tr></table>'
     || t || ';margin-top:10px"><tr>'
     || '<td style="width:50%;border:0;padding:8px 4px;vertical-align:top">' || titre || 'ÉMISE PAR</span><br><strong>' || public.h(c.nom_entreprise) || '</strong>'
     ||   coalesce('<br>' || public.h_br(nullif(c.adresse, '')), '') || coalesce('<br>Tél. ' || public.h(nullif(c.telephone, '')), '')
@@ -241,8 +241,8 @@ begin
          '<tr><td style="border:0;padding:4px 14px;text-align:right;color:#5d6779">Total HT</td><td style="width:25%;border:0;padding:4px 14px;text-align:right;white-space:nowrap">' || public.eur(f.montant_ht) || '</td></tr>'
       || '<tr><td style="border:0;padding:4px 14px 10px;text-align:right;color:#5d6779">TVA ' || public.taux_fr(f.taux_tva) || ' %</td><td style="width:25%;border:0;padding:4px 14px 10px;text-align:right;white-space:nowrap">' || public.eur(f.montant_ttc - f.montant_ht) || '</td></tr>'
        else '' end
-    || '<tr><td bgcolor="#0a7d57" style="background-color:#0a7d57;border:0;padding:10px 14px;color:#ffffff;font-size:12pt"><strong>' || case when f.taux_tva > 0 then 'Total TTC à régler' else 'Total à régler' end || '</strong></td>'
-    || '<td bgcolor="#0a7d57" style="width:25%;background-color:#0a7d57;border:0;padding:10px 14px;color:#ffffff;font-size:14pt;text-align:right;white-space:nowrap"><strong>' || public.eur(f.montant_ttc) || '</strong></td></tr></table>'
+    || '<tr><td bgcolor="#e6e9ee" style="background-color:#e6e9ee;border:0;padding:10px 14px;color:#0b1220;font-size:12pt"><strong>' || case when f.taux_tva > 0 then 'Total TTC à régler' else 'Total à régler' end || '</strong></td>'
+    || '<td bgcolor="#e6e9ee" style="width:25%;background-color:#e6e9ee;border:0;padding:10px 14px;color:#0b1220;font-size:14pt;text-align:right;white-space:nowrap"><strong>' || public.eur(f.montant_ttc) || '</strong></td></tr></table>'
     || case when f.taux_tva = 0 and coalesce(c.mention_tva, '') <> '' then '<p style="margin:8px 0 0;font-size:9pt;color:#5d6779">' || public.h(c.mention_tva) || '</p>' else '' end
     || case when coalesce(c.iban, '') <> '' then
          t || ';margin-top:18px"><tr><td style="border:1px solid #cbd2dc;padding:12px 14px">' || titre || 'RÈGLEMENT PAR VIREMENT</span><br>IBAN : <strong>' || public.h(c.iban) || '</strong><br><span style="font-size:9pt;color:#5d6779">Référence à indiquer : ' || public.h(f.numero) || '</span></td></tr></table>'

@@ -311,14 +311,14 @@ begin
   v_totaux := case when p_montant_ht is null then '' else
       '<tr><td style="padding:6px 10px;text-align:right;color:#5d6779">Total HT</td><td style="padding:6px 10px;text-align:right;white-space:nowrap">' || public.eur(p_montant_ht) || '</td></tr>'
    || case when v_tva > 0 then '<tr><td style="padding:6px 10px;text-align:right;color:#5d6779">TVA ' || public.taux_fr(v_tva) || ' %</td><td style="padding:6px 10px;text-align:right;white-space:nowrap">' || public.eur(v_ttc - p_montant_ht) || '</td></tr>' else '' end
-   || '<tr><td style="padding:12px 10px;text-align:right;font-weight:700;color:#0b1220">Total à payer TTC</td><td style="padding:12px 10px;text-align:right;font-weight:700;white-space:nowrap;color:#0a7d57">' || public.eur(v_ttc) || '</td></tr>' end;
+   || '<tr><td style="padding:12px 10px;text-align:right;font-weight:700;color:#0b1220">Total à payer TTC</td><td style="padding:12px 10px;text-align:right;font-weight:700;white-space:nowrap;color:#0b1220">' || public.eur(v_ttc) || '</td></tr>' end;
 
   v_doc := '<div style="border:1px solid #cbd2dc;border-radius:10px;overflow:hidden;background:#ffffff">'
    || '<table role="presentation" width="100%" style="border-collapse:collapse;background:#f4f6f9"><tr>'
    ||   '<td style="padding:22px 24px;vertical-align:top"><div style="font-size:17px;font-weight:700;color:#0b1220">' || public.h(c.nom_entreprise) || '</div>'
    ||     '<div style="font-size:12px;color:#5d6779;line-height:1.5">' || public.h_br(c.adresse) || case when c.siren is not null then '<br>SIREN ' || public.h(c.siren) else '' end || '</div></td>'
    ||   '<td style="padding:22px 24px;vertical-align:top;text-align:right"><div style="font-size:11px;letter-spacing:.1em;color:#5d6779">FACTURE</div>'
-   ||     '<div style="font-size:18px;font-weight:700;color:#0a7d57">n° ' || public.h(v_num) || '</div>'
+   ||     '<div style="font-size:18px;font-weight:700;color:#0b1220">n° ' || public.h(v_num) || '</div>'
    ||     '<div style="font-size:12px;color:#5d6779">Date : ' || public.date_fr(v_jour) || '<br>Échéance : ' || public.date_fr(v_ech) || '</div></td>'
    || '</tr></table>'
    || '<div style="padding:18px 24px 16px">'
@@ -381,14 +381,14 @@ begin
   v_totaux := case when p_montant_ht is null then '' else
       '<tr><td style="padding:6px 10px;text-align:right;color:#5d6779">Total HT</td><td style="padding:6px 10px;text-align:right;white-space:nowrap">' || public.eur(p_montant_ht) || '</td></tr>'
    || case when v_tva > 0 then '<tr><td style="padding:6px 10px;text-align:right;color:#5d6779">TVA ' || public.taux_fr(v_tva) || ' %</td><td style="padding:6px 10px;text-align:right;white-space:nowrap">' || public.eur(v_ttc - p_montant_ht) || '</td></tr>' else '' end
-   || '<tr><td style="padding:12px 10px;text-align:right;font-weight:700;color:#0b1220">Total TTC</td><td style="padding:12px 10px;text-align:right;font-weight:700;white-space:nowrap;color:#0a7d57">' || public.eur(v_ttc) || '</td></tr>' end;
+   || '<tr><td style="padding:12px 10px;text-align:right;font-weight:700;color:#0b1220">Total TTC</td><td style="padding:12px 10px;text-align:right;font-weight:700;white-space:nowrap;color:#0b1220">' || public.eur(v_ttc) || '</td></tr>' end;
 
   v_doc := '<div style="border:1px solid #cbd2dc;border-radius:10px;overflow:hidden;background:#ffffff">'
    || '<table role="presentation" width="100%" style="border-collapse:collapse;background:#f4f6f9"><tr>'
    ||   '<td style="padding:22px 24px;vertical-align:top"><div style="font-size:17px;font-weight:700;color:#0b1220">' || public.h(c.nom_entreprise) || '</div>'
    ||     '<div style="font-size:12px;color:#5d6779;line-height:1.5">' || public.h_br(c.adresse) || case when c.siren is not null then '<br>SIREN ' || public.h(c.siren) else '' end || '</div></td>'
    ||   '<td style="padding:22px 24px;vertical-align:top;text-align:right"><div style="font-size:11px;letter-spacing:.1em;color:#5d6779">DEVIS</div>'
-   ||     '<div style="font-size:18px;font-weight:700;color:#0a7d57">n° ' || public.h(v_num) || '</div>'
+   ||     '<div style="font-size:18px;font-weight:700;color:#0b1220">n° ' || public.h(v_num) || '</div>'
    ||     '<div style="font-size:12px;color:#5d6779">Date : ' || public.date_fr(v_jour) || '<br>Valable jusqu''au ' || public.date_fr(v_valide) || '</div></td>'
    || '</tr></table>'
    || '<div style="padding:18px 24px 22px">'
@@ -540,7 +540,7 @@ AS $function$
   select d.nom, d.email, 'Votre avis sur notre intervention – ' || c.nom_entreprise,
     public.mail_client(p_client,
       public.salut(d.nom) || ',<br><br>Merci de nous avoir fait confiance pour votre chantier. Si vous êtes satisfait du résultat, un court avis nous aiderait beaucoup : cela prend moins d''une minute.'
-      || '<br><br><a href="' || public.h(c.avis_google_url) || '" style="display:inline-block;background:#0a7d57;color:#ffffff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:8px">Laisser un avis Google</a>'
+      || '<br><br><a href="' || public.h(c.avis_google_url) || '" style="display:inline-block;background:#334155;color:#ffffff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:8px">Laisser un avis Google</a>'
       || '<br><br>Et si quelque chose ne vous a pas convenu, répondez simplement à ce message : nous préférons le savoir pour le corriger.')
   from dossiers_clients d join clients c on c.id = d.client_id
   where d.client_id = p_client and d.statut = 'clos' and not d.archive and d.avis_demande_le is null and public.email_ok(d.email) is not null
@@ -778,8 +778,8 @@ declare
   f public.factures%rowtype;
   v_ech date; v_lignes text; v_delai int;
   t constant text := '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse';
-  titre constant text := '<span style="font-size:8pt;font-weight:bold;color:#0a7d57;letter-spacing:1px">';
-  th constant text := '<td bgcolor="#e3f5ec" style="background-color:#e3f5ec;border:0;padding:9px 12px;color:#066446;font-weight:bold;font-size:9pt;';
+  titre constant text := '<span style="font-size:8pt;font-weight:bold;color:#0b1220;letter-spacing:1px">';
+  th constant text := '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;border:0;padding:9px 12px;color:#0b1220;font-weight:bold;font-size:9pt;';
   td constant text := '<td style="border:0;border-bottom:1px solid #d9e2ec;padding:12px;vertical-align:top;';
 begin
   select * into c from public.clients where id = p_client;
@@ -795,9 +795,9 @@ begin
   return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#0b1220">'
     || t || '"><tr>'
     || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;border:0;padding:14px 16px"><span style="font-size:16pt;font-weight:bold;color:#0b1220">' || public.h(c.nom_entreprise) || '</span></td>'
-    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;border:0;padding:14px 16px;text-align:right"><span style="font-size:18pt;font-weight:bold;color:#0a7d57">FACTURE</span><br><span style="font-size:10pt;color:#0b1220">N° ' || public.h(f.numero) || '</span><br><span style="font-size:9pt;color:#5d6779">Émise le ' || public.date_fr(f.date_emission) || '<br>À payer avant le ' || public.date_fr(v_ech) || '</span></td>'
+    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;border:0;padding:14px 16px;text-align:right"><span style="font-size:18pt;font-weight:bold;color:#0b1220">FACTURE</span><br><span style="font-size:10pt;color:#0b1220">N° ' || public.h(f.numero) || '</span><br><span style="font-size:9pt;color:#5d6779">Émise le ' || public.date_fr(f.date_emission) || '<br>À payer avant le ' || public.date_fr(v_ech) || '</span></td>'
     || '</tr></table>'
-    || t || '"><tr><td bgcolor="#10b981" style="background-color:#10b981;border:0;font-size:3pt;line-height:3pt;height:5px">&nbsp;</td></tr></table>'
+    || t || '"><tr><td bgcolor="#334155" style="background-color:#334155;border:0;font-size:1pt;line-height:1pt;height:2px">&nbsp;</td></tr></table>'
     || t || ';margin-top:10px"><tr>'
     || '<td style="width:50%;border:0;padding:8px 4px;vertical-align:top">' || titre || 'ÉMISE PAR</span><br><strong>' || public.h(c.nom_entreprise) || '</strong>'
     ||   coalesce('<br>' || nullif(public.h_br(c.adresse), ''), '') || coalesce('<br>Tél. ' || nullif(public.h(c.telephone), ''), '')
@@ -813,8 +813,8 @@ begin
          '<tr><td style="border:0;padding:4px 14px;text-align:right;color:#5d6779">Total HT</td><td style="width:25%;border:0;padding:4px 14px;text-align:right;white-space:nowrap">' || public.eur(f.montant_ht) || '</td></tr>'
       || '<tr><td style="border:0;padding:4px 14px 10px;text-align:right;color:#5d6779">TVA ' || public.taux_fr(f.taux_tva) || ' %</td><td style="width:25%;border:0;padding:4px 14px 10px;text-align:right;white-space:nowrap">' || public.eur(f.montant_ttc - f.montant_ht) || '</td></tr>'
        else '' end
-    || '<tr><td bgcolor="#0a7d57" style="background-color:#0a7d57;border:0;padding:10px 14px;color:#ffffff;font-size:12pt"><strong>' || case when f.taux_tva > 0 then 'Total TTC à régler' else 'Total à régler' end || '</strong></td>'
-    || '<td bgcolor="#0a7d57" style="width:25%;background-color:#0a7d57;border:0;padding:10px 14px;color:#ffffff;font-size:14pt;text-align:right;white-space:nowrap"><strong>' || public.eur(f.montant_ttc) || '</strong></td></tr></table>'
+    || '<tr><td bgcolor="#e6e9ee" style="background-color:#e6e9ee;border:0;padding:10px 14px;color:#0b1220;font-size:12pt"><strong>' || case when f.taux_tva > 0 then 'Total TTC à régler' else 'Total à régler' end || '</strong></td>'
+    || '<td bgcolor="#e6e9ee" style="width:25%;background-color:#e6e9ee;border:0;padding:10px 14px;color:#0b1220;font-size:14pt;text-align:right;white-space:nowrap"><strong>' || public.eur(f.montant_ttc) || '</strong></td></tr></table>'
     || case when f.taux_tva = 0 and coalesce(c.mention_tva, '') <> '' then '<p style="margin:8px 0 0;font-size:9pt;color:#5d6779">' || public.h(c.mention_tva) || '</p>' else '' end
     || case when coalesce(c.iban, '') <> '' then
          t || ';margin-top:18px"><tr><td style="border:1px solid #cbd2dc;padding:12px 14px">' || titre || 'RÈGLEMENT PAR VIREMENT</span><br>IBAN : <strong>' || public.h(c.iban) || '</strong><br><span style="font-size:9pt;color:#5d6779">Référence à indiquer : ' || public.h(f.numero) || '</span></td></tr></table>'
