@@ -161,6 +161,8 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
   - *Page* : boutons « Refusé », « Pas refusé, finalement », « Arrêter les relances » (maintenant sur tous les devis en attente) et « Relancer encore », essayés sur ordinateur et mobile avec une base simulée, pas dans une vraie session connectée.
   - *Nettoyage* : 2 prospects, 3 factures, 2 avis et 1 payeur d'essai effacés de la base (accord du propriétaire), scénario temporaire 9381704 supprimé. Restent des mails [TEST] dans les deux boîtes.
 
+- **24/12/2026, 0 h 20 (Paris)** : le site public prend le style « verre » du tableau de bord de l'espace client (demande du propriétaire, aperçu montré puis accord donné sur la carte de décision). Nouvelle feuille `css/site-verre.css`, chargée après `style.css` par l'accueil, les pages légales et la page 404 (classe `sv` sur `body`). Apparence seulement : aucun texte, prix ni script modifié. Contrôlé dans Chromium en 1440 et 390 px (captures, contrastes, menu mobile, choix des blocs) ; pas essayé sur un vrai téléphone. Retour en arrière : retirer la feuille et la classe.
+
 ---
 
 ## 4. Site et dépôt
