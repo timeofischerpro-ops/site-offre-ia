@@ -116,6 +116,10 @@ begin
       case when 'Emails et demandes' = any (c.briques) then 'rappel_rdv' end,
       case when 'Suivi et dossiers clients' = any (c.briques) then 'pieces' end,
       case when 'Suivi et dossiers clients' = any (c.briques) then 'avis' end], null) end;
+  -- Le scénario passe tous les jours : le week-end, seulement les rappels de rendez-vous (celui du lundi part le dimanche).
+  if extract(isodow from public.aujourdhui()) > 5 then
+    v_types := array(select t from unnest(v_types) t where t = 'rappel_rdv');
+  end if;
   if 'impaye' = any (v_types) then perform public.marquer_factures_en_retard(p_client); end if;
 
   with t as (
