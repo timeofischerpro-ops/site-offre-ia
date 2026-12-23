@@ -159,7 +159,7 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
   - *Base*, essais annulés après coup, tous réussis : un devis refusé n'est plus relancé, l'annulation le remet dans les relances, un devis signé ne peut pas être refusé, un devis refusé renvoyé avec un autre montant repart ; 3 relances de pièces puis plus rien, une seule ligne dans le point du matin, compte remis à zéro par une nouvelle pièce ; veille et alerte payeurs reviennent tant que l'envoi n'est pas confirmé.
   - *Make* : modèles 9278399 (veille) et 9279695 (payeurs) complétés par la confirmation après l'envoi, toujours inactifs. La confirmation a été essayée en vrai par un scénario temporaire (9381704), pas dans les modèles eux-mêmes. Scénario 9282648 (envoi du devis prospect, actif) : gestion d'erreur sur chaque étape. Deux vrais passages à 17 h 25 UTC avec des prospects d'essai : envoi normal réussi ; envoi volontairement en panne (adresse invalide) → devis remis « à valider » aussitôt. Les pannes des autres étapes n'ont pas été provoquées.
   - *Page* : boutons « Refusé », « Pas refusé, finalement », « Arrêter les relances » (maintenant sur tous les devis en attente) et « Relancer encore », essayés sur ordinateur et mobile avec une base simulée, pas dans une vraie session connectée.
-  - *Restent à effacer* : prospects « Essai Reussi » et « Essai Panne », factures F-ESSAI-RETARD-1 à 3, avis ZZ-ESSAI-1 et 2 et le payeur signalé « [TEST] Client Retard » (« test programme »).
+  - *Nettoyage* : 2 prospects, 3 factures, 2 avis et 1 payeur d'essai effacés de la base (accord du propriétaire), scénario temporaire 9381704 supprimé. Restent des mails [TEST] dans les deux boîtes.
 
 ---
 
