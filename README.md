@@ -66,8 +66,9 @@ supabase/arret-relances-reponse.sql    Arrêt des relances quand le client répo
 supabase/reponses-et-versions-devis.sql  Réponses signalées à l'artisan, nouvelles versions d'un devis
 supabase/liens-acces.sql               Liens d'invitation et de mot de passe oublié
 supabase/suppressions-admin.sql        Suppression d'un client ou d'un prospect depuis la vue admin
+supabase/interrupteurs-automatisations.sql  Vue admin : un interrupteur par automatisation, relié à Make
 supabase/chatbot.sql                   Limites, contexte et historique des chatbots
-supabase/functions/                    Fonctions Edge : creneaux-visio, reserver-visio, inviter-client, lien-acces, chatbot
+supabase/functions/                    Fonctions Edge : creneaux-visio, reserver-visio, inviter-client, lien-acces, chatbot, automatisations
 ```
 
 Ces fichiers ne contiennent qu'une partie des fonctions en production : la base fait foi. Ils ne contiennent ni clé, ni adresse de webhook, ni donnée.

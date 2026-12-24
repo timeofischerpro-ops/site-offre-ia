@@ -1042,8 +1042,7 @@
         texte.appendChild(titre);
         texte.appendChild(el('span', 'muted', l.detail));
         var infos = [];
-        if (absente) infos.push('Pas encore installée chez ce client.');
-        else if (l.dernier_passage) infos.push('Dernier passage : ' + moment(l.dernier_passage) + '.');
+        if (!absente && l.dernier_passage) infos.push('Dernier passage : ' + moment(l.dernier_passage) + '.');
         if (l.partage) infos.push('Scénario partagé avec ' + l.partage + '.');
         if (infos.length) texte.appendChild(el('span', 'muted', infos.join(' ')));
         var souci = erreurs[l.code] || (allumee && l.erreur ? 'Erreur au dernier passage : ' + l.erreur : '')

@@ -409,4 +409,5 @@ h1, h2, h3 { font-family: var(--font-d); letter-spacing: -.01em; margin: 0; }
 .interrupteur:disabled { cursor: default; }
 .interrupteur[data-absente] .interrupteur-rail { opacity: .35; }
 @media (max-width: 900px) { #d-auto { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { #automatisations { padding: 14px 10px; } .auto-bloc { padding: 6px 12px; } .interrupteur { flex-direction: column-reverse; justify-content: center; gap: 4px; font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .interrupteur-rail, .interrupteur-rail::after { transition: none; } }
