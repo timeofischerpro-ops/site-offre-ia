@@ -4,7 +4,7 @@ Site vitrine et espace client de l'offre d'automatisation IA pour artisans et TP
 HTML/CSS/JS statique, sans framework, publié par GitHub Pages. Aucun cookie de suivi, polices auto-hébergées.
 Les données de l'espace client sont dans Supabase (règles de sécurité par client) ; les automatisations tournent dans Make.
 
-Aucun tarif n'est affiché sur le site : tous les montants viennent des devis.
+Le site affiche une seule mention de prix, sur l'accueil : une fourchette par mois. Tous les autres montants viennent des devis.
 
 ## Pages
 

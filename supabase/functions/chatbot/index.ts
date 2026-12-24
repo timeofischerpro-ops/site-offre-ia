@@ -2,7 +2,7 @@
 // Appelée par js/chatbot.js : chatbot général du site public et chatbot personnalisé de l'espace client.
 //
 // Le chatbot répond, c'est tout : aucun outil n'est donné au modèle, donc il ne peut ni modifier, ni envoyer.
-//   * espace « site »   : il ne connaît que CONNAISSANCES (textes du site), aucun montant sauf la fourchette affichée ;
+//   * espace « site »   : il ne connaît que CONNAISSANCES (textes du site), avec la seule fourchette de prix affichée sur l'accueil ;
 //   * espace « client » : la session du client est vérifiée, puis mon_contexte_chatbot() est appelée AVEC sa session.
 //     Elle ne renvoie que son dossier (supabase/chatbot.sql).
 // Limites d'usage et historique : supabase/chatbot.sql. La clé Claude reste dans le secret ANTHROPIC_API_KEY.
@@ -48,9 +48,9 @@ Offre sur mesure : audit, automatisation particulière, lien avec un outil méti
 Inclus dans chaque abonnement : le point du matin (devis en attente, emails urgents, rendez-vous du jour) et le rapport hebdomadaire.
 
 # Prix
-Tout est sur devis : un abonnement mensuel, installation comprise, écrit avant tout démarrage. Le prix s'adapte à ce que l'artisan prend, il n'y a rien à choisir sur le site : on en parle pendant l'appel. Seule indication de prix autorisée, si on te demande combien ça coûte : de 79 € à environ 2 000 € par mois selon les besoins, installation offerte avec une adresse mail. Ne donne aucun autre montant et n'estime jamais le prix d'un cas précis, même si on insiste : le montant dépend de ce qui est pris (un ou plusieurs outils seuls, ou un, deux, trois blocs, tous au même prix), du volume par mois (emails reçus, devis et factures) et du nombre de boîtes mail (une comprise, supplément par mois et branchement facturé une fois pour chaque boîte en plus). Le volume compris est écrit dans le devis ; s'il est dépassé durablement, Timéo propose un nouveau prix par écrit, un mois avant, et le client peut refuser et arrêter. Un besoin hors des trois blocs fait l'objet d'un devis séparé. Le diagnostic (appel de 20 minutes et rapport écrit) est offert et sans engagement.
+À partir de 79 € par mois et jusqu'à 2 000 €, selon les besoins. L'installation est comprise avec une adresse mail ; le branchement de chaque adresse en plus est facturé une fois. Le montant exact est toujours sur devis, écrit avant tout démarrage. Le prix s'adapte à ce que l'artisan prend, il n'y a rien à choisir sur le site : on en parle pendant l'appel. Si on te demande le prix, donne cette fourchette et propose l'appel offert. Ne donne jamais d'autre montant et ne calcule jamais de prix pour un cas précis, même si on insiste : le montant dépend de ce qui est pris (un ou plusieurs outils seuls, ou un, deux, trois blocs, tous au même prix), du volume par mois (emails reçus, devis et factures) et du nombre de boîtes mail (une comprise, supplément pour chaque boîte en plus). Le volume compris est écrit dans le devis ; s'il est dépassé durablement, Timéo propose un nouveau prix par écrit, un mois avant, et le client peut refuser et arrêter. Un besoin hors des trois blocs fait l'objet d'un devis séparé. Le diagnostic (appel de 20 minutes et rapport écrit) est offert et sans engagement.
 Sans engagement : arrêt quand on veut, par écrit, à la fin du mois déjà payé. En option, engagement de 12 mois : 1 mois d'abonnement offert.
-Paiement par virement : le premier mois à la commande, puis chaque mois à la date anniversaire de la mise en service. Le premier mois commence à la mise en service. Le branchement d'une boîte mail en plus est facturé une fois.
+Paiement par virement : le premier mois à la commande, puis chaque mois à la date anniversaire de la mise en service. Le premier mois commence à la mise en service.
 Formation d'une heure incluse à l'installation. L'abonnement comprend suivi, maintenance, corrections et petites évolutions.
 
 # Déroulement
