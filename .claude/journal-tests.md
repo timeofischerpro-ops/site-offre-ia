@@ -174,9 +174,9 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
   - *Corrigé au passage* : le chatbot de l'espace client comparait encore les anciens noms de blocs et aurait dit « montant non enregistré » pour un client du bloc « Emails et suivi ».
   - *Vue admin* : choix du volume obligatoire avant de calculer un devis. Affichage essayé hors connexion, pas avec le vrai compte.
   - *Conditions générales* (et PDF), documents légaux, accueil, chatbot : une adresse comprise, prix selon le volume, dépassement durable = nouveau prix proposé un mois avant, jamais sans l'accord du client. Non relu par un juriste.
+- **24/12/2026, 16 h 08 (demande du propriétaire)** : toutes les automatisations peuvent être vendues seules, plus seulement trois. Outil de devis (`outils_seuls`, 18 choix à deux niveaux de prix, règle du propriétaire de 16 h 12, classement validé à 16 h 16, vue admin rangée par bloc), conditions générales et leur PDF, documents légaux et chatbot alignés. Essais : 18 automatisations calculées une par une, cas mélangés, passage au bloc complet, devis d'essai préparé dans la base puis annulé. Non essayé : clic dans la vraie vue admin, envoi réel d'un devis par Make.
 
 ---
-
 ## 4. Site et dépôt
 
 - Site : https://timeofischerpro-ops.github.io/site-offre-ia/ (GitHub Pages publie depuis la branche `claude/epic-ramanujan-zm1tl1`, alignée sur `main`).

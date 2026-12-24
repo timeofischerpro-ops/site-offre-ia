@@ -1,9 +1,13 @@
 -- Tarifs par bloc et outils seuls (décisions du propriétaire du 24/12/2026).
--- Trois blocs au même prix (« Emails et suivi » réunit les emails et le suivi des dossiers), ou un seul outil.
+-- Trois blocs au même prix (« Emails et suivi » réunit les emails et le suivi des dossiers), ou une ou plusieurs automatisations seules,
+-- au choix parmi toutes (précision du propriétaire du 24/12, 16 h 08). La liste est dans outils_seuls(), et dans js/admin.js (OUTILS) : changer les deux.
+-- Quand les automatisations choisies dans un bloc coûtent autant ou plus que lui, le devis passe au bloc complet, à son prix.
 -- Barème du 24/12 : (outils + blocs) x coefficient de volume (petit, moyen, gros), puis les adresses mail au-delà de celle comprise,
 -- sans coefficient. Un gros volume est sur mesure : le montant calculé est un minimum.
 -- Installation comprise, premier mois à la commande, sans engagement (option 12 mois dont 1 offert), aucune garantie de résultat.
--- Les montants ne sont PAS ici : table privée « tarifs » (formule_bloc, formule_outil, formule_tri,
+-- Les montants ne sont PAS ici : table privée « tarifs » (formule_bloc ; formule_outil pour une automatisation qui fait
+-- gagner de l'argent ou vraiment beaucoup de temps ; formule_outil_temps pour celles qui font gagner du temps, règle du propriétaire du 24/12, 16 h 12 ;
+-- une ligne « outil_<code> », par exemple outil_paie, donne son propre prix à une automatisation,
 -- boites_incluses, boite_sup_mensuel, boite_sup_installation), avec les coefficients (coef_volume_petit, _moyen, _gros) et les seuils
 -- (volume_petit_emails, volume_petit_documents, volume_moyen_emails, volume_moyen_documents). Pour changer le barème, modifier ces lignes suffit.
 -- À lancer après les autres fichiers SQL : version en vigueur des fonctions ci-dessous.
@@ -11,23 +15,55 @@
 -- Ce que le client achète (« formule »), à côté des 4 familles d'automatisations activées (« briques », noms inchangés).
 alter table public.clients add column if not exists formule text[];
 
--- Anciens noms de blocs -> noms actuels, sans doublon ni nom inconnu.
+-- Automatisations vendues seules : nom écrit dans le devis, bloc qui la contient, famille interne à activer, ligne de tarif, et ce qui mesure son volume.
+-- Noms et prix : classement validé par le propriétaire le 24/12, 16 h 16. « Relances de devis » comprend le repérage des devis envoyés,
+-- « Devis rédigés » le remerciement après signature.
+create or replace function public.outils_seuls()
+returns table (rang int, code text, nom text, bloc text, famille text, tarif text, mesure text)
+language sql immutable set search_path to '' as $$
+  values
+    (1, 'devis', 'Devis rédigés', 'Devis et relances', 'Devis et relances', 'formule_outil', 'documents'),
+    (2, 'relance_devis', 'Relances de devis', 'Devis et relances', 'Devis et relances', 'formule_outil', 'documents'),
+    (3, 'veille', 'Marchés publics', 'Devis et relances', 'Devis et relances', 'formule_outil', null),
+    (4, 'tri', 'Tri des mails', 'Emails et suivi', 'Emails et demandes', 'formule_outil_temps', 'emails'),
+    (5, 'reponses', 'Réponses aux mails préparées', 'Emails et suivi', 'Emails et demandes', 'formule_outil', 'emails'),
+    (6, 'accuse', 'Accusé de réception et fiche client', 'Emails et suivi', 'Emails et demandes', 'formule_outil_temps', 'emails'),
+    (7, 'candidatures', 'Réponses aux candidatures', 'Emails et suivi', 'Emails et demandes', 'formule_outil_temps', 'emails'),
+    (8, 'appels', 'Appels manqués', 'Emails et suivi', 'Emails et demandes', 'formule_outil', null),
+    (9, 'rendez_vous', 'Rendez-vous et rappels', 'Emails et suivi', 'Emails et demandes', 'formule_outil_temps', null),
+    (10, 'compte_rendu', 'Comptes rendus', 'Emails et suivi', 'Suivi et dossiers clients', 'formule_outil_temps', null),
+    (11, 'dossier', 'Dossiers clients et pièces manquantes', 'Emails et suivi', 'Suivi et dossiers clients', 'formule_outil_temps', null),
+    (12, 'avis', 'Avis Google', 'Emails et suivi', 'Suivi et dossiers clients', 'formule_outil_temps', null),
+    (13, 'entretien', 'Rappels d''entretien et de contrat', 'Emails et suivi', 'Suivi et dossiers clients', 'formule_outil', null),
+    (14, 'facture', 'Factures clients en brouillon', 'Facturation en brouillon', 'Facturation en brouillon', 'formule_outil_temps', 'documents'),
+    (15, 'impaye', 'Relances d''impayés', 'Facturation en brouillon', 'Facturation en brouillon', 'formule_outil', 'documents'),
+    (16, 'fournisseurs', 'Factures fournisseurs et export comptable', 'Facturation en brouillon', 'Facturation en brouillon', 'formule_outil_temps', 'documents'),
+    (17, 'tresorerie', 'Trésorerie et alerte mauvais payeurs', 'Facturation en brouillon', 'Facturation en brouillon', 'formule_outil_temps', 'documents'),
+    (18, 'paie', 'Fiches de paie', 'Facturation en brouillon', 'Facturation en brouillon', 'formule_outil', null)
+$$;
+revoke execute on function public.outils_seuls() from public, anon;
+grant execute on function public.outils_seuls() to authenticated, service_role;
+
+-- Anciens noms de blocs et d'outils -> noms actuels, sans doublon ni nom inconnu.
 create or replace function public.formule_normaliser(p text[]) returns text[]
 language sql immutable set search_path to '' as $$
   select coalesce(array_agg(v.nom order by v.rang), '{}')
-  from unnest(array['Devis et relances','Emails et suivi','Facturation en brouillon','Relances de devis seules','Tri des mails seul','Relances d''impayés seules'])
-    with ordinality v(nom, rang)
-  where v.nom = any (p) or (v.nom = 'Emails et suivi' and p && array['Emails et demandes','Suivi et dossiers clients'])
+  from (values (-3, 'Devis et relances', '{}'::text[]),
+               (-2, 'Emails et suivi', '{Emails et demandes,Suivi et dossiers clients}'),
+               (-1, 'Facturation en brouillon', '{}')
+        union all
+        select o.rang, o.nom, case o.code when 'relance_devis' then '{Relances de devis seules}'::text[] when 'tri' then '{Tri des mails seul}'
+          when 'impaye' then array['Relances d''impayés seules'] else '{}' end from public.outils_seuls() o) v(rang, nom, anciens)
+  where v.nom = any (p) or v.anciens && p
 $$;
 
 -- Familles d'automatisations à activer pour ce qui est acheté.
 create or replace function public.formule_briques(p text[]) returns text[]
 language sql immutable set search_path to '' as $$
-  select array_remove(array[
-    case when p && array['Emails et suivi','Tri des mails seul'] then 'Emails et demandes' end,
-    case when p && array['Devis et relances','Relances de devis seules'] then 'Devis et relances' end,
-    case when 'Emails et suivi' = any (p) then 'Suivi et dossiers clients' end,
-    case when p && array['Facturation en brouillon','Relances d''impayés seules'] then 'Facturation en brouillon' end], null)
+  select coalesce(array_agg(f.nom order by f.rang), '{}')
+  from (values (1, 'Emails et demandes', 'Emails et suivi'), (2, 'Devis et relances', 'Devis et relances'),
+               (3, 'Suivi et dossiers clients', 'Emails et suivi'), (4, 'Facturation en brouillon', 'Facturation en brouillon')) f(rang, nom, bloc)
+  where f.bloc = any (p) or exists (select 1 from public.outils_seuls() o where o.famille = f.nom and o.nom = any (p))
 $$;
 revoke execute on function public.formule_normaliser(text[]), public.formule_briques(text[]) from public, anon;
 grant execute on function public.formule_normaliser(text[]), public.formule_briques(text[]) to authenticated, service_role;
@@ -54,14 +90,19 @@ CREATE OR REPLACE FUNCTION public.calculer_devis(p_briques text[], p_client uuid
  SET search_path TO 'public'
 AS $function$
 declare
-  -- Ce qui se vend : trois blocs, ou un seul outil. Les montants sont dans la table privée « tarifs ».
-  noms text[] := array['Devis et relances','Emails et suivi','Facturation en brouillon',
-                       'Relances de devis seules','Tri des mails seul','Relances d''impayés seules'];
-  codes text[] := array['formule_bloc','formule_bloc','formule_bloc','formule_outil','formule_tri','formule_outil'];
+  -- Ce qui se vend : trois blocs, ou des automatisations seules (outils_seuls). Les montants sont dans la table privée « tarifs ».
+  blocs text[] := array['Devis et relances','Emails et suivi','Facturation en brouillon'];
+  prix_bloc numeric;
+  somme numeric;
+  seuls json[];
+  noms_seuls text[];
+  lignes_seuls json[] := '{}';
+  choisis_seuls text[] := '{}';
+  passe text[] := '{}';
+  o record;
   demande text[] := public.formule_normaliser(p_briques);
   choisies text[] := '{}';
   lignes json[] := '{}';
-  prix numeric;
   abo_blocs numeric := 0;
   incluses int;
   max_grille int;
@@ -92,20 +133,39 @@ begin
   end if;
   select valeur into coef from public.tarifs where code = 'coef_volume_' || volume;
 
-  for i in 1..6 loop
-    if noms[i] = any(demande) then
-      if i > 3 and noms[i - 3] = any(demande) then
-        return json_build_object('ok', false, 'erreur', '« ' || noms[i] || ' » est déjà compris dans le bloc « ' || noms[i - 3] || ' ».');
+  select valeur into prix_bloc from public.tarifs where code = 'formule_bloc';
+  for i in 1..3 loop
+    somme := 0; seuls := '{}'; noms_seuls := '{}';
+    for o in select s.nom, coalesce((select valeur from public.tarifs where code = 'outil_' || s.code), t.valeur) as montant
+               from public.outils_seuls() s left join public.tarifs t on t.code = s.tarif
+              where s.bloc = blocs[i] and s.nom = any (demande) order by s.rang loop
+      if blocs[i] = any (demande) then
+        return json_build_object('ok', false, 'erreur', '« ' || o.nom || ' » est déjà compris dans le bloc « ' || blocs[i] || ' ».');
       end if;
-      select valeur into prix from public.tarifs where code = codes[i];
-      choisies := choisies || noms[i];
-      lignes := lignes || json_build_object('libelle', noms[i], 'montant', prix);
-      abo_blocs := abo_blocs + prix;
+      somme := somme + o.montant;
+      seuls := seuls || json_build_object('libelle', o.nom, 'montant', o.montant);
+      noms_seuls := noms_seuls || o.nom;
+    end loop;
+    if somme is null or prix_bloc is null then
+      return json_build_object('ok', false, 'erreur', 'Grille de tarifs incomplète.');
+    end if;
+    -- Plusieurs automatisations d'un même bloc : jamais plus cher que le bloc, donc le client prend le bloc complet.
+    if cardinality(noms_seuls) > 1 and somme >= prix_bloc then passe := passe || blocs[i]; end if;
+    if blocs[i] = any (demande || passe) then
+      choisies := choisies || blocs[i];
+      lignes := lignes || json_build_object('libelle', blocs[i], 'montant', prix_bloc);
+      abo_blocs := abo_blocs + prix_bloc;
+    else
+      choisis_seuls := choisis_seuls || noms_seuls;
+      lignes_seuls := lignes_seuls || seuls;
+      abo_blocs := abo_blocs + somme;
     end if;
   end loop;
+  choisies := choisies || choisis_seuls;
+  lignes := lignes || lignes_seuls;
 
   if cardinality(choisies) = 0 then
-    return json_build_object('ok', false, 'erreur', 'Aucun bloc choisi.');
+    return json_build_object('ok', false, 'erreur', 'Aucun bloc ni automatisation choisis.');
   end if;
 
   -- Coefficient de volume, sur une ligne à part : les blocs gardent le même prix. Total arrondi à l'euro.
@@ -131,8 +191,8 @@ begin
       return json_build_object('ok', false, 'erreur', 'Grille de tarifs incomplète.');
     end if;
     vol_texte := 'Jusqu''à ' || case
-      when choisies = array['Tri des mails seul'] then public.nombre_fr(vol_mails) || ' emails reçus'
-      when choisies <@ noms[4:6] and not 'Tri des mails seul' = any (choisies) then public.nombre_fr(vol_docs) || ' devis ou factures'
+      when choisies <@ array(select s.nom from public.outils_seuls() s where s.mesure = 'emails') then public.nombre_fr(vol_mails) || ' emails reçus'
+      when choisies <@ array(select s.nom from public.outils_seuls() s where s.mesure = 'documents') then public.nombre_fr(vol_docs) || ' devis ou factures'
       else public.nombre_fr(vol_mails) || ' emails reçus et ' || public.nombre_fr(vol_docs) || ' devis ou factures' end || ' par mois';
   end if;
 
@@ -166,6 +226,7 @@ begin
     'ok', true,
     'briques', array_to_json(choisies),
     'lignes', array_to_json(lignes),
+    'passe_au_bloc', array_to_json(passe),
     'installation_nette', inst,
     'maintenance_mensuelle', maint,
     'abonnement_blocs', abo_blocs,
@@ -297,7 +358,9 @@ begin
   if (d->>'sur_mesure')::boolean then
     return json_build_object('ok', false, 'erreur', 'Devis sur mesure : le montant réel n''est pas calculable ici.');
   end if;
-  update public.clients set abonnement = d::jsonb where id = p_client;
+  -- Le devis a pu passer au bloc complet : le choix du client suit.
+  v_briques := array(select json_array_elements_text(d->'briques'));
+  update public.clients set abonnement = d::jsonb, formule = v_briques, briques = public.formule_briques(v_briques) where id = p_client;
   perform public.journaliser('Abonnement', p_client, 'Enregistré : ' || array_to_string(v_briques, ', ') || ', ' || public.montant_fr((d->>'maintenance_mensuelle')::numeric) || ' par mois');
   return json_build_object('ok', true);
 end $function$;
@@ -406,11 +469,11 @@ begin
     'nom_pdf_devis', 'Devis ' || num || '.pdf', 'nom_pdf_cgv', 'conditions-generales-de-prestation.pdf');
 end $function$;
 
--- Les fiches de paie font partie du bloc complet, pas des relances d'impayés seules.
+-- Les fiches de paie : bloc complet, ou « Fiches de paie » prises seules.
 create or replace function public.paie_ouverte() returns boolean
 language sql stable security definer set search_path to '' as $$
   select exists (select 1 from public.clients where id = auth.uid() and 'Facturation en brouillon' = any (briques)
-    and (formule is null or 'Facturation en brouillon' = any (formule)));
+    and (formule is null or formule && array['Facturation en brouillon', 'Fiches de paie']));
 $$;
 
 -- Chatbot de l'espace client : installation comprise (sauf boîtes en plus), et comparaison sur ce qui est vendu.
