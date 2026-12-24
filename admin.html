@@ -322,7 +322,7 @@
             <div class="card-head">
               <div>
                 <h2 id="t-detail">Dossier</h2>
-                <p class="muted">Lecture seule : ce que voit le client</p>
+                <p class="muted">Ses réglages, puis ce que voit le client</p>
               </div>
               <button type="button" class="pill pill-light" id="detail-close">Fermer</button>
             </div>
@@ -334,12 +334,14 @@
               <div class="onb-actions" id="d-rgpd"></div>
             </div>
 
+            <div class="sub-card" id="automatisations">
+              <h3 class="detail-h">Automatisations</h3>
+              <p class="detail-note">Chaque bouton allume ou éteint le vrai scénario dans Make, et l'onglet de l'espace client s'il y en a un.</p>
+              <p class="muted" id="d-auto-msg" role="status"></p>
+              <div id="d-auto"></div>
+            </div>
+
             <div class="detail-grid">
-              <div class="sub-card">
-                <h3 class="detail-h">Automatisations</h3>
-                <p class="detail-note">État de chaque automatisation. « Attention » = erreur à corriger.</p>
-                <ul class="billing" id="d-auto"></ul>
-              </div>
               <div class="sub-card">
                 <h3 class="detail-h">Heures économisées ce mois</h3>
                 <p class="detail-note">Par bloc d'automatisation.</p>

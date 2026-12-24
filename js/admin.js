@@ -865,7 +865,7 @@
       points: [
         'Toutes ses données sont effacées : questionnaire, devis, factures, dossiers, documents, activité.',
         'Son accès à l’espace client est supprimé. Aucun mail ne lui est envoyé.',
-        'Ses scénarios Make ne s’arrêtent pas seuls : désactivez-les à la main.',
+        'Ses scénarios Make ne s’arrêtent pas seuls : éteignez d’abord ses automatisations dans sa fiche.',
         'Pour garder une copie, exportez ses données depuis sa fiche avant de supprimer.'
       ],
       nomExact: c.nom_entreprise,
@@ -938,6 +938,136 @@
     else box.appendChild(boutonSupprimer(c.nom_entreprise, function () { demanderSuppressionClient(c); }));
   }
 
+  // Interrupteurs : chaque bouton allume ou éteint le vrai scénario Make du client, par la fonction Edge « automatisations ».
+  var autosConnues = [];
+  function appelerAutomatisations(corps) {
+    return db.functions.invoke('automatisations', { body: corps }).then(function (r) {
+      if (r.error || !r.data) return { ok: false, erreur: 'Make est injoignable pour le moment. Réessayez.' };
+      return r.data;
+    }, function () { return { ok: false, erreur: 'Make est injoignable pour le moment. Réessayez.' }; });
+  }
+
+  function loadInterrupteurs(c) {
+    var box = $('d-auto'), msg = $('d-auto-msg');
+    box.textContent = '';
+    box.appendChild(el('p', 'muted', 'Lecture de l’état réel dans Make…'));
+    msg.textContent = '';
+    msg.className = 'muted';
+    box.setAttribute('aria-busy', 'true');
+    appelerAutomatisations({ action: 'lire', client: c.id }).then(function (r) {
+      if (clientOuvert !== c.id) return;
+      box.removeAttribute('aria-busy');
+      if (r.ok) return dessinerInterrupteurs(c, r.lignes);
+      // Sans Make, l'état affiché serait une supposition : on montre seulement les derniers passages, sans bouton.
+      dire(r.erreur, true);
+      box.textContent = '';
+      var ul = el('ul', 'billing');
+      autosConnues.forEach(function (a) {
+        var li = el('li');
+        li.appendChild(el('span', null, a.nom));
+        li.appendChild(el('span', 'muted', 'Dernier passage : ' + moment(a.dernier_passage)));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      box.appendChild(boutonAuto('Réessayer', function () { loadInterrupteurs(c); }));
+    });
+  }
+
+  function dire(texte, erreur) {
+    var msg = $('d-auto-msg');
+    msg.textContent = texte;
+    msg.className = erreur ? 'auto-erreur' : 'muted';
+  }
+  function boutonAuto(texte, action) {
+    var b = el('button', 'btn btn-small', texte);
+    b.type = 'button';
+    b.addEventListener('click', action);
+    return b;
+  }
+
+  function dessinerInterrupteurs(c, lignes, erreurs) {
+    var box = $('d-auto');
+    erreurs = erreurs || {};
+    box.textContent = '';
+
+    function regler(voulues, allumer, bouton) {
+      var codes = voulues.map(function (l) { return l.code; });
+      box.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+      box.setAttribute('aria-busy', 'true');
+      dire(allumer ? 'Allumage dans Make…' : 'Extinction dans Make…');
+      appelerAutomatisations({ action: 'regler', client: c.id, codes: codes, allumer: allumer }).then(function (r) {
+        if (clientOuvert !== c.id) return;
+        box.removeAttribute('aria-busy');
+        if (!r.ok) {
+          box.querySelectorAll('button').forEach(function (b) { b.disabled = b.hasAttribute('data-absente'); });
+          return dire(r.erreur, true);
+        }
+        var repere = bouton.getAttribute('data-repere');
+        dessinerInterrupteurs(c, r.lignes, r.erreurs);
+        var rates = Object.keys(r.erreurs || {}).length, faits = codes.length - rates;
+        var mot = allumer ? 'allumée' : 'éteinte', nom = voulues[0].libelle;
+        if (rates) dire(codes.length === 1 ? '« ' + nom + ' » : ' + r.erreurs[codes[0]] : faits + ' sur ' + codes.length + ' ' + mot + 's. Le problème est écrit sous chaque ligne restante.', true);
+        else dire(codes.length === 1 ? '« ' + nom + ' » est ' + mot + '.' : faits + ' automatisations ' + mot + 's.');
+        var suivant = box.querySelector('[data-repere="' + repere + '"]');
+        if (suivant) suivant.focus();
+        loadJournal();
+      });
+    }
+
+    var blocs = [];
+    lignes.forEach(function (l) { if (blocs.indexOf(l.bloc) < 0) blocs.push(l.bloc); });
+    blocs.forEach(function (nom) {
+      var siennes = lignes.filter(function (l) { return l.bloc === nom; });
+      var installees = siennes.filter(function (l) { return l.etat !== 'absente'; });
+      var allumees = installees.filter(function (l) { return l.etat === 'allumee'; });
+      var groupe = el('div', 'auto-bloc');
+      var tete = el('div', 'auto-tete');
+      tete.appendChild(el('h4', null, nom));
+      tete.appendChild(el('span', 'muted', allumees.length + ' allumée' + (allumees.length > 1 ? 's' : '') + ' sur ' + siennes.length));
+      if (installees.length > 1) {
+        var allumer = allumees.length < installees.length;
+        var tout = boutonAuto(allumer ? 'Tout allumer' : 'Tout éteindre', function () {
+          regler(allumer ? installees.filter(function (l) { return l.etat !== 'allumee'; }) : allumees, allumer, tout);
+        });
+        tout.setAttribute('aria-label', tout.textContent + ' : ' + nom);
+        tout.setAttribute('data-repere', 'bloc-' + blocs.indexOf(nom));
+        tete.appendChild(tout);
+      }
+      groupe.appendChild(tete);
+      siennes.forEach(function (l) {
+        var absente = l.etat === 'absente', allumee = l.etat === 'allumee';
+        var rangee = el('div', 'auto-ligne' + (absente ? ' auto-absente' : ''));
+        var texte = el('div', 'auto-texte');
+        var titre = el('span', 'auto-nom', l.libelle);
+        titre.id = 'auto-' + l.code;
+        texte.appendChild(titre);
+        texte.appendChild(el('span', 'muted', l.detail));
+        var infos = [];
+        if (absente) infos.push('Pas encore installée chez ce client.');
+        else if (l.dernier_passage) infos.push('Dernier passage : ' + moment(l.dernier_passage) + '.');
+        if (l.partage) infos.push('Scénario partagé avec ' + l.partage + '.');
+        if (infos.length) texte.appendChild(el('span', 'muted', infos.join(' ')));
+        var souci = erreurs[l.code] || (allumee && l.erreur ? 'Erreur au dernier passage : ' + l.erreur : '')
+          || (!absente && l.invalide ? 'Un module est à compléter dans Make.' : '');
+        if (souci) texte.appendChild(el('span', 'auto-erreur', souci));
+        rangee.appendChild(texte);
+        var b = el('button', 'interrupteur');
+        b.type = 'button';
+        b.setAttribute('role', 'switch');
+        b.setAttribute('aria-checked', allumee ? 'true' : 'false');
+        b.setAttribute('aria-labelledby', titre.id);
+        b.setAttribute('data-repere', l.code);
+        b.appendChild(el('span', 'interrupteur-mot', absente ? 'À installer' : allumee ? 'Allumée' : 'Éteinte'));
+        b.appendChild(el('span', 'interrupteur-rail'));
+        if (absente) { b.disabled = true; b.setAttribute('data-absente', ''); }
+        b.addEventListener('click', function () { regler([l], !allumee, b); });
+        rangee.appendChild(b);
+        groupe.appendChild(rangee);
+      });
+      box.appendChild(groupe);
+    });
+  }
+
   function loadDetail(c) {
     var id = c.id;
     clientOuvert = id;
@@ -949,6 +1079,7 @@
     $('t-detail').textContent = 'Dossier : ' + c.nom_entreprise;
     loadOnboarding(c);
     renderRgpd(c);
+    loadInterrupteurs(c);
     Promise.all([
       db.from('automatisations').select('nom,statut,dernier_passage,derniere_erreur').eq('client_id', id).order('nom'),
       db.from('emails_tries').select('semaine_debut,nombre').eq('client_id', id).order('semaine_debut', { ascending: false }).limit(8),
@@ -964,15 +1095,7 @@
       var d = r.map(function (x) { return x.data || []; });
       var ul;
 
-      ul = $('d-auto'); ul.textContent = '';
-      if (!d[0].length) empty(ul, 'Aucune automatisation enregistrée.');
-      d[0].forEach(function (a) {
-        var li = el('li');
-        li.appendChild(el('span', null, a.nom));
-        li.appendChild(badge(AUTO[a.statut] || ['', a.statut]));
-        li.appendChild(el('span', 'muted', a.statut === 'erreur' && a.derniere_erreur ? a.derniere_erreur : 'Dernier passage : ' + moment(a.dernier_passage)));
-        ul.appendChild(li);
-      });
+      autosConnues = d[0];
 
       ul = $('d-emails'); ul.textContent = '';
       if (!d[1].length) empty(ul, 'Aucune donnée pour le moment.');

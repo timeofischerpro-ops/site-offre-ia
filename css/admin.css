@@ -383,3 +383,30 @@ h1, h2, h3 { font-family: var(--font-d); letter-spacing: -.01em; margin: 0; }
 .adm .envois-accord summary { min-height: 36px; padding: 6px 0; cursor: pointer; font-weight: 600; }
 .adm .envois-texte { max-height: 320px; overflow-y: auto; padding: 12px 14px; border: 1px solid rgba(11, 18, 32, .2); border-radius: 10px; background: #fff; color: #0b1220; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
 .adm .envois-groupe .tbl-actions { justify-content: flex-start; margin-top: 8px; }
+
+/* Interrupteurs des automatisations (fiche client) */
+#automatisations { margin-top: 14px; }
+#d-auto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+#d-auto[aria-busy="true"] { opacity: .65; }
+#d-auto-msg { margin: 0 0 10px; font-size: 14px; }
+#d-auto-msg:empty { display: none; }
+.auto-bloc { background: rgba(255, 255, 255, .55); border: 1px solid rgba(255, 255, 255, .85); border-radius: 14px; padding: 6px 16px; min-width: 0; }
+.auto-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 48px; }
+.auto-tete h4 { margin: 0; font: 700 15px var(--font); color: var(--ink); }
+.auto-tete .muted { font-size: 13px; margin-right: auto; }
+.auto-ligne { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(14, 27, 38, .07); }
+.auto-texte { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 13px; overflow-wrap: anywhere; }
+.auto-nom { font-size: 14px; font-weight: 600; color: var(--ink); }
+.auto-absente .auto-nom { color: var(--ink-2); }
+.auto-erreur { color: #b8361f; font-weight: 600; }
+.interrupteur { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; font: 600 13px var(--font); color: var(--ink-2); cursor: pointer; flex: none; }
+.interrupteur-rail { position: relative; width: 46px; height: 28px; border-radius: 999px; background: #8296a3; transition: background .15s; }
+.interrupteur-rail::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(14, 27, 38, .35); transition: transform .15s; }
+.interrupteur[aria-checked="true"] { color: #0c7a48; }
+.interrupteur[aria-checked="true"] .interrupteur-rail { background: var(--ok); }
+.interrupteur[aria-checked="true"] .interrupteur-rail::after { transform: translateX(18px); }
+.interrupteur:focus-visible { outline: 3px solid #1593c6; outline-offset: 3px; border-radius: 10px; }
+.interrupteur:disabled { cursor: default; }
+.interrupteur[data-absente] .interrupteur-rail { opacity: .35; }
+@media (max-width: 900px) { #d-auto { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .interrupteur-rail, .interrupteur-rail::after { transition: none; } }
