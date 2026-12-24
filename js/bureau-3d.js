@@ -6,7 +6,7 @@
    - Aucun montant n'est affiché : seulement des nombres d'actions et des états. */
 
 const ZONES = [
-  { id: 'mails', nom: 'Emails et demandes', court: 'Mails', col: 0, row: 0, sol: 0xcfe9f2, cible: 't-chart' },
+  { id: 'mails', nom: 'Emails reçus', court: 'Mails', col: 0, row: 0, sol: 0xcfe9f2, cible: 't-chart' },
   { id: 'devis', nom: 'Devis et relances', court: 'Devis', col: 1, row: 0, sol: 0xf6e4c0, cible: 't-l-devis' },
   { id: 'factures', nom: 'Factures et impayés', court: 'Factures', col: 2, row: 0, sol: 0xf3d3c8, cible: 't-bill' },
   { id: 'pilotage', nom: 'Point du matin et bilan', court: 'Pilotage', col: 3, row: 0, sol: 0xd3ecdc, cible: 't-l-heures' },

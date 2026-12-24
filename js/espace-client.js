@@ -437,7 +437,9 @@
 
   var DEVIS = { brouillon: ['', 'Brouillon'], envoye: ['', 'Envoyé'], signe: ['ok', 'Signé'], refuse: ['warn', 'Refusé'], en_attente: ['', 'En attente'] };
   var DOSSIER = { ouvert: ['', 'Ouvert'], en_cours: ['', 'En cours'], clos: ['ok', 'Clos'] };
-  var BLOCS = [['emails', 'Emails et demandes'], ['devis', 'Devis et relances'], ['dossiers', 'Suivi et dossiers clients'], ['facturation', 'Facturation en brouillon'], ['matin', 'Point du matin']];
+  // Trois blocs vendus ; les heures sont mesurées par famille d'automatisations (emails et dossiers = un seul bloc).
+  var BLOCS = [[['devis'], 'Devis et relances'], [['emails', 'dossiers'], 'Emails et suivi'], [['facturation'], 'Facturation en brouillon'], [['matin'], 'Point du matin']];
+  var NOMS_AUTO = { 'Emails et demandes': 'Emails et suivi : demandes', 'Suivi et dossiers clients': 'Emails et suivi : dossiers' };
 
   function renderKpis(d, prefix, mois) {
     var heures = d[8].filter(function (h) { return h.mois === mois; }).reduce(function (t, h) { return t + Number(h.heures); }, 0);
@@ -484,8 +486,8 @@
     var ul = $('l-heures');
     ul.textContent = '';
     var valeurs = BLOCS.map(function (b) {
-      var row = rows.filter(function (h) { return h.bloc === b[0] && h.mois === mois; })[0];
-      return { label: b[1], h: row ? Number(row.heures) : 0 };
+      var h = rows.filter(function (x) { return b[0].indexOf(x.bloc) !== -1 && x.mois === mois; }).reduce(function (t, x) { return t + Number(x.heures); }, 0);
+      return { label: b[1], h: h };
     });
     var max = Math.max.apply(null, valeurs.map(function (v) { return v.h; })) || 1;
     valeurs.forEach(function (v) {
@@ -1564,7 +1566,7 @@
     if (!rows.length) return emptyItem(ul, 'Aucune automatisation enregistrée.');
     rows.forEach(function (a) {
       var li = el('li', null);
-      li.appendChild(el('span', null, a.nom));
+      li.appendChild(el('span', null, NOMS_AUTO[a.nom] || a.nom));
       li.appendChild(status(AUTO[a.statut] || ['', a.statut]));
       var detail = a.statut === 'erreur' && a.derniere_erreur
         ? a.derniere_erreur

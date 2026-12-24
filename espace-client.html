@@ -508,7 +508,7 @@
           <ol class="stages">
             <li class="done"><span>Cadrage</span><small>Échange du 3 décembre</small></li>
             <li class="done"><span>Devis signé</span><small>Accepté le 5 décembre</small></li>
-            <li class="current"><span>Mise en place</span><small>Bloc « Emails et demandes » en test</small></li>
+            <li class="current"><span>Mise en place</span><small>Bloc « Emails et suivi » en test</small></li>
             <li><span>Formation de l'équipe</span><small>Prévue la semaine prochaine</small></li>
             <li><span>Suivi mensuel</span><small>Rapport chaque lundi</small></li>
           </ol>
@@ -527,7 +527,7 @@
               </thead>
               <tbody>
                 <tr>
-                  <td>Emails et demandes</td>
+                  <td>Emails et suivi</td>
                   <td><span class="status ok">Active</span></td>
                   <td>il y a 4 min</td>
                   <td class="num">412</td>
@@ -600,14 +600,10 @@
               <label>Abonnement mensuel (€)
                 <input id="roi-sub" type="number" min="0" step="1" placeholder="Montant de votre devis">
               </label>
-              <label>Installation (€)
-                <input id="roi-install" type="number" min="0" step="1" placeholder="Montant de votre devis">
-              </label>
             </form>
             <dl class="roi-results" aria-live="polite">
               <div><dt>Valeur des heures économisées par mois</dt><dd id="out-value">—</dd></div>
               <div><dt>Gain net par mois, après abonnement</dt><dd id="out-net">—</dd></div>
-              <div><dt>Retour sur l'installation</dt><dd id="out-payback">—</dd></div>
             </dl>
           </div>
           <p class="fine">Estimation à partir de vos chiffres. Les heures économisées sont mesurées par les automatisations ; vos coûts restent les vôtres.</p>
@@ -620,7 +616,7 @@
             <p>Paiements et échéances</p>
           </div>
           <ul class="billing" data-demo>
-            <li><span>Installation</span><span class="status ok">Réglée</span></li>
+            <li><span>Premier mois</span><span class="status ok">Réglé</span></li>
             <li><span>Abonnement mensuel</span><span>Prochain virement : 1er janv. 2027</span></li>
           </ul>
           <div class="table-wrap" data-demo>
@@ -646,10 +642,9 @@
             <p>Heures économisées ce mois-ci</p>
           </div>
           <ul class="hbars">
-            <li><span>Emails et demandes</span><div class="hbar"><i data-h="6"></i></div><b>6 h</b></li>
+            <li><span>Emails et suivi</span><div class="hbar"><i data-h="6"></i></div><b>6 h</b></li>
             <li><span>Facturation en brouillon</span><div class="hbar"><i data-h="5"></i></div><b>5 h</b></li>
             <li><span>Devis et relances</span><div class="hbar"><i data-h="3"></i></div><b>3 h</b></li>
-            <li><span>Suivi et dossiers clients</span><div class="hbar"><i data-h="3"></i></div><b>3 h</b></li>
             <li><span>Point du matin</span><div class="hbar"><i data-h="1"></i></div><b>1 h</b></li>
           </ul>
         </section>

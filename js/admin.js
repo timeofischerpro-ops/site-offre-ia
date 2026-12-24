@@ -18,7 +18,8 @@
   var FACT = { brouillon: ['', 'Brouillon'], payee: ['ok', 'Payée'], en_attente: ['', 'En attente'], retard: ['warn', 'En retard'] };
   var DEVIS = { brouillon: ['', 'Brouillon'], envoye: ['', 'Envoyé'], signe: ['ok', 'Signé'], refuse: ['warn', 'Refusé'], en_attente: ['', 'En attente'] };
   var DOSSIER = { ouvert: ['', 'Ouvert'], en_cours: ['', 'En cours'], clos: ['ok', 'Clos'] };
-  var BLOCS = [['emails', 'Emails et demandes'], ['devis', 'Devis et relances'], ['dossiers', 'Suivi et dossiers clients'], ['facturation', 'Facturation en brouillon'], ['matin', 'Point du matin']];
+  // Trois blocs vendus ; les heures sont mesurées par famille d'automatisations (emails et dossiers = un seul bloc).
+  var BLOCS = [[['devis'], 'Devis et relances'], [['emails', 'dossiers'], 'Emails et suivi'], [['facturation'], 'Facturation en brouillon'], [['matin'], 'Point du matin']];
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -405,7 +406,7 @@
     return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   }
 
-  // Champ « boîtes mail branchées » d'un devis (2 comprises, supplément au-delà, sur mesure après 5).
+  // Champ « boîtes mail branchées » d'un devis (2 comprises, 1 pour le tri seul, supplément au-delà, sur mesure après 5).
   function champBoites(valeur) {
     var lab = el('label', 'bloc-choix', 'Boîtes mail branchées ');
     var n = document.createElement('input');
@@ -413,10 +414,40 @@
     n.value = String(valeur || 2);
     n.style.width = '5em';
     lab.appendChild(n);
-    return { label: lab, lire: function () {
+    return { label: lab, ecrire: function (v) { n.value = String(v); }, lire: function () {
       var v = Number(n.value);
       return Number.isInteger(v) && v >= 1 && v <= 200 ? v : null;
     } };
+  }
+
+  // Ce qui se vend : trois blocs complets ou un seul outil. Un outil est déjà compris dans son bloc,
+  // donc cocher l'un décoche l'autre. Le prix est calculé par la base (calculer_devis).
+  var FORMULE = [['Devis et relances', 'Relances de devis seules'], ['Emails et suivi', 'Tri des mails seul'], ['Facturation en brouillon', 'Relances d\'impayés seules']];
+  var ANCIENS_BLOCS = { 'Emails et demandes': 'Emails et suivi', 'Suivi et dossiers clients': 'Emails et suivi' };
+  function choixFormule(valeurs, champ) {
+    var actuels = (valeurs || []).map(function (v) { return ANCIENS_BLOCS[v] || v; });
+    var box = el('div'), cases = [], triSeul = actuels.join() === 'Tri des mails seul';
+    [['Blocs complets', 0], ['Un seul outil', 1]].forEach(function (g) {
+      box.appendChild(el('p', 'muted', g[0]));
+      FORMULE.forEach(function (paire) {
+        var nom = paire[g[1]], label = el('label', 'bloc-choix'), cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.value = nom; cb.checked = actuels.indexOf(nom) !== -1;
+        cb.addEventListener('change', function () {
+          if (cb.checked) cases.forEach(function (x) { if (x.value === paire[1 - g[1]]) x.checked = false; });
+          // Le tri des mails seul se vend pour une boîte mail.
+          var seul = lire().join() === 'Tri des mails seul';
+          if (champ && seul) champ.ecrire(1);
+          else if (champ && triSeul && champ.lire() === 1) champ.ecrire(2);
+          triSeul = seul;
+        });
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(' ' + nom));
+        box.appendChild(label);
+        cases.push(cb);
+      });
+    });
+    function lire() { return cases.filter(function (x) { return x.checked; }).map(function (x) { return x.value; }); }
+    return { box: box, lire: lire };
   }
 
   // Affiche le devis renvoyé par calculer_devis (texte seulement, jamais de HTML venu de la base).
@@ -427,18 +458,14 @@
     var dl = el('dl');
     d.lignes.forEach(function (l) {
       dl.appendChild(el('dt', null, l.libelle));
-      dl.appendChild(el('dd', null, eur(l.montant)));
+      dl.appendChild(el('dd', null, eur(l.montant) + ' par mois'));
     });
-    if (Number(d.remise) > 0) {
-      dl.appendChild(el('dt', null, 'Installation avant remise'));
-      dl.appendChild(el('dd', null, eur(d.installation_brute)));
-      dl.appendChild(el('dt', null, 'Remise ' + d.remise_pourcent + ' % sur l’installation des 4 blocs'));
-      dl.appendChild(el('dd', null, '− ' + eur(d.remise)));
+    dl.appendChild(el('dt', null, 'Abonnement par mois, installation comprise'));
+    dl.appendChild(el('dd', null, eur(d.maintenance_mensuelle)));
+    if (Number(d.installation_nette) > 0) {
+      dl.appendChild(el('dt', null, 'Branchement des boîtes en plus, une fois'));
+      dl.appendChild(el('dd', null, eur(d.installation_nette)));
     }
-    dl.appendChild(el('dt', null, 'Installation à payer'));
-    dl.appendChild(el('dd', null, eur(d.installation_nette)));
-    dl.appendChild(el('dt', null, 'Abonnement par mois'));
-    dl.appendChild(el('dd', null, eur(d.maintenance_mensuelle) + ' (sans remise)'));
     if (d.boites) {
       dl.appendChild(el('dt', null, 'Boîtes mail branchées'));
       dl.appendChild(el('dd', null, d.boites_en_plus > 0
@@ -459,7 +486,7 @@
       }
     }
     dl.appendChild(el('dt', null, 'Paiement'));
-    dl.appendChild(el('dd', null, eur(d.paiement.a_la_commande) + ' à la commande, ' + eur(d.paiement.a_la_mise_en_service) + ' à la mise en service'));
+    dl.appendChild(el('dd', null, eur(d.paiement.a_la_commande) + ' à la commande (premier mois compris), puis ' + eur(d.paiement.par_mois) + ' par mois'));
     dl.appendChild(el('dt', null, 'Point du matin'));
     dl.appendChild(el('dd', null, d.point_du_matin));
     out.appendChild(dl);
@@ -498,70 +525,39 @@
         wrap.appendChild(dl);
         box.appendChild(wrap);
       }
-      // Blocs choisis : ils sont activés à la mise en service (« Point du matin » est toujours inclus).
-      var BLOCS = ['Emails et demandes', 'Devis et relances', 'Suivi et dossiers clients', 'Facturation en brouillon'];
+      // Ce que le client a acheté. Allumer ou éteindre se fait dans la section « Automatisations ».
+      var devisBoites = champBoites((cl.abonnement && cl.abonnement.boites) || 2);
+      var choix = choixFormule(cl.formule || cl.briques, devisBoites);
       var blocsBox = el('div', 'onb-bloc');
-      blocsBox.appendChild(el('p', 'muted', 'Blocs choisis par le client (Point du matin inclus pour tous). Les blocs cochés sont activés à la mise en service.'));
-      var cases = [];
-      BLOCS.forEach(function (nom) {
-        var label = el('label', 'bloc-choix');
-        var cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.value = nom;
-        cb.checked = (cl.briques || []).indexOf(nom) !== -1;
-        label.appendChild(cb);
-        label.appendChild(document.createTextNode(' ' + nom));
-        blocsBox.appendChild(label);
-        cases.push(cb);
-      });
-      var enregistrer = el('button', 'btn btn-small', 'Enregistrer les blocs');
+      blocsBox.appendChild(el('p', 'muted', 'Ce que le client a acheté. Pour allumer ou éteindre, utilisez les interrupteurs de la section Automatisations.'));
+      blocsBox.appendChild(choix.box);
+      var enregistrer = el('button', 'btn btn-small', 'Enregistrer ce choix');
       enregistrer.type = 'button';
       var blocMsg = el('span', 'muted', '');
       enregistrer.addEventListener('click', function () {
         enregistrer.disabled = true;
-        var choisis = cases.filter(function (x) { return x.checked; }).map(function (x) { return x.value; });
-        db.rpc('admin_definir_briques', { p_client: c.id, p_briques: choisis }).then(function (x) {
+        db.rpc('admin_definir_briques', { p_client: c.id, p_briques: choix.lire() }).then(function (x) {
           enregistrer.disabled = false;
           if (x.error || !x.data || !x.data.ok) { blocMsg.textContent = ' Échec de l’enregistrement.'; return; }
           blocMsg.textContent = ' Enregistré.';
-          afficherOnglets();
         });
       });
       blocsBox.appendChild(enregistrer);
       blocsBox.appendChild(blocMsg);
-      // Cocher un bloc ne suffit pas : chaque onglet s'ouvre quand son scénario Make est branché.
-      var onglets = el('p', 'muted');
-      onglets.setAttribute('role', 'status');
-      blocsBox.appendChild(onglets);
-      function afficherOnglets() {
-        db.rpc('admin_onglets_client', { p_client: c.id }).then(function (x) {
-          if (x.error || !x.data || !x.data.ok) { onglets.textContent = 'Impossible de vérifier les onglets de l’espace client.'; return; }
-          var ouverts = [], fermes = [];
-          [['devis', 'Devis'], ['facture', 'Facture'], ['signature', 'Devis signé'], ['rendez_vous', 'Rendez-vous'], ['dossier', 'Dossier'], ['compte_rendu', 'Compte rendu']].forEach(function (t) {
-            var ouvert = t[0] === 'devis' ? x.data.devis : x.data.autres.indexOf(t[0]) !== -1;
-            (ouvert ? ouverts : fermes).push(t[1]);
-          });
-          onglets.textContent = 'Onglets branchés dans l’espace client : ' + (ouverts.join(', ') || 'aucun') + '.'
-            + (fermes.length ? ' Encore fermés : ' + fermes.join(', ') + '. Cocher un bloc ne les ouvre pas, il faut brancher leurs scénarios Make.' : '');
-        });
-      }
-      afficherOnglets();
       box.appendChild(blocsBox);
 
-      // Devis : calculé à partir des blocs cochés ci-dessus (ou déjà enregistrés).
+      // Devis : calculé à partir du choix ci-dessus.
       var devisBox = el('div', 'onb-bloc');
-      devisBox.appendChild(el('p', 'muted', 'Devis à partir des blocs cochés ci-dessus : abonnement selon le nombre de blocs, 2 boîtes mail comprises (supplément au-delà, sur mesure après 5), remise de 10 % sur l’installation des blocs seulement si les 4 sont cochés, sans engagement (option 12 mois dont 1 offert affichée à part).'));
-      var devisBoites = champBoites(2);
+      devisBox.appendChild(el('p', 'muted', 'Devis à partir du choix ci-dessus : trois blocs au même prix ou un seul outil, installation comprise, 2 boîtes mail comprises (1 pour le tri seul, supplément au-delà, sur mesure après 5), premier mois à la commande, sans engagement (option 12 mois dont 1 offert affichée à part).'));
       devisBox.appendChild(devisBoites.label);
       var devisBtn = el('button', 'btn btn-small', 'Calculer le devis');
       devisBtn.type = 'button';
       var devisOut = el('div');
       devisBtn.addEventListener('click', function () {
-        var choisis = cases.filter(function (x) { return x.checked; }).map(function (x) { return x.value; });
         devisOut.textContent = '';
         var nbBoites = devisBoites.lire();
         if (!nbBoites) { devisOut.appendChild(el('p', 'muted', 'Indiquez un nombre de boîtes mail valide.')); return; }
-        db.rpc('calculer_devis', { p_briques: choisis, p_client: c.id, p_boites: nbBoites }).then(function (x) {
+        db.rpc('calculer_devis', { p_briques: choix.lire(), p_client: c.id, p_boites: nbBoites }).then(function (x) {
           if (x.error || !x.data) { devisOut.appendChild(el('p', 'muted', 'Calcul impossible.')); return; }
           if (!x.data.ok) { devisOut.appendChild(el('p', 'muted', x.data.erreur || 'Calcul impossible.')); return; }
           afficherDevis(devisOut, x.data);
@@ -570,12 +566,12 @@
       });
       // Ce que paie le client : le chatbot de son espace s'appuie sur ce montant.
       function proposerAbonnement(nbBoites) {
-        devisOut.appendChild(el('p', 'muted', 'Une fois le devis signé, enregistrez l’abonnement : le chatbot de l’espace client pourra répondre dessus. Calculé avec les blocs enregistrés.'));
-        var choix = el('label', 'bloc-choix');
+        devisOut.appendChild(el('p', 'muted', 'Une fois le devis signé, enregistrez l’abonnement : le chatbot de l’espace client pourra répondre dessus. Calculé avec le choix enregistré.'));
+        var labEng = el('label', 'bloc-choix');
         var engagement = document.createElement('input');
         engagement.type = 'checkbox';
-        choix.appendChild(engagement);
-        choix.appendChild(document.createTextNode(' Engagement 12 mois'));
+        labEng.appendChild(engagement);
+        labEng.appendChild(document.createTextNode(' Engagement 12 mois'));
         var garder = el('button', 'btn btn-small', 'Enregistrer comme abonnement du client');
         garder.type = 'button';
         var msg = el('p', 'muted');
@@ -588,7 +584,7 @@
             if (!y.error && y.data && y.data.ok) loadJournal();
           });
         });
-        [choix, garder, msg].forEach(function (n) { devisOut.appendChild(n); });
+        [labEng, garder, msg].forEach(function (n) { devisOut.appendChild(n); });
       }
       devisBox.appendChild(devisBtn);
       devisBox.appendChild(devisOut);
@@ -681,7 +677,7 @@
     var dn = p.donnees || {};
     var dl = el('dl');
     [['Contact', p.nom], ['Email', p.email], ['Téléphone', p.telephone], ['Ville', dn.ville], ['Activité', dn.activite],
-     ['Besoin', dn.besoin], ['Blocs demandés', (p.blocs || []).join(', ')], ['Délai', dn.delai],
+     ['Besoin', dn.besoin], ['Au devis', (p.blocs || []).join(', ')], ['Délai', dn.delai],
      ['Appel 1', p.creneau_appel ? moment(p.creneau_appel) : '—']].forEach(function (k) {
       dl.appendChild(el('dt', null, k[0]));
       dl.appendChild(el('dd', null, k[1] ? String(k[1]) : '—'));
@@ -734,15 +730,18 @@
       lab.appendChild(document.createTextNode(' Le prospect choisit l’option engagement 12 mois (1 mois offert)'));
       dv.appendChild(lab);
       var boites = champBoites(p.devis && p.devis.boites);
+      var pris = choixFormule(p.blocs, boites);
+      dv.appendChild(pris.box);
       dv.appendChild(boites.label);
       var bDv = el('button', 'btn btn-small', p.devis ? 'Recalculer le devis' : 'Préparer le devis');
       bDv.type = 'button';
       bDv.addEventListener('click', function () {
         if (!p.compte_rendu && !ta.value.trim()) { msg.textContent = 'Enregistrez d’abord le compte rendu de l’appel 1.'; return; }
         var nbBoites = boites.lire();
+        if (!pris.lire().length) { msg.textContent = 'Cochez ce que le prospect prend : un bloc ou un outil.'; return; }
         if (!nbBoites) { msg.textContent = 'Indiquez un nombre de boîtes mail valide.'; return; }
         bDv.disabled = true;
-        db.rpc('preparer_devis_prospect', { p_prospect: p.id, p_engagement: cb.checked, p_boites: nbBoites }).then(function (x) {
+        db.rpc('preparer_devis_prospect', { p_prospect: p.id, p_engagement: cb.checked, p_boites: nbBoites, p_briques: pris.lire() }).then(function (x) {
           bDv.disabled = false;
           if (x.error || !x.data || !x.data.ok) { msg.textContent = (x.data && x.data.erreur) || 'Calcul impossible.'; return; }
           msg.textContent = 'Devis prêt. Relisez-le puis validez.';
@@ -1128,13 +1127,12 @@
       });
 
       ul = $('d-heures'); ul.textContent = '';
-      var max = Math.max.apply(null, BLOCS.map(function (b) {
-        var row = d[4].filter(function (h) { return h.bloc === b[0]; })[0];
-        return row ? Number(row.heures) : 0;
-      })) || 1;
+      var heuresBloc = function (b) {
+        return d[4].filter(function (h) { return b[0].indexOf(h.bloc) !== -1; }).reduce(function (t, h) { return t + Number(h.heures); }, 0);
+      };
+      var max = Math.max.apply(null, BLOCS.map(heuresBloc)) || 1;
       BLOCS.forEach(function (b) {
-        var row = d[4].filter(function (h) { return h.bloc === b[0]; })[0];
-        var h = row ? Number(row.heures) : 0;
+        var h = heuresBloc(b);
         var li = el('li');
         li.appendChild(el('span', null, b[1]));
         var bar = el('div', 'hbar'); var i = el('i'); i.style.width = Math.round((h / max) * 100) + '%';

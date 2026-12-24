@@ -33,19 +33,14 @@
     return isNaN(v) ? null : v;
   }
   function recalc() {
-    var hours = num('roi-hours'), rate = num('roi-rate'), sub = num('roi-sub'), install = num('roi-install');
+    var hours = num('roi-hours'), rate = num('roi-rate'), sub = num('roi-sub');
     $('out-value').textContent = (hours !== null && rate !== null) ? fmt.format(hours * rate) : '—';
     var net = (hours !== null && rate !== null && sub !== null) ? hours * rate - sub : null;
     $('out-net').textContent = net !== null ? fmt.format(net) : '—';
-    var payback = '—';
-    if (net !== null && install !== null) {
-      payback = net > 0 ? (Math.ceil((install / net) * 10) / 10).toString().replace('.', ',') + ' mois' : 'Pas encore rentable';
-    }
-    $('out-payback').textContent = payback;
   }
   var formRoi = document.getElementById('roi-form');
   if (formRoi) formRoi.addEventListener('submit', function (e) { e.preventDefault(); });
-  ['roi-hours', 'roi-rate', 'roi-sub', 'roi-install'].forEach(function (id) {
+  ['roi-hours', 'roi-rate', 'roi-sub'].forEach(function (id) {
     $(id).addEventListener('input', recalc);
   });
   recalc();
