@@ -406,27 +406,51 @@
     return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   }
 
-  // Champ « boîtes mail branchées » d'un devis (2 comprises, 1 pour le tri seul, supplément au-delà, sur mesure après 5).
+  // Champ « boîtes mail branchées » d'un devis (1 comprise, supplément au-delà, sur mesure après 5).
   function champBoites(valeur) {
     var lab = el('label', 'bloc-choix', 'Boîtes mail branchées ');
     var n = document.createElement('input');
     n.type = 'number'; n.min = '1'; n.max = '200'; n.step = '1';
-    n.value = String(valeur || 2);
+    n.value = String(valeur || 1);
     n.style.width = '5em';
     lab.appendChild(n);
-    return { label: lab, ecrire: function (v) { n.value = String(v); }, lire: function () {
+    return { label: lab, lire: function () {
       var v = Number(n.value);
       return Number.isInteger(v) && v >= 1 && v <= 200 ? v : null;
     } };
+  }
+
+  // Volume par mois : il multiplie le prix des outils et des blocs. Aucun choix par défaut, pour ne pas l'oublier.
+  // Seuils et coefficients sont dans la table privée « tarifs » (paliers_volume).
+  var paliers = null;
+  function champVolume(valeur) {
+    var lab = el('label', 'bloc-choix', 'Volume par mois ');
+    var s = document.createElement('select');
+    [['', 'À choisir'], ['petit', 'Petit'], ['moyen', 'Moyen'], ['gros', 'Gros (sur mesure)']].forEach(function (o) {
+      var opt = el('option', null, o[1]);
+      opt.value = o[0];
+      s.appendChild(opt);
+    });
+    s.value = valeur || '';
+    lab.appendChild(s);
+    if (!paliers) paliers = db.rpc('paliers_volume');
+    paliers.then(function (x) {
+      if (x.error || !x.data) { paliers = null; return; }
+      var v = x.data, n = function (k) { return Number(v[k]).toLocaleString('fr-FR'); };
+      s.options[1].textContent = 'Petit : jusqu’à ' + n('volume_petit_emails') + ' emails et ' + n('volume_petit_documents') + ' devis ou factures';
+      s.options[2].textContent = 'Moyen : jusqu’à ' + n('volume_moyen_emails') + ' emails et ' + n('volume_moyen_documents') + ' devis ou factures';
+      s.options[3].textContent = 'Gros : au-delà (sur mesure)';
+    });
+    return { label: lab, lire: function () { return s.value; } };
   }
 
   // Ce qui se vend : trois blocs complets ou un seul outil. Un outil est déjà compris dans son bloc,
   // donc cocher l'un décoche l'autre. Le prix est calculé par la base (calculer_devis).
   var FORMULE = [['Devis et relances', 'Relances de devis seules'], ['Emails et suivi', 'Tri des mails seul'], ['Facturation en brouillon', 'Relances d\'impayés seules']];
   var ANCIENS_BLOCS = { 'Emails et demandes': 'Emails et suivi', 'Suivi et dossiers clients': 'Emails et suivi' };
-  function choixFormule(valeurs, champ) {
+  function choixFormule(valeurs) {
     var actuels = (valeurs || []).map(function (v) { return ANCIENS_BLOCS[v] || v; });
-    var box = el('div'), cases = [], triSeul = actuels.join() === 'Tri des mails seul';
+    var box = el('div'), cases = [];
     [['Blocs complets', 0], ['Un seul outil', 1]].forEach(function (g) {
       box.appendChild(el('p', 'muted', g[0]));
       FORMULE.forEach(function (paire) {
@@ -434,11 +458,6 @@
         cb.type = 'checkbox'; cb.value = nom; cb.checked = actuels.indexOf(nom) !== -1;
         cb.addEventListener('change', function () {
           if (cb.checked) cases.forEach(function (x) { if (x.value === paire[1 - g[1]]) x.checked = false; });
-          // Le tri des mails seul se vend pour une boîte mail.
-          var seul = lire().join() === 'Tri des mails seul';
-          if (champ && seul) champ.ecrire(1);
-          else if (champ && triSeul && champ.lire() === 1) champ.ecrire(2);
-          triSeul = seul;
         });
         label.appendChild(cb);
         label.appendChild(document.createTextNode(' ' + nom));
@@ -453,7 +472,7 @@
   // Affiche le devis renvoyé par calculer_devis (texte seulement, jamais de HTML venu de la base).
   function afficherDevis(out, d) {
     if (d.sur_mesure) {
-      out.appendChild(el('p', null, d.boites + ' boîtes mail : devis sur mesure à établir à la main. Les montants ci-dessous sont un minimum.'));
+      out.appendChild(el('p', null, 'Devis sur mesure (' + (d.sur_mesure_motif || d.boites + ' boîtes mail') + ') : à établir à la main. Les montants ci-dessous sont un minimum.'));
     }
     var dl = el('dl');
     d.lignes.forEach(function (l) {
@@ -470,7 +489,11 @@
       dl.appendChild(el('dt', null, 'Boîtes mail branchées'));
       dl.appendChild(el('dd', null, d.boites_en_plus > 0
         ? d.boites + ', dont ' + d.boites_en_plus + ' en plus (' + eur(d.boites_abonnement) + ' par mois compris ci-dessus)'
-        : d.boites + ' (' + d.boites_incluses + ' comprises)'));
+        : d.boites + ' (comprise)'));
+    }
+    if (d.volume) {
+      dl.appendChild(el('dt', null, 'Volume'));
+      dl.appendChild(el('dd', null, (d.volume_texte || 'Gros volume, à fixer avec le client') + ' (coefficient ' + Number(d.coefficient).toLocaleString('fr-FR') + ' compris ci-dessus)'));
     }
     if (d.formule === 'engagement') {
       dl.appendChild(el('dt', null, 'Engagement ' + d.engagement_mois + ' mois'));
@@ -526,8 +549,9 @@
         box.appendChild(wrap);
       }
       // Ce que le client a acheté. Allumer ou éteindre se fait dans la section « Automatisations ».
-      var devisBoites = champBoites((cl.abonnement && cl.abonnement.boites) || 2);
-      var choix = choixFormule(cl.formule || cl.briques, devisBoites);
+      var devisBoites = champBoites(cl.abonnement && cl.abonnement.boites);
+      var devisVolume = champVolume(cl.abonnement && cl.abonnement.volume);
+      var choix = choixFormule(cl.formule || cl.briques);
       var blocsBox = el('div', 'onb-bloc');
       blocsBox.appendChild(el('p', 'muted', 'Ce que le client a acheté. Pour allumer ou éteindre, utilisez les interrupteurs de la section Automatisations.'));
       blocsBox.appendChild(choix.box);
@@ -548,7 +572,8 @@
 
       // Devis : calculé à partir du choix ci-dessus.
       var devisBox = el('div', 'onb-bloc');
-      devisBox.appendChild(el('p', 'muted', 'Devis à partir du choix ci-dessus : trois blocs au même prix ou un seul outil, installation comprise, 2 boîtes mail comprises (1 pour le tri seul, supplément au-delà, sur mesure après 5), premier mois à la commande, sans engagement (option 12 mois dont 1 offert affichée à part).'));
+      devisBox.appendChild(el('p', 'muted', 'Devis à partir du choix ci-dessus : prix par outil et prix par bloc, multipliés par le coefficient de volume, installation comprise, une boîte mail comprise (supplément au-delà, sur mesure après 5), premier mois à la commande, sans engagement (option 12 mois dont 1 offert affichée à part).'));
+      devisBox.appendChild(devisVolume.label);
       devisBox.appendChild(devisBoites.label);
       var devisBtn = el('button', 'btn btn-small', 'Calculer le devis');
       devisBtn.type = 'button';
@@ -557,15 +582,17 @@
         devisOut.textContent = '';
         var nbBoites = devisBoites.lire();
         if (!nbBoites) { devisOut.appendChild(el('p', 'muted', 'Indiquez un nombre de boîtes mail valide.')); return; }
-        db.rpc('calculer_devis', { p_briques: choix.lire(), p_client: c.id, p_boites: nbBoites }).then(function (x) {
+        var volume = devisVolume.lire();
+        if (!volume) { devisOut.appendChild(el('p', 'muted', 'Choisissez le volume par mois.')); return; }
+        db.rpc('calculer_devis', { p_briques: choix.lire(), p_client: c.id, p_engagement: false, p_boites: nbBoites, p_volume: volume }).then(function (x) {
           if (x.error || !x.data) { devisOut.appendChild(el('p', 'muted', 'Calcul impossible.')); return; }
           if (!x.data.ok) { devisOut.appendChild(el('p', 'muted', x.data.erreur || 'Calcul impossible.')); return; }
           afficherDevis(devisOut, x.data);
-          proposerAbonnement(nbBoites);
+          if (!x.data.sur_mesure) proposerAbonnement(nbBoites, volume);
         });
       });
       // Ce que paie le client : le chatbot de son espace s'appuie sur ce montant.
-      function proposerAbonnement(nbBoites) {
+      function proposerAbonnement(nbBoites, volume) {
         devisOut.appendChild(el('p', 'muted', 'Une fois le devis signé, enregistrez l’abonnement : le chatbot de l’espace client pourra répondre dessus. Calculé avec le choix enregistré.'));
         var labEng = el('label', 'bloc-choix');
         var engagement = document.createElement('input');
@@ -578,7 +605,7 @@
         msg.setAttribute('role', 'status');
         garder.addEventListener('click', function () {
           garder.disabled = true;
-          db.rpc('admin_enregistrer_abonnement', { p_client: c.id, p_boites: nbBoites, p_engagement: engagement.checked }).then(function (y) {
+          db.rpc('admin_enregistrer_abonnement', { p_client: c.id, p_boites: nbBoites, p_engagement: engagement.checked, p_volume: volume }).then(function (y) {
             garder.disabled = false;
             msg.textContent = !y.error && y.data && y.data.ok ? 'Abonnement enregistré.' : (y.data && y.data.erreur) || 'Échec de l’enregistrement.';
             if (!y.error && y.data && y.data.ok) loadJournal();
@@ -730,8 +757,10 @@
       lab.appendChild(document.createTextNode(' Le prospect choisit l’option engagement 12 mois (1 mois offert)'));
       dv.appendChild(lab);
       var boites = champBoites(p.devis && p.devis.boites);
-      var pris = choixFormule(p.blocs, boites);
+      var volume = champVolume(p.devis && p.devis.volume);
+      var pris = choixFormule(p.blocs);
       dv.appendChild(pris.box);
+      dv.appendChild(volume.label);
       dv.appendChild(boites.label);
       var bDv = el('button', 'btn btn-small', p.devis ? 'Recalculer le devis' : 'Préparer le devis');
       bDv.type = 'button';
@@ -740,8 +769,9 @@
         var nbBoites = boites.lire();
         if (!pris.lire().length) { msg.textContent = 'Cochez ce que le prospect prend : un bloc ou un outil.'; return; }
         if (!nbBoites) { msg.textContent = 'Indiquez un nombre de boîtes mail valide.'; return; }
+        if (!volume.lire()) { msg.textContent = 'Choisissez le volume par mois.'; return; }
         bDv.disabled = true;
-        db.rpc('preparer_devis_prospect', { p_prospect: p.id, p_engagement: cb.checked, p_boites: nbBoites, p_briques: pris.lire() }).then(function (x) {
+        db.rpc('preparer_devis_prospect', { p_prospect: p.id, p_engagement: cb.checked, p_boites: nbBoites, p_briques: pris.lire(), p_volume: volume.lire() }).then(function (x) {
           bDv.disabled = false;
           if (x.error || !x.data || !x.data.ok) { msg.textContent = (x.data && x.data.erreur) || 'Calcul impossible.'; return; }
           msg.textContent = 'Devis prêt. Relisez-le puis validez.';

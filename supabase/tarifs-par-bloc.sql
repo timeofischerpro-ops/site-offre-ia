@@ -1,7 +1,11 @@
 -- Tarifs par bloc et outils seuls (décisions du propriétaire du 24/12/2026).
 -- Trois blocs au même prix (« Emails et suivi » réunit les emails et le suivi des dossiers), ou un seul outil.
+-- Barème du 24/12 : (outils + blocs) x coefficient de volume (petit, moyen, gros), puis les adresses mail au-delà de celle comprise,
+-- sans coefficient. Un gros volume est sur mesure : le montant calculé est un minimum.
 -- Installation comprise, premier mois à la commande, sans engagement (option 12 mois dont 1 offert), aucune garantie de résultat.
--- Les montants ne sont PAS ici : table privée « tarifs » (formule_bloc, formule_outil, formule_tri, boite_sup_mensuel, boite_sup_installation).
+-- Les montants ne sont PAS ici : table privée « tarifs » (formule_bloc, formule_outil, formule_tri,
+-- boites_incluses, boite_sup_mensuel, boite_sup_installation), avec les coefficients (coef_volume_petit, _moyen, _gros) et les seuils
+-- (volume_petit_emails, volume_petit_documents, volume_moyen_emails, volume_moyen_documents). Pour changer le barème, modifier ces lignes suffit.
 -- À lancer après les autres fichiers SQL : version en vigueur des fonctions ci-dessous.
 
 -- Ce que le client achète (« formule »), à côté des 4 familles d'automatisations activées (« briques », noms inchangés).
@@ -28,7 +32,22 @@ $$;
 revoke execute on function public.formule_normaliser(text[]), public.formule_briques(text[]) from public, anon;
 grant execute on function public.formule_normaliser(text[]), public.formule_briques(text[]) to authenticated, service_role;
 
-CREATE OR REPLACE FUNCTION public.calculer_devis(p_briques text[], p_client uuid, p_engagement boolean DEFAULT false, p_boites integer DEFAULT NULL::integer)
+create or replace function public.nombre_fr(n integer) returns text
+language sql immutable set search_path to '' as $$ select replace(to_char(n, 'FM999,999,990'), ',', ' ') $$;
+revoke execute on function public.nombre_fr(integer) from public, anon;
+grant execute on function public.nombre_fr(integer) to authenticated, service_role;
+
+-- Seuils de volume, affichés dans la vue admin.
+create or replace function public.paliers_volume() returns json
+language plpgsql stable security definer set search_path to '' as $$
+begin
+  if coalesce(auth.role(), '') <> 'service_role' and not public.est_admin() then return null; end if;
+  return (select json_object_agg(code, valeur) from public.tarifs where code like 'volume\_%');
+end $$;
+revoke execute on function public.paliers_volume() from public, anon;
+grant execute on function public.paliers_volume() to authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public.calculer_devis(p_briques text[], p_client uuid, p_engagement boolean, p_boites integer, p_volume text)
  RETURNS json
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -55,12 +74,23 @@ declare
   duree int;
   offerts int;
   i int;
+  volume text := coalesce(p_volume, 'petit');
+  coef numeric;
+  sup_volume numeric;
+  vol_mails int;
+  vol_docs int;
+  vol_texte text;
   c_nom text; c_adresse text; c_siren text;
   client_json json := null;
 begin
   if coalesce(auth.role(), '') <> 'service_role' and not public.est_admin() then
     return json_build_object('ok', false, 'erreur', 'Accès refusé.');
   end if;
+
+  if volume not in ('petit', 'moyen', 'gros') then
+    return json_build_object('ok', false, 'erreur', 'Volume inconnu : petit, moyen ou gros.');
+  end if;
+  select valeur into coef from public.tarifs where code = 'coef_volume_' || volume;
 
   for i in 1..6 loop
     if noms[i] = any(demande) then
@@ -78,6 +108,14 @@ begin
     return json_build_object('ok', false, 'erreur', 'Aucun bloc choisi.');
   end if;
 
+  -- Coefficient de volume, sur une ligne à part : les blocs gardent le même prix. Total arrondi à l'euro.
+  sup_volume := round(abo_blocs * coef) - abo_blocs;
+  if sup_volume > 0 then
+    lignes := lignes || json_build_object('libelle',
+      case when volume = 'moyen' then 'Volume moyen' else 'Gros volume' end || ' (× ' || replace(trim_scale(coef)::text, '.', ',') || ')', 'montant', sup_volume);
+  end if;
+  abo_blocs := abo_blocs + sup_volume;
+
   select valeur into duree from public.tarifs where code = 'engagement_mois';
   select valeur into offerts from public.tarifs where code = 'mois_offerts';
   select valeur into incluses from public.tarifs where code = 'boites_incluses';
@@ -85,12 +123,17 @@ begin
   select valeur into sup_mois from public.tarifs where code = 'boite_sup_mensuel';
   select valeur into sup_inst from public.tarifs where code = 'boite_sup_installation';
 
-  -- Le tri des mails seul se vend pour une boîte mail.
-  if choisies = array['Tri des mails seul'] then
-    if p_boites > 1 then
-      return json_build_object('ok', false, 'erreur', 'Le tri des mails seul est prévu pour une boîte mail. Mettez 1, ou proposez le bloc « Emails et suivi ».');
+  -- Volume compris par mois : écrit dans le devis. Un gros volume se fixe avec le client.
+  if volume <> 'gros' then
+    select valeur into vol_mails from public.tarifs where code = 'volume_' || volume || '_emails';
+    select valeur into vol_docs from public.tarifs where code = 'volume_' || volume || '_documents';
+    if vol_mails is null or vol_docs is null then
+      return json_build_object('ok', false, 'erreur', 'Grille de tarifs incomplète.');
     end if;
-    incluses := 1;
+    vol_texte := 'Jusqu''à ' || case
+      when choisies = array['Tri des mails seul'] then public.nombre_fr(vol_mails) || ' emails reçus'
+      when choisies <@ noms[4:6] and not 'Tri des mails seul' = any (choisies) then public.nombre_fr(vol_docs) || ' devis ou factures'
+      else public.nombre_fr(vol_mails) || ' emails reçus et ' || public.nombre_fr(vol_docs) || ' devis ou factures' end || ' par mois';
   end if;
 
   boites := coalesce(p_boites, incluses);
@@ -130,7 +173,11 @@ begin
     'boites_incluses', incluses,
     'boites_en_plus', en_plus,
     'boites_abonnement', en_plus * sup_mois,
-    'sur_mesure', boites > max_grille,
+    'volume', volume,
+    'volume_texte', vol_texte,
+    'coefficient', coef,
+    'sur_mesure', boites > max_grille or volume = 'gros',
+    'sur_mesure_motif', nullif(concat_ws(' et ', case when volume = 'gros' then 'gros volume' end, case when boites > max_grille then boites || ' boîtes mail' end), ''),
     'formule', case when p_engagement then 'engagement' else 'sans_engagement' end,
     'engagement_mois', case when p_engagement then duree else 0 end,
     'mois_offerts', case when p_engagement then offerts else 0 end,
@@ -145,8 +192,7 @@ begin
   );
 end $function$;
 
-drop function if exists public.preparer_devis_prospect(uuid, boolean, integer);
-CREATE OR REPLACE FUNCTION public.preparer_devis_prospect(p_prospect uuid, p_engagement boolean DEFAULT false, p_boites integer DEFAULT NULL::integer, p_briques text[] DEFAULT NULL::text[])
+CREATE OR REPLACE FUNCTION public.preparer_devis_prospect(p_prospect uuid, p_engagement boolean, p_boites integer, p_briques text[], p_volume text)
  RETURNS json
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -171,14 +217,14 @@ begin
 
   -- Ce que le prospect prend, choisi par le propriétaire après l'appel.
   if cardinality(p_briques) > 0 then v_blocs := public.formule_normaliser(p_briques); end if;
-  v_devis := public.calculer_devis(v_blocs, null, coalesce(p_engagement, false), p_boites);
+  v_devis := public.calculer_devis(v_blocs, null, coalesce(p_engagement, false), p_boites, p_volume);
   if (v_devis->>'ok')::boolean is not true then
     return v_devis;
   end if;
   if (v_devis->>'sur_mesure')::boolean then
     return json_build_object('ok', false, 'erreur',
-      (v_devis->>'boites') || ' boîtes mail : devis sur mesure à établir à la main. Minimum : '
-      || public.montant_fr((v_devis->>'installation_nette')::numeric) || ' de branchement et '
+      upper(left(v_devis->>'sur_mesure_motif', 1)) || substr(v_devis->>'sur_mesure_motif', 2) || ' : devis sur mesure à établir à la main. Minimum : '
+      || case when (v_devis->>'installation_nette')::numeric > 0 then public.montant_fr((v_devis->>'installation_nette')::numeric) || ' de branchement et ' else '' end
       || public.montant_fr((v_devis->>'maintenance_mensuelle')::numeric) || ' par mois.');
   end if;
 
@@ -194,8 +240,18 @@ begin
 
   return v_devis;
 end $function$;
-revoke execute on function public.preparer_devis_prospect(uuid, boolean, integer, text[]) from public, anon;
-grant execute on function public.preparer_devis_prospect(uuid, boolean, integer, text[]) to authenticated, service_role;
+revoke execute on function public.preparer_devis_prospect(uuid, boolean, integer, text[], text) from public, anon;
+grant execute on function public.preparer_devis_prospect(uuid, boolean, integer, text[], text) to authenticated, service_role;
+
+-- Anciens appels sans volume : petit volume.
+create or replace function public.calculer_devis(p_briques text[], p_client uuid, p_engagement boolean default false, p_boites integer default null)
+returns json language sql security definer set search_path to '' as $$
+  select public.calculer_devis(p_briques, p_client, p_engagement, p_boites, 'petit') $$;
+create or replace function public.preparer_devis_prospect(p_prospect uuid, p_engagement boolean default false, p_boites integer default null, p_briques text[] default null)
+returns json language sql security definer set search_path to '' as $$
+  select public.preparer_devis_prospect(p_prospect, p_engagement, p_boites, p_briques, 'petit') $$;
+revoke execute on function public.calculer_devis(text[], uuid, boolean, integer), public.preparer_devis_prospect(uuid, boolean, integer, text[]) from public, anon;
+grant execute on function public.calculer_devis(text[], uuid, boolean, integer), public.preparer_devis_prospect(uuid, boolean, integer, text[]) to authenticated, service_role;
 
 -- aligner_blocs : voir supabase/interrupteurs-automatisations.sql (mêmes droits, même version de cette fonction).
 CREATE OR REPLACE FUNCTION public.admin_definir_briques(p_client uuid, p_briques text[])
@@ -222,7 +278,7 @@ begin
   return json_build_object('ok', true, 'briques', choisies, 'formule', v_formule);
 end $function$;
 
-CREATE OR REPLACE FUNCTION public.admin_enregistrer_abonnement(p_client uuid, p_boites integer, p_engagement boolean)
+CREATE OR REPLACE FUNCTION public.admin_enregistrer_abonnement(p_client uuid, p_boites integer, p_engagement boolean, p_volume text)
  RETURNS json
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -236,7 +292,7 @@ begin
   if coalesce(cardinality(v_briques), 0) = 0 then
     return json_build_object('ok', false, 'erreur', 'Enregistrez d''abord les blocs du client.');
   end if;
-  d := public.calculer_devis(v_briques, null, coalesce(p_engagement, false), p_boites);
+  d := public.calculer_devis(v_briques, null, coalesce(p_engagement, false), p_boites, p_volume);
   if (d->>'ok')::boolean is not true then return d; end if;
   if (d->>'sur_mesure')::boolean then
     return json_build_object('ok', false, 'erreur', 'Devis sur mesure : le montant réel n''est pas calculable ici.');
@@ -245,6 +301,13 @@ begin
   perform public.journaliser('Abonnement', p_client, 'Enregistré : ' || array_to_string(v_briques, ', ') || ', ' || public.montant_fr((d->>'maintenance_mensuelle')::numeric) || ' par mois');
   return json_build_object('ok', true);
 end $function$;
+create or replace function public.admin_enregistrer_abonnement(p_client uuid, p_boites integer, p_engagement boolean)
+returns json language sql security definer set search_path to '' as $$
+  select public.admin_enregistrer_abonnement(p_client, p_boites, p_engagement, 'petit') $$;
+revoke execute on function public.admin_enregistrer_abonnement(uuid, integer, boolean) from public, anon;
+grant execute on function public.admin_enregistrer_abonnement(uuid, integer, boolean) to authenticated, service_role;
+revoke execute on function public.calculer_devis(text[], uuid, boolean, integer, text), public.admin_enregistrer_abonnement(uuid, integer, boolean, text) from public, anon;
+grant execute on function public.calculer_devis(text[], uuid, boolean, integer, text), public.admin_enregistrer_abonnement(uuid, integer, boolean, text) to authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.devis_prospect_mail(p_prospect uuid)
  RETURNS json
@@ -310,6 +373,7 @@ begin
     || lignes || '</table>'
     || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:8px"><tr>'
     || '<td bgcolor="#0a7d57" style="background-color:#0a7d57;padding:10px 14px;color:#ffffff;font-size:12pt"><strong>Abonnement mensuel</strong><br><span style="font-size:9pt">Installation, suivi, maintenance, point du matin et rapport hebdomadaire compris<br>'
+    || coalesce(public.esc_html(d->>'volume_texte') || '<br>', '')
     || case when (d->>'boites')::int = 1 then 'Une boîte mail branchée'
             when (d->>'boites_en_plus')::int > 0 then (d->>'boites') || ' boîtes mail branchées'
             else 'Jusqu''à ' || (d->>'boites_incluses') || ' boîtes mail branchées' end || '</span></td>'
@@ -361,5 +425,9 @@ begin
       = public.formule_normaliser(array(select jsonb_array_elements_text(d->'briques')))$x$);
   d := replace(d, $x$json_build_object('blocs', to_json(c.briques), 'montant'$x$,
     $x$json_build_object('blocs', to_json(public.formule_normaliser(coalesce(c.formule, c.briques))), 'montant'$x$);
+  if position('volume_compris' in d) = 0 then
+    d := replace(d, $x$'boites_mail_comprises_dans_le_devis', d->'boites',$x$,
+      $x$'boites_mail_comprises_dans_le_devis', d->'boites', 'volume_compris', d->'volume_texte',$x$);
+  end if;
   execute d;
 end $mig$;
