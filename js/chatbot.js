@@ -12,7 +12,7 @@
 
   var ACCUEIL = CLIENT
     ? 'Bonjour. Je réponds à vos questions sur votre espace : abonnement, devis, factures, dossiers, automatisations.'
-    : 'Bonjour. Je réponds à vos questions sur les automatisations, le déroulement et les garanties.';
+    : 'Bonjour. Je réponds à vos questions sur les automatisations, le déroulement et les conditions.';
   var EXEMPLES = CLIENT
     ? ['Quel est mon abonnement ?', 'Quelles factures sont en retard ?', 'Qu\'est-ce qui est en service chez moi ?']
     : ['Que pouvez-vous automatiser chez moi ?', 'Comment ça se passe au départ ?', 'Est-ce que des mails partent sans mon accord ?'];
