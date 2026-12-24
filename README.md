@@ -9,8 +9,8 @@ Aucun tarif n'est affiché sur le site : tous les montants viennent des devis.
 ## Pages
 
 ```
-index.html                 Accueil : démonstration, blocs, configurateur, comprendre le prix, méthode,
-                           garde-fous (dont la garantie du bloc Devis et relances), FAQ, formulaire de demande
+index.html                 Accueil : démonstration, ce qui est vendu, comprendre le prix, méthode,
+                           garde-fous, FAQ, formulaire de demande
 espace-client.html         Espace client : connexion, invitation, mot de passe oublié, questionnaire de démarrage,
                            tableau de bord, onglets devis, facture, devis signé, rendez-vous, dossier, compte rendu
                            et fiche de paie, envoi automatique, « Mes données » (export, demande de sortie)

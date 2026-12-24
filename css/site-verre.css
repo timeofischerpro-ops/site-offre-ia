@@ -97,7 +97,6 @@ html:has(body.sv) { scroll-padding-top: 98px; }
 .sv .site-header.site-header.site-header.site-header .btn-primary,
 .sv .hero .hero-inner .btn-primary,
 .sv .video-offre .btn-primary,
-.sv .recap .btn-primary,
 .sv .error-page .btn-primary,
 .sv .btn-ghost-dark {
   border-color: rgba(255, 255, 255, .95);
@@ -108,7 +107,6 @@ html:has(body.sv) { scroll-padding-top: 98px; }
 .sv .site-header.site-header.site-header.site-header .btn-primary:hover,
 .sv .hero .hero-inner .btn-primary:hover,
 .sv .video-offre .btn-primary:hover,
-.sv .recap .btn-primary:hover,
 .sv .error-page .btn-primary:hover,
 .sv .btn-ghost-dark:hover { background: #fff; }
 
@@ -261,27 +259,15 @@ html:has(body.sv) { scroll-padding-top: 98px; }
 .sv .gain-result::before { display: none; }
 .sv .gain-detail i { background: linear-gradient(90deg, #1593c6, #5fd0f2); }
 
-/* Composez votre offre */
-.sv .service:hover { transform: translateY(-4px); }
-.sv .service-more, .sv .req { color: var(--green-dark); }
-.sv .service-icon, .sv .service--custom .service-icon { border-color: rgba(255, 255, 255, .9); background: rgba(255, 255, 255, .65); }
-.sv .service--custom .service-icon svg { stroke: var(--ink-soft); }
-.sv .service--custom .service-desc, .sv .service--custom .service-price { color: var(--ink-soft); }
-.sv .service--custom .service-box { border-color: var(--line-strong); background: #fff; }
-.sv .service.is-selected { box-shadow: 0 0 0 3px #5fd0f2, 0 22px 50px -26px rgba(2, 20, 30, .6); }
-.sv .service.is-selected .service-box { border-color: var(--green); background: var(--green); }
-.sv .service.is-selected .service-icon { background: #cdeefa; }
-.sv .service.is-selected .service-icon svg { stroke: var(--green-dark); }
-.sv .recap {
-  border: 1px solid var(--sv-line);
-  background: radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, .12), transparent 50%), rgba(8, 32, 46, .72);
-  box-shadow: 0 20px 50px -22px rgba(2, 20, 30, .65), inset 0 1px 1px rgba(255, 255, 255, .28);
-}
-.sv .recap::before { display: none; }
-.sv .recap h3 { color: #fff; }
-.sv .recap-list li { border-bottom-color: var(--sv-line); color: #fff; }
-.sv .recap-list li.empty, .sv .recap-count, .sv .recap-total, .sv .recap .fine, .sv .recap-offer { color: var(--sv-white-2); }
-.sv .recap-list li::before { background: #5fd0f2; box-shadow: 0 0 8px #5fd0f2; }
+/* Ce que je mets en place */
+.sv .req { color: var(--green-dark); }
+.sv .offre-titre { color: #fff; }
+.sv .service-icon { border-color: rgba(255, 255, 255, .9); background: rgba(255, 255, 255, .65); }
+.sv .service-list li { border-top-color: rgba(14, 27, 38, .12); }
+.sv .outils-seuls li { border-color: var(--sv-line); background: rgba(255, 255, 255, .08); color: var(--sv-white-2); }
+.sv .outils-seuls strong { color: #fff; }
+.sv .offre-suite p { color: var(--sv-white-2); }
+.sv .offre-suite strong { color: #fff; }
 
 /* Tarifs */
 .sv .price-terms { padding: 4px 24px; }

@@ -250,105 +250,6 @@
   });
 
   /* ------------------------------------------------------------------
-     Configurateur d'offre : blocs sélectionnés, chiffrage sur devis
-     ------------------------------------------------------------------ */
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.service'));
-
-  // Téléphone : texte des blocs replié, bouton « Lire la suite » (sans cocher le bloc)
-  cards.forEach(function (card) {
-    var desc = card.querySelector('.service-desc');
-    if (!desc) return;
-    var more = document.createElement('button');
-    more.type = 'button';
-    more.className = 'service-more';
-    more.textContent = 'Lire la suite';
-    more.setAttribute('aria-expanded', 'false');
-    more.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      var open = card.classList.toggle('is-open');
-      more.textContent = open ? 'Réduire' : 'Lire la suite';
-      more.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    desc.insertAdjacentElement('afterend', more);
-  });
-  var recapList = document.getElementById('recap-list');
-  var recapTotal = document.getElementById('recap-total');
-  var recapCount = document.getElementById('recap-count');
-  var formSelection = document.getElementById('form-selection');
-  var offerField = document.getElementById('offre-field');
-  var recapOffer = document.getElementById('recap-offer');
-  var NB = '\u00a0';
-
-  function getSelection() {
-    return cards.filter(function (card) {
-      return card.querySelector('.service-check').checked;
-    }).map(function (card) {
-      return card.querySelector('.service-title').textContent.trim();
-    });
-  }
-
-  function updateOffer(animate) {
-    if (!recapList) return;
-    var items = getSelection();
-
-    cards.forEach(function (card) {
-      card.classList.toggle('is-selected', card.querySelector('.service-check').checked);
-    });
-
-    recapList.textContent = '';
-    if (!items.length) {
-      var empty = document.createElement('li');
-      empty.className = 'empty';
-      empty.textContent = "Aucun bloc pour l'instant. Cochez ceux qui vous intéressent.";
-      recapList.appendChild(empty);
-    } else {
-      items.forEach(function (title) {
-        var li = document.createElement('li');
-        li.textContent = title;
-        recapList.appendChild(li);
-      });
-    }
-
-    recapTotal.textContent = 'Sur devis';
-    recapCount.textContent = items.length + (items.length > 1 ? ' blocs' : ' bloc');
-    if (animate && !reduceMotion) {
-      recapCount.classList.remove('is-bump');
-      void recapCount.offsetWidth;
-      recapCount.classList.add('is-bump');
-    }
-
-    /* Offre commerciale : 10 % sur l'installation si les 4 blocs sont pris */
-    var blocs = items.filter(function (t) { return t !== 'Offre sur mesure'; }).length;
-    var fullOffer = blocs === 4;
-    if (recapOffer) {
-      if (fullOffer) {
-        recapOffer.textContent = 'Offre commerciale appliquée' + NB + ': 10' + NB + "% de remise sur l'installation.";
-      } else if (blocs > 0) {
-        var reste = 4 - blocs;
-        recapOffer.textContent = 'Avec les 4 blocs' + NB + ': 10' + NB + "% de remise sur l'installation (encore " + reste + (reste > 1 ? ' blocs' : ' bloc') + ').';
-      }
-      recapOffer.hidden = blocs === 0;
-      recapOffer.classList.toggle('is-on', fullOffer);
-    }
-
-    var summary = items.join(' ; ');
-    if (items.length) {
-      summary += fullOffer ? ' — Offre 4 blocs' + NB + ': 10' + NB + "% de remise sur l'installation" : ' — Chiffrage sur devis';
-      formSelection.textContent = summary;
-    } else {
-      formSelection.textContent = 'Aucun. Vous pouvez aussi décrire votre besoin ci-dessus.';
-    }
-    offerField.value = summary;
-  }
-
-  cards.forEach(function (card) {
-    card.querySelector('.service-check').addEventListener('change', function () {
-      updateOffer(true);
-    });
-  });
-
-  /* ------------------------------------------------------------------
      Animations déclenchées à l'arrivée à l'écran : tampon du devis,
      vignettes du bento (en pause hors de l'écran).
      ------------------------------------------------------------------ */
@@ -386,9 +287,9 @@
     var NBSP = '\u00a0';
     var champs = [
       { id: 'g-devis', out: 'o-devis', nom: 'Devis et relances', court: 'devis/semaine' },
-      { id: 'g-mails', out: 'o-mails', nom: 'Emails et demandes', court: 'emails/jour' },
+      { id: 'g-mails', out: 'o-mails', nom: 'Emails et suivi', court: 'emails/jour' },
       { id: 'g-factures', out: 'o-factures', nom: 'Facturation en brouillon', court: 'factures/mois' },
-      { id: 'g-rdv', out: 'o-rdv', nom: 'Suivi et dossiers clients', court: 'rendez-vous/semaine' }
+      { id: 'g-rdv', out: 'o-rdv', nom: 'Emails et suivi', court: 'rendez-vous/semaine' }
     ].map(function (c) {
       c.input = document.getElementById(c.id);
       c.output = document.getElementById(c.out);
@@ -430,7 +331,12 @@
         var min = minutesParMois(c);
         total += min;
         return { nom: c.nom, heures: min / 60 };
-      });
+      }).reduce(function (liste, b) {
+        // Emails et rendez-vous sont dans le même bloc : une seule ligne.
+        var deja = liste.filter(function (x) { return x.nom === b.nom; })[0];
+        if (deja) deja.heures += b.heures; else liste.push(b);
+        return liste;
+      }, []);
 
       var heures = total / 60;
       var valeurHeure = nombre(taux ? taux.value : 0, 300);
@@ -596,7 +502,6 @@
       volume_devis: data.volume || '',
       delai: data.delai,
       premier_echange: data.contact_prefere || '',
-      offre: data.offre || '',
       estimation_gain: data.estimation_gain || '',
       canal: 'Site web',
       statut: 'Nouveau',
@@ -647,7 +552,6 @@
     // Champ piège : un robot l'a rempli, on simule un envoi réussi.
     if (data.website) {
       form.reset();
-      updateOffer(false);
       setStatus('Merci, votre demande est bien reçue. Je vous réponds sous 24 h ouvrées.', 'success');
       return;
     }
@@ -704,8 +608,6 @@
     function terminer(message) {
       form.reset();
       loadSlots();
-      cards.forEach(function (card) { card.querySelector('.service-check').checked = false; });
-      updateOffer(false);
       setStatus(message, 'success');
     }
 
@@ -724,5 +626,4 @@
     }
   });
 
-  updateOffer(false);
 })();
