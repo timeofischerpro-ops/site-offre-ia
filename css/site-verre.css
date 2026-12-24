@@ -263,6 +263,8 @@ html:has(body.sv) { scroll-padding-top: 98px; }
 .sv .req { color: var(--green-dark); }
 .sv .offre-titre { color: #fff; }
 .sv .service-icon { border-color: rgba(255, 255, 255, .9); background: rgba(255, 255, 255, .65); }
+/* Fourchette de prix : la seule mention d'un montant sur le site */
+.sv .fourchette { margin: 10px 0 20px; font-size: .92rem; line-height: 1.5; color: #cfe3ec; }
 /* Blocs : quatre points de même longueur, le reste dans « Voir le détail » */
 .sv .bricks { align-items: stretch; margin-bottom: 16px; }
 @media (min-width: 721px) { /* bloc ouvert : toute la largeur, en tête, avec son détail en colonnes */
