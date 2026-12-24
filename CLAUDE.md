@@ -40,7 +40,7 @@ Le propriétaire garde une copie du site sur son Mac : `Documents/Claude/Projet 
 | `css/admin.css` | `Mise en forme (css)/Mise en forme de la vue admin.css` |
 | `css/espace-client.css` | `Mise en forme (css)/Mise en forme de l'espace client.css` |
 | `fonts/caveat-600.woff2`, `fonts/funnel-display.woff2`, `fonts/funnel-sans.woff2`, `fonts/OFL.txt`, `fonts/OFL-caveat.txt` | `Polices/` (même nom) |
-| `img/*` | `Images du site/` (même nom ; ne pas renommer `mise-en-service.gif` ; inclut les icônes `appli-*.png`) |
+| `img/*` | `Images du site/` (même nom ; ne pas renommer `mise-en-service.gif` ; inclut les icônes `appli-*.png` ; `img/petit/` : versions téléphone des images 3D, à refaire en même temps que les grandes) |
 | `videos/offre-marc-et-claude.mp4`, `videos/offre-marc-et-claude.vtt` | `Vidéos du site/` (même nom ; vidéo « L'offre en 2 minutes » de l'accueil et ses sous-titres) |
 | `documents/conditions-generales-de-prestation.pdf` | `Documents PDF (CGV)/conditions-generales-de-prestation.pdf` |
 | `css/liquid-glass.css` | `Mise en forme (css)/Mise en forme liquid glass (espace client et admin).css` |

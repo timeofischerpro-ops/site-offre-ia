@@ -50,6 +50,8 @@
   var devisZone = document.getElementById('devis');
   var ctaShown = false;
   function onScrollCta() {
+    /* Téléphone : le bouton du chatbot attend la fin de l'accueil pour ne rien recouvrir (css/site-verre.css). */
+    if (heroZone) document.body.classList.toggle('en-haut', heroZone.getBoundingClientRect().bottom > window.innerHeight * 0.75);
     if (!mobileCta || !heroZone || !devisZone) return;
     var show = heroZone.getBoundingClientRect().bottom < 0 &&
       devisZone.getBoundingClientRect().top > window.innerHeight * 0.85 &&
@@ -116,80 +118,7 @@
   }
 
   /* ------------------------------------------------------------------
-     Console de démonstration : les tâches se font seules, la dernière
-     attend la validation du visiteur.
-     ------------------------------------------------------------------ */
-  var consoleEl = document.getElementById('console');
-  if (consoleEl) {
-    var steps = Array.prototype.slice.call(consoleEl.querySelectorAll('.j-item'));
-    var waitItem = consoleEl.querySelector('.j-item--wait');
-    var waitText = consoleEl.querySelector('.j-wait-text');
-    var approve = document.getElementById('approve');
-    var validateBtns = Array.prototype.slice.call(consoleEl.querySelectorAll('.j-validate'));
-    var timers = [];
-
-    var later = function (fn, ms) {
-      timers.push(window.setTimeout(fn, ms));
-    };
-
-    var setWaiting = function () {
-      waitItem.classList.remove('is-running');
-      waitItem.classList.add('is-waiting');
-      approve.classList.add('is-waiting');
-    };
-
-    var resetConsole = function () {
-      timers.forEach(window.clearTimeout);
-      timers = [];
-      steps.forEach(function (item) {
-        item.classList.remove('is-running', 'is-done', 'is-waiting');
-        item.classList.add('is-hidden');
-      });
-      approve.classList.remove('is-waiting', 'is-approved');
-      waitText.textContent = 'Attend votre validation';
-    };
-
-    var play = function () {
-      resetConsole();
-      var t = 400;
-      steps.forEach(function (item) {
-        later(function () {
-          item.classList.remove('is-hidden');
-          item.classList.add('is-running');
-        }, t);
-        later(item === waitItem ? setWaiting : function () {
-          item.classList.remove('is-running');
-          item.classList.add('is-done');
-        }, t + 1000);
-        t += 1300;
-      });
-    };
-
-    validateBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        if (!waitItem.classList.contains('is-waiting')) return;
-        waitItem.classList.remove('is-waiting');
-        waitItem.classList.add('is-done');
-        approve.classList.remove('is-waiting');
-        approve.classList.add('is-approved');
-        waitText.textContent = 'Validée par vous, saisie enregistrée';
-        if (!reduceMotion) later(play, 6000);
-      });
-    });
-
-    if (reduceMotion) {
-      steps.forEach(function (item) {
-        if (item !== waitItem) item.classList.add('is-done');
-      });
-      setWaiting();
-    } else {
-      steps.forEach(function (item) { item.classList.add('is-hidden'); });
-      later(play, 900);
-    }
-  }
-
-  /* ------------------------------------------------------------------
-     Défilement : la console se redresse, la méthode se remplit.
+     Défilement : la méthode se remplit.
      ------------------------------------------------------------------ */
   var stepsList = document.getElementById('steps');
   var stepItems = stepsList ? Array.prototype.slice.call(stepsList.querySelectorAll('.step')) : [];
@@ -202,12 +131,6 @@
   function onFrame() {
     ticking = false;
     var vh = window.innerHeight;
-
-    if (consoleEl && !reduceMotion) {
-      var p = clamp(window.scrollY / (vh * 0.55), 0, 1);
-      consoleEl.style.setProperty('--tilt', (16 * (1 - p)).toFixed(2) + 'deg');
-      consoleEl.style.setProperty('--sc', (0.93 + 0.07 * p).toFixed(3));
-    }
 
     if (stepsList) {
       var rect = stepsList.getBoundingClientRect();
