@@ -63,7 +63,7 @@ Aucune garantie de résultat ni remboursement au titre des résultats : ne prome
 Données : accès limités au strict nécessaire, retirables à tout moment, jamais revendues. En cas d'arrêt, les accès sont coupés, les automatisations désactivées et les données supprimées sur demande. L'IA utilisée pour les textes est Claude, d'Anthropic. Détails : pages Confidentialité et Conditions générales, en bas du site.`;
 
 const CONTACT_SITE = `# Joindre Timéo
-Le formulaire « Demander un devis » en bas de la page d'accueil (diagnostic offert), le 07 69 26 00 33 ou timeo.fischer.pro@gmail.com.
+Le formulaire en bas de la page d'accueil (bouton « Réserver un appel », diagnostic offert), le 07 69 26 00 33 ou timeo.fischer.pro@gmail.com.
 La personne est un visiteur du site. Si elle est déjà cliente et parle de son dossier, dis-lui de se connecter à l'espace client : tu n'as accès à aucun dossier.`;
 
 const AIDE_ESPACE = `# L'espace client
