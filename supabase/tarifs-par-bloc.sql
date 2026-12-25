@@ -206,7 +206,7 @@ begin
       'libelle', en_plus || case when en_plus > 1 then ' boîtes mail en plus' else ' boîte mail en plus' end,
       'montant', en_plus * sup_mois);
   end if;
-  -- Installation comprise ; seules les boîtes mail en plus ont des frais de branchement, une fois.
+  -- Installation comprise, boîtes en plus aussi : la ligne boite_sup_installation vaut 0 depuis le 25/12/2026.
   inst := en_plus * sup_inst;
   maint := abo_blocs + en_plus * sup_mois;
   if maint is null or inst is null then
@@ -246,7 +246,7 @@ begin
     'total_engagement', case when p_engagement then inst + maint * (duree - offerts) else null end,
     'option_engagement', json_build_object('mois', duree, 'mois_offerts', offerts,
       'mois_factures', duree - offerts, 'total', inst + maint * (duree - offerts)),
-    -- Premier mois et branchement des boîtes en plus à la commande, puis chaque mois.
+    -- Premier mois à la commande, puis chaque mois.
     'paiement', json_build_object('a_la_commande', maint + inst, 'par_mois', maint),
     'point_du_matin', 'Inclus dans l''abonnement',
     'client', client_json
@@ -476,7 +476,7 @@ language sql stable security definer set search_path to '' as $$
     and (formule is null or formule && array['Facturation en brouillon', 'Fiches de paie']));
 $$;
 
--- Chatbot de l'espace client : installation comprise (sauf boîtes en plus), et comparaison sur ce qui est vendu.
+-- Chatbot de l'espace client : installation comprise, et comparaison sur ce qui est vendu.
 do $mig$
 declare d text := pg_get_functiondef('public.mon_contexte_chatbot()'::regprocedure);
 begin
