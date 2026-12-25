@@ -52,7 +52,7 @@ supabase/schema.sql                    Premières tables et règles de lecture (
 supabase/automatisations-make.sql      Premières fonctions appelées par Make (historique)
 supabase/devis-prospects.sql           Devis des prospects après l'appel 1
 supabase/bilan-et-standard.sql         Bilan mensuel chiffré et standard téléphonique (appels manqués)
-supabase/rappels-entretien.sql         Rappels d'entretien annuel et d'échéances de contrats (bloc Suivi)
+supabase/rappels-entretien.sql         Rappels d'entretien annuel et d'échéances de contrats (bloc Emails et suivi)
 supabase/tresorerie-candidatures-marches-avis.sql  Trésorerie à 30 jours, réponse aux candidatures, veille BOAMP, réponse aux avis Google
 supabase/alerte-mauvais-payeurs.sql    Alerte « mauvais payeurs » à l'artisan (bloc Facturation)
 supabase/formulaire-devis.sql          Onglet « Devis » de l'espace client
@@ -78,7 +78,7 @@ Les adresses de webhook et l'adresse d'administration sont dans la table privée
 
 Modèles « [Modèle] … », tous inactifs tant qu'il n'y a pas de vrai client : tri des mails, devis et relances, factures, dossiers clients, rendez-vous, point du matin, rapport hebdomadaire, bilan mensuel chiffré (le 1er du mois), standard téléphonique, veille des marchés publics (BOAMP, le lundi), rappels d'entretien et de contrats, alerte sur les clients qui paient souvent en retard (le lundi, à l'artisan seul) et brouillon de réponse aux avis Google. Le point du matin inclut la trésorerie à 30 jours et les candidatures reçues (accusé de réception automatique, jamais d'entretien fixé sans le client).
 
-Standard téléphonique (inclus dans le bloc « Emails et demandes », téléphone Android uniquement) : après un appel manqué, l'appli MacroDroid envoie depuis le numéro de l'artisan le SMS « Désolé, je ne suis pas disponible. Quelle est votre demande ? ». L'appelant répond par SMS, Claude classe la demande (urgent, devis, à rappeler) et l'artisan reçoit une alerte par mail. Le formulaire Google `apps-script/standard-telephonique.gs` est facultatif.
+Standard téléphonique (inclus dans le bloc « Emails et suivi », téléphone Android uniquement) : après un appel manqué, l'appli MacroDroid envoie depuis le numéro de l'artisan le SMS « Désolé, je ne suis pas disponible. Quelle est votre demande ? ». L'appelant répond par SMS, Claude classe la demande (urgent, devis, à rappeler) et l'artisan reçoit une alerte par mail. Le formulaire Google `apps-script/standard-telephonique.gs` est facultatif.
 
 Chaque installation comprend une formation d'une heure (prise en main, exercices, fiche mémo).
 
@@ -96,7 +96,7 @@ GitHub Pages publie la branche `claude/epic-ramanujan-zm1tl1`. `main` et cette b
 
 ## Suivi
 
-`.claude/journal-tests.md` garde l'état des automatisations, les tests, les anomalies et les décisions.
+`CLAUDE.md` donne les règles communes et `.claude/consignes/` le détail par sujet. `.claude/journal-tests.md` garde l'état des automatisations, les tests, les anomalies et les décisions.
 
 ## Conformité couverte
 

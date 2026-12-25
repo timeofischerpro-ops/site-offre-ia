@@ -1,6 +1,6 @@
 # Journal de bord – automatisations et site
 
-Fichier lu par Claude au début de chaque session (référencé dans `CLAUDE.md`).
+À lire avant de toucher aux automatisations ou au site : sections 1 et 2, puis les entrées récentes en haut de la section 3 ; chercher le reste avec `grep`.
 À mettre à jour après chaque test, changement d'état de scénario, incident ou décision importante.
 Heures en UTC (Paris = UTC+1 en hiver).
 
@@ -10,7 +10,9 @@ Heures en UTC (Paris = UTC+1 en hiver).
 
 **Environnement** : zone `eu1`, organisation « My Organization ». Tous les scénarios sont dans l'espace privé « timeo's space » (id équipe `4006899`). L'équipe « My Team » (`4006898`) n'a aucun scénario.
 
-### Scénarios du propriétaire (actifs, jamais modifiés)
+**Relevé du 25/12/2026, vers 8 h UTC (fait foi sur les tableaux ci-dessous pour l'état allumé ou éteint)** : 10 scénarios actifs : 9282648, 9257627, 9254839, 9254541 et les six copies « test programme » des onglets de l'espace client (9358160, 9358957, 9358958, 9358959, 9358961, 9358962). Tout le reste est éteint, y compris les deux scénarios de prospection, en pause à la demande du propriétaire jusqu'au 04/01/2027.
+
+### Scénarios du propriétaire (jamais modifiés, en pause jusqu'au 04/01/2027)
 
 | Scénario | ID | Déclencheur | Prochaine exécution | Dernier run | Résultat |
 |---|---|---|---|---|---|
@@ -66,10 +68,10 @@ Les anomalies 1 à 3 et 5 du 17/12 sont closes : date de la prise de rendez-vous
 Points restants, relevés pendant la vérification de nuit du 18/12 :
 
 1. **Webhooks Make sans authentification.** Quiconque connaît l'adresse d'un webhook peut déclencher le scénario. Le scénario générique « Notification – client mis en service » relaie n'importe quel mail depuis la boîte Gmail du propriétaire. À protéger (clé d'API Make sur les webhooks) avant le premier client.
-2. **`reserver-visio` sans limite de débit.** Un robot peut créer des rendez-vous Calendly en boucle. Ajouter une limite (par IP ou par adresse) avant d'ouvrir largement le formulaire.
+2. ~~`reserver-visio` sans limite de débit~~ : réglé le 23/12 (`supabase/limites-usage.sql`).
 3. **Protection des mots de passe divulgués désactivée** (Supabase Auth). À activer dans le tableau de bord.
-4. **URL de redirection** : `espace-client.html` absent de la liste autorisée de Supabase Auth (les liens de réinitialisation du 17/12 vers 23 h renvoyaient à l'accueil, rattrapés par la redirection de `index.html`). À ajouter dans le tableau de bord.
-5. **Droits par défaut trop larges** : `anon` et `authenticated` ont TRUNCATE, TRIGGER et REFERENCES sur les tables publiques. Inaccessibles par l'API, mais à retirer par prudence.
+4. ~~URL de redirection~~ : `espace-client.html` est autorisé (vérifié le 22/12).
+5. ~~Droits par défaut trop larges~~ : réglé le 23/12 (`supabase/droits-minimaux.sql`).
 6. **Dépôt en retard sur la production** : la base compte 20 tables et 90 fonctions ; `supabase/*.sql` n'en décrit que 6 et une dizaine. Le dépôt n'est donc pas une sauvegarde. Le dépôt étant public, un export complet (qui contient la grille de tarifs) doit rester hors dépôt ou être validé par le propriétaire.
 7. **Données de test du client fictif** (28 devis, 30 factures, 19 dossiers) : à purger avec le client de test avant le premier vrai client (checklist).
 8. Mineur : nom accessible du lien du logo différent du texte visible (axe `label-content-name-mismatch`).
@@ -80,6 +82,7 @@ Points restants, relevés pendant la vérification de nuit du 18/12 :
 
 | Date (UTC) | Événement |
 |---|---|
+| 25/12 08:15 UTC | **Consignes de Claude allégées** (demande du propriétaire : supprimer ce qui prend des tokens inutilement). `CLAUDE.md` garde les règles communes, le détail est dans `.claude/consignes/`, un fichier par sujet, textes repris mot pour mot. Corrigé : prospection en pause, dossier Mac, copies de test allumées, bloc « Emails et suivi », ordre des fichiers SQL. Recopie des demandes du site dans la feuille Prospect : 2 passages par jour (8 h 13 et 16 h 13) au lieu de 6. Rien de changé dans Make ni dans Supabase. |
 | 24/12 00:05 UTC | **Un interrupteur par automatisation dans la vue admin** (demande du propriétaire). Migration `interrupteurs_automatisations`, fonction Edge `automatisations` (version 1, clé Make en secret Supabase). 23 automatisations sous 3 blocs et « Inclus pour tous ». Les 6 copies de formulaires sont reliées à « test programme » et « Entreprise test », 6 autres copies (éteintes) à « test programme ». Les statuts des deux comptes de test suivent maintenant l'état réel : plusieurs passent d'« actif » à « pause ». Essais : SQL en local, fonction rejouée avec un faux Make, page à 1280 et 390 px, refus sans session (401) et sans droit admin (403) sur la vraie fonction. **Reste à faire : un vrai clic du propriétaire sur « test programme », avec la vraie clé Make.** |
 | 23/12 10:51–10:55 UTC | Accord du propriétaire : migrations `limites_usage` et `droits_minimaux`, fonction Edge `reserver-visio` (version 8). Fonctions en base identiques à la version testée. Contrôles en réel, annulés à la fin : point du matin, lecture des 25 tables de la page client et de la vue admin, fonctions de lecture du site, 3e réservation avec le même email refusée, suppression directe refusée. Aucune réservation réelle faite pour l'essai. |
 | 23/12 02:45–03:13 UTC | **Demandes « noreply » et réponses aux impayés.** Deux migrations (`noreply_et_reponses_impayes`, `noreply_domaines_publics_et_signalement`), 28 contrôles sur 28 en local. Essais réels sur la boîte de test : formulaire avec adresse de réponse et formulaire avec adresse dans le texte = brouillon à la bonne personne, sans accusé ; annuaire sans adresse = mail « Demande à traiter » à l'artisan ; livraison = sans suite ; client direct = accusé et brouillon. Impayés : facture avec réponse = rappels arrêtés et artisan prévenu ; facture sans réponse = brouillon. Défaut trouvé et corrigé : le tri lisait les mails internes envoyés à l'artisan. Reporté dans les modèles 9242291 et 9242260, toujours inactifs, relus mais **pas relancés eux-mêmes** (essais faits sur les copies 9366118 et 9359859). Non essayés en réel : mail rejeté et « Stop relance » pour les impayés, vraie adresse « noreply » (simulée par le nom affiché). Copie d'essai 9366118 et envoi d'essai 9366127 supprimés le 23/12 à 10:46 UTC, avec l'accord du propriétaire. |
