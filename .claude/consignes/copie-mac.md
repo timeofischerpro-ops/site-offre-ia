@@ -81,6 +81,7 @@ Le propriétaire garde une copie du site sur son Mac : `/Users/timeofischer/Desk
 | `supabase/functions/inviter-client/index.ts` | `Base de données (supabase)/Fonctions serveur (Edge)/Inviter un client/index.ts` |
 | `supabase/functions/reserver-visio/index.ts` | `Base de données (supabase)/Fonctions serveur (Edge)/Réserver une visio/index.ts` |
 | `.claude/journal-tests.md` | `3 Rapports d'avancement/Journal des tests.md` (à côté du dossier « 2 Site internet ») |
+| `.claude/journal/*.md` | `3 Rapports d'avancement/Journal des tests/` (même nom) |
 
 **Non copiés** : `CLAUDE.md`, `README.md`, `apps-script/`, `.claude/skills/`, `.claude/consignes/`, `_logos-prototypes/`, `outils/`.
 

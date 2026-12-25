@@ -24,9 +24,9 @@ Une nouvelle règle propre à un sujet va dans son fichier, pas ici. Remplacer l
 
 - **Métier** : automatisation IA sur mesure pour artisans et TPE, en micro-entreprise. Le propriétaire installe et documente, le client garde ses outils habituels.
 - **Cible** : artisans et petites entreprises. Un métier d'entrée reste à choisir (non décidé à ce jour).
-- **Offres** (3 blocs depuis le 24/12, textes du site à reprendre tels quels) : « Devis et relances », « Emails et suivi » (emails, demandes, rendez-vous et dossiers clients réunis), « Facturation en brouillon » (fiches de paie comprises) ; ou une seule automatisation, au choix parmi toutes (précision du propriétaire du 24/12, 16 h 08) ; et l'offre sur mesure. Le point du matin et le rapport hebdomadaire sont inclus dans l'abonnement.
+- **Offres** (3 blocs depuis le 24/12, textes du site à reprendre tels quels) : « Devis et relances », « Emails et suivi » (emails, demandes, rendez-vous et dossiers clients réunis), « Facturation en brouillon » (fiches de paie comprises) ; ou une seule automatisation, au choix parmi toutes ; et l'offre sur mesure. Le point du matin et le rapport hebdomadaire sont inclus dans l'abonnement.
 - **Parcours** : diagnostic offert (appel et rapport écrit) → devis clair avant tout démarrage (abonnement, installation comprise) → virement du premier mois → invitation à l'espace client → questionnaire → mise en service (formation d'une heure incluse à l'installation) → suivi (point du matin, rapport hebdomadaire, bilan mensuel chiffré).
-- **Principe commercial** (décisions du propriétaire du 24/12/2026) : aucun tarif affiché sur le site, sauf une mention en petit (sous les trois blocs) : « À partir de 79 € par mois et jusqu'à 2 000 € selon vos besoins. » (sa demande du 24/12, 15 h 59), rien à y sélectionner, tous les montants viennent des devis (table privée `tarifs`, jamais dans ce dépôt public). Barème : (outils + blocs) × coefficient de volume, puis un supplément par adresse mail au-delà de la première, sans coefficient. Trois blocs au même prix, ou une ou plusieurs automatisations seules, au choix parmi toutes ; si celles d'un même bloc coûtent autant ou plus que lui, le devis passe au bloc complet. Trois volumes par mois (petit, moyen, gros), mesurés en emails reçus et en devis et factures ; gros = sur mesure, avec un minimum. Installation comprise (seul le branchement des adresses en plus se paie, une fois), premier mois payé à la commande, **sans engagement** (option 12 mois dont 1 offert), **aucune garantie de résultat ni remboursement** ; les 30 jours de corrections restent. 1 boîte mail comprise, supplément par boîte en plus (branchement et abonnement), sur mesure au-delà de 5. Les étapes sensibles restent validées par le propriétaire.
+- **Principe commercial** : aucun montant public hors la fourchette (« Règles de contenu ») ; les montants viennent des devis (table privée `tarifs`, jamais dans ce dépôt public). Installation comprise, premier mois payé à la commande, **sans engagement**, **aucune garantie de résultat ni remboursement**, 30 jours de corrections. Une adresse mail comprise. Barème complet : `.claude/consignes/interrupteurs-et-tarifs.md`.
 - **Prospection** : les deux scénarios Make de candidature du propriétaire (« Prospection continue » 9199952 et « Prospection – réponses puis relances 7j » 9200166) et 9199377 ne sont jamais modifiés, allumés ni éteints sans son accord. Ils sont en pause à sa demande jusqu'au 04/01/2027 : ce n'est pas une panne.
 - **Stade** : pilote, pas encore de client réel. Avant le premier client, voir la checklist.
 
@@ -60,11 +60,11 @@ Après chaque modification poussée sur `main`, copier sur le Mac, sans attendre
 
 ## Journal de bord
 
-Le fichier `.claude/journal-tests.md` garde l'état des automatisations Make, les tests, les anomalies et les décisions.
+Le fichier `.claude/journal-tests.md` garde l'état des automatisations Make, les anomalies ouvertes et l'index des entrées.
 
-- Avant de toucher aux automatisations ou au site : lire les sections 1 et 2 et les entrées récentes en haut de la section 3, puis chercher le sujet avec `grep`. Ne pas charger tout le fichier.
-- Y ajouter une entrée datée après chaque test, changement d'état de scénario, incident ou décision importante.
-- Relever l'état Make (`scenario_list`, `scenario_execution_list`) avant de mettre à jour la section 1.
+- Avant de toucher aux automatisations ou au site : le lire (il est court), puis ouvrir dans `.claude/journal/` le seul fichier du sujet.
+- Ajouter dans ce fichier une entrée datée après chaque test, changement d'état de scénario, incident ou décision importante.
+- Relever l'état Make (`scenario_list`, `scenario_execution_list`) avant de mettre à jour « État Make ».
 
 ## Publication automatique
 

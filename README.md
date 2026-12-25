@@ -96,7 +96,7 @@ GitHub Pages publie la branche `claude/epic-ramanujan-zm1tl1`. `main` et cette b
 
 ## Suivi
 
-`CLAUDE.md` donne les règles communes et `.claude/consignes/` le détail par sujet. `.claude/journal-tests.md` garde l'état des automatisations, les tests, les anomalies et les décisions.
+`CLAUDE.md` donne les règles communes et `.claude/consignes/` le détail par sujet. `.claude/journal-tests.md` (détail par sujet dans `.claude/journal/`) garde l'état des automatisations, les tests, les anomalies et les décisions.
 
 ## Conformité couverte
 
