@@ -6,10 +6,12 @@
   var SUPABASE_URL = 'https://bfjpvconvhwrcrbvfcfn.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmanB2Y29udmh3cmNyYnZmY2ZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDM2NDIsImV4cCI6MjExMzAxOTY0Mn0.3kOsMnbYO01WZGfuEMCkdDkhtIvq_tH6N42q-Jb6nx8';
 
-  // Tant que ces valeurs sont vides, la page reste l'aperçu avec données fictives.
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !window.supabase) return;
-
   var $ = function (id) { return document.getElementById(id); };
+  // Bibliothèque de connexion pas arrivée (réseau coupé) : le dire, au lieu d'une page vide.
+  if (!window.supabase) {
+    $('attente').textContent = 'Impossible d\'ouvrir votre espace : la connexion internet semble coupée. Vérifiez-la, puis rechargez la page.';
+    return;
+  }
   // Lien d'invitation (type=invite) : le client doit d'abord choisir son mot de passe.
   var invitation = /type=invite/.test(window.location.hash);
   // Lien « mot de passe oublié » (type=recovery) : seul l'écran « Nouveau mot de passe » s'affiche,
@@ -51,12 +53,13 @@
     e.hidden = false;
   }
 
-  // Passage en mode réel
-  document.body.classList.add('is-live');
-  document.title = 'Espace client | fischer.';
-  // Le calcul de rentabilité repart vide : aucune valeur fictive en mode réel.
-  if ($('roi-hours')) { $('roi-hours').value = ''; $('roi-hours').dispatchEvent(new Event('input')); }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-live]'), function (n) { n.hidden = false; });
+  // Dire la vraie raison d'un refus : une coupure réseau n'est pas un mauvais mot de passe.
+  function refusConnexion(err) {
+    var code = err && err.status;
+    if (code === 429) return 'Trop d\'essais en peu de temps. Attendez quelques minutes, puis réessayez.';
+    if (err && (!code || code >= 500)) return 'Connexion impossible pour le moment. Vérifiez votre connexion internet, puis réessayez.';
+    return 'Email ou mot de passe incorrect.';
+  }
 
   // Connexion
   $('login-form').addEventListener('submit', function (e) {
@@ -68,7 +71,7 @@
     db.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value }).then(function (r) {
       btn.disabled = false;
       if (r.error || !r.data || !r.data.user) {
-        $('login-msg').textContent = 'Email ou mot de passe incorrect.';
+        $('login-msg').textContent = refusConnexion(r.error);
         return;
       }
       f.password.value = '';
@@ -102,7 +105,7 @@
 
   // Ouvre la session à partir du lien du mail, puis affiche le choix du mot de passe.
   function ouvrirAcces() {
-    $('login').hidden = false;
+    montrerConnexion();
     $('login-form').hidden = true;
     $('forgot').hidden = true;
     var intro = document.querySelector('#login .login-card > p');
@@ -126,7 +129,13 @@
     }).catch(function () { retour(PANNE); });
   }
 
+  function montrerConnexion() {
+    $('attente').hidden = true;
+    $('login').hidden = false;
+  }
+
   function showReset() {
+    $('attente').hidden = true;
     $('login').hidden = true;
     if (invitation) {
       $('t-reset').textContent = 'Créez votre mot de passe';
@@ -168,6 +177,7 @@
   });
 
   function enter(user) {
+    $('attente').hidden = true;
     $('login').hidden = true;
     $('logout').hidden = false;
     document.body.classList.add('is-in');
@@ -194,8 +204,10 @@
       db.from('heures_bloc').select('bloc,heures,mois').eq('client_id', id).eq('archive', false),
       db.from('point_du_matin').select('date_envoi,elements_a_valider').eq('client_id', id).eq('archive', false).order('date_envoi', { ascending: false }).limit(7)
     ]).then(function (r) {
+      $('live-error').hidden = true;
+      // Des données manquent : le dire, sans afficher « 0 » ou « aucun devis » à leur place.
       if (r.some(function (x) { return x.error; })) {
-        fail('Impossible de charger vos données pour le moment. Réessayez dans quelques minutes.');
+        return fail('Impossible de charger vos données pour le moment. Vérifiez votre connexion internet, puis rechargez la page.');
       }
       var d = r.map(function (x) { return x.data || []; });
       renderClient(r[0].data);
@@ -1629,7 +1641,7 @@
     if (invitation) {
       if (session) showReset();
       else {
-        $('login').hidden = false;
+        montrerConnexion();
         $('login-msg').textContent = 'Ce lien d\'invitation a expiré. Utilisez « Mot de passe oublié » pour en recevoir un nouveau.';
       }
       return;
@@ -1637,13 +1649,13 @@
     if (recuperation) {
       if (session) showReset();
       else {
-        $('login').hidden = false;
+        montrerConnexion();
         $('login-msg').textContent = 'Ce lien de réinitialisation a expiré. Utilisez « Mot de passe oublié » pour en recevoir un nouveau.';
       }
       return;
     }
     if (session) { enter(session.user); return; }
-    $('login').hidden = false;
+    montrerConnexion();
     if (lienRefuse) $('login-msg').textContent = LIEN_EXPIRE;
   });
 })();

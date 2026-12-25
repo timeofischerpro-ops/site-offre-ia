@@ -93,7 +93,6 @@ html:has(body.ec) { background: #0b2f40; }
 .ec .kpi-label { font-weight: 600; color: var(--ink-soft); }
 .ec .kpi-value { color: var(--ink); }
 .ec .table-wrap { border-radius: 14px; background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .6); }
-.ec .demo-banner { border-color: rgba(242, 166, 39, .5); border-radius: 16px; }
 .ec .live-error { border-radius: 14px; }
 
 /* Écrans de connexion : carte de verre sombre */
@@ -151,7 +150,6 @@ html:has(body.ec) { background: #0b2f40; }
 .ec .timeline time { color: var(--green-dark); font-weight: 700; }
 .ec .roi-form input { background: rgba(255, 255, 255, .72); border-color: rgba(255, 255, 255, .9); }
 .ec .roi-results > div { background: rgba(255, 255, 255, .55); border: 1px solid rgba(255, 255, 255, .8); }
-.ec .todo { border-radius: 14px; }
 
 /* Onglets et création de devis */
 .ec .onglets { display: flex; flex-wrap: wrap; gap: 6px; width: fit-content; max-width: 100%; margin: 0 0 26px; padding: 5px; border-radius: 28px; border: 1px solid var(--ec-glass-line); background: rgba(8, 32, 46, .4); }

@@ -8,6 +8,7 @@
   // Clé publique « anon », la même que dans espace-client.js : elle ne donne accès à aucune donnée.
   var CLE_PUBLIQUE = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmanB2Y29udmh3cmNyYnZmY2ZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDM2NDIsImV4cCI6MjExMzAxOTY0Mn0.3kOsMnbYO01WZGfuEMCkdDkhtIvq_tH6N42q-Jb6nx8';
   var CLIENT = document.currentScript.getAttribute('data-espace') === 'client';
+  if (CLIENT && !window.__db) return; // espace client non ouvert (réseau coupé)
   var ATTENTE_MAX = 60000;
 
   var ACCUEIL = CLIENT

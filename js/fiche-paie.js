@@ -24,6 +24,8 @@
     (Array.isArray(enfants) ? enfants : enfants ? [enfants] : []).forEach(function (e) { if (e) n.appendChild(typeof e === 'string' ? document.createTextNode(e) : e); });
     return n;
   }
+  // Même numéro de version que ce fichier (?v=…) : le navigateur ne mélange pas deux versions.
+  var VERSION = (document.currentScript.src.match(/\?v=.*$/) || [''])[0];
   function script(src) {
     return new Promise(function (ok, non) {
       var s = document.createElement('script');
@@ -541,7 +543,7 @@
     var texte = bouton && bouton.textContent;
     if (bouton) { bouton.disabled = true; bouton.textContent = 'Préparation…'; }
     return (window.PaiePdf ? Promise.resolve() : script('js/vendor/pdf.min.js')).then(function () {
-      return window.PaieBulletin ? 0 : script('js/paie-pdf.js');
+      return window.PaieBulletin ? 0 : script('js/paie-pdf.js' + VERSION);
     }).then(function () {
       var d = window.PaieBulletin(f, P);
       d.save('fiche-de-paie-' + f.mois + '-' + (f.saisie.salarie.nom || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-') + (f.statut === 'definitive' ? '' : '-BROUILLON') + '.pdf');
@@ -554,7 +556,7 @@
     if (charge || !client || !db || document.getElementById('vue-fiche-paie').hidden) return;
     charge = true;
     ecran('Fiches de paie', 'Chargement…', []);
-    script('js/paie-calcul.js').then(function () {
+    script('js/paie-calcul.js' + VERSION).then(function () {
       P = window.PaieCalcul;
       return Promise.all([
         db.rpc('paie_ouverte'),

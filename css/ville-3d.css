@@ -1,6 +1,7 @@
 /* Vue 3D « ville » de la vue admin (js/ville-3d.js) : une tour par client. Chargée seulement par admin.html. */
 
 .ville[hidden] { display: none; }
+.ville .card-head h2 { font-size: 16px; }
 .v3d-scene {
   position: relative;
   height: clamp(360px, 50vw, 560px);
@@ -37,6 +38,7 @@
 .v3d-tag i { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .25); flex: none; }
 .v3d-tag span { font-weight: 700; }
 .v3d-tag b { font-weight: 500; opacity: .75; }
+.v3d-tag.is-alerte b { opacity: .95; }
 .v3d-tag.is-recu i { background: #f2c14e; box-shadow: 0 0 0 3px rgba(242, 193, 78, .3); }
 .v3d-tag.is-a_remplir i { background: #c9d2d8; box-shadow: none; }
 .v3d-tag.is-alerte { background: #b8361f; }

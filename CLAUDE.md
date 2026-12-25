@@ -37,7 +37,7 @@ Une nouvelle règle propre à un sujet va dans son fichier, pas ici. Remplacer l
 - Ne jamais afficher de tarif, de montant ou de prix fictif sur le site public, sauf la fourchette « À partir de 79 € par mois et jusqu'à 2 000 € selon vos besoins. » demandée par le propriétaire (aussi connue du chatbot : changer les deux ensemble). Les montants viennent des devis.
 - Les placeholders (`contact@exemple.fr`, champs entre crochets des mentions légales) ne sont remplacés qu'à la demande explicite du propriétaire.
 - Les textes des offres doivent rester identiques à ceux fournis par le propriétaire.
-- L'espace client (`espace-client.html`) est branché sur Supabase (connexion réelle, règles de sécurité par client). Les données fictives ne s'affichent que si Supabase n'est pas configuré. Ne jamais afficher de nom ou de chiffre fictif à un client connecté ni avant sa connexion.
+- L'espace client (`espace-client.html`) est branché sur Supabase (connexion réelle, règles de sécurité par client). La page ne contient plus aucune donnée fictive (retirées le 25/12) : ne pas en remettre. Ne jamais afficher de nom ou de chiffre fictif à un client connecté ni avant sa connexion.
 
 ## Automatisations : règles communes
 

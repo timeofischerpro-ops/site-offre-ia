@@ -16,17 +16,20 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preload" href="fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/admin.css?v=241224">
-  <link rel="stylesheet" href="css/appli.css">
-  <link rel="stylesheet" href="css/ville-3d.css">
-  <link rel="stylesheet" href="css/liquid-glass.css">
+  <link rel="stylesheet" href="css/admin.css?v=20261225a">
+  <link rel="stylesheet" href="css/appli.css?v=20261225a">
+  <link rel="stylesheet" href="css/ville-3d.css?v=20261225a">
+  <link rel="stylesheet" href="css/liquid-glass.css?v=20261225a">
 </head>
 <body class="adm">
 
   <a class="skip-link" href="#contenu">Aller au contenu</a>
 
+  <p class="attente" id="attente" role="status">Ouverture de la vue admin…</p>
+  <noscript><p class="attente">La vue admin a besoin de JavaScript : activez-le dans votre navigateur, puis rechargez la page.</p></noscript>
+
   <!-- Écrans de connexion (avant la session admin) -->
-  <section class="adm-login" id="login" aria-labelledby="t-login" hidden>
+  <main class="adm-login" id="login" aria-labelledby="t-login" hidden>
     <div class="glass login-card">
       <p class="brand-row"><span class="logo-mark" aria-hidden="true">f.</span><span><strong>fischer.</strong><small>Vue admin</small></span></p>
       <h1 id="t-login">Connexion</h1>
@@ -43,9 +46,9 @@
       </form>
       <p class="login-links"><button type="button" class="link-btn" id="forgot">Mot de passe oublié ?</button></p>
     </div>
-  </section>
+  </main>
 
-  <section class="adm-login" id="reset" aria-labelledby="t-reset" hidden>
+  <main class="adm-login" id="reset" aria-labelledby="t-reset" hidden>
     <div class="glass login-card">
       <p class="brand-row"><span class="logo-mark" aria-hidden="true">f.</span><span><strong>fischer.</strong><small>Vue admin</small></span></p>
       <h1 id="t-reset">Nouveau mot de passe</h1>
@@ -58,7 +61,7 @@
         <p class="login-msg" id="reset-msg" role="alert"></p>
       </form>
     </div>
-  </section>
+  </main>
 
   <!-- Tableau de bord (après vérification des droits admin) -->
   <div class="shell" id="shell" hidden>
@@ -124,7 +127,7 @@
           <section class="card ville" id="ville" aria-labelledby="t-ville" hidden>
             <div class="card-head">
               <div>
-                <h3 id="t-ville">Vos clients, vus du ciel</h3>
+                <h2 id="t-ville">Vos clients, vus du ciel</h2>
                 <p class="muted">Chaque tour est un client : plus elle est haute et éclairée, plus il a d'automatisations actives. Touchez une tour pour ouvrir sa fiche.</p>
               </div>
             </div>
@@ -281,7 +284,7 @@
               </div>
               <a class="pill pill-light" id="journal-feuille" target="_blank" rel="noopener" hidden>Ouvrir la feuille Google</a>
             </div>
-            <div class="table-wrap journal-wrap">
+            <div class="table-wrap journal-wrap" tabindex="0">
               <table class="tbl">
                 <thead>
                   <tr>
@@ -303,7 +306,7 @@
                 <p class="muted">Site public et espace client. Les 200 dernières, gardées 90 jours.</p>
               </div>
             </div>
-            <div class="table-wrap journal-wrap">
+            <div class="table-wrap journal-wrap" tabindex="0">
               <table class="tbl tbl-questions">
                 <thead>
                   <tr>
@@ -409,8 +412,8 @@
   </dialog>
 
   <script src="js/vendor/supabase.js" defer></script>
-  <script src="js/admin.js?v=20261224f" defer></script>
-  <script src="js/appli.js" defer></script>
-  <script type="module" src="js/ville-3d.js"></script>
+  <script src="js/admin.js?v=20261225a" defer></script>
+  <script src="js/appli.js?v=20261225a" defer></script>
+  <script type="module" src="js/ville-3d.js?v=20261225a"></script>
 </body>
 </html>

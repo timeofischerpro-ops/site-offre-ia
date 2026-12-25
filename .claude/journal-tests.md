@@ -28,7 +28,6 @@ Après chaque test, changement d'état de scénario, incident ou décision : ajo
 2. **Protection des mots de passe divulgués désactivée** (Supabase Auth). À activer dans le tableau de bord. (À faire par le propriétaire.)
 3. **Dépôt en retard sur la production** : la base compte 20 tables et 90 fonctions ; `supabase/*.sql` n'en décrit que 6 et une dizaine. Le dépôt n'est donc pas une sauvegarde. Le dépôt étant public, un export complet (qui contient la grille de tarifs) doit rester hors dépôt ou être validé par le propriétaire.
 4. **Données de test du client fictif** (28 devis, 30 factures, 19 dossiers) : à purger avec le client de test avant le premier vrai client (checklist).
-5. Mineur : nom accessible du lien du logo différent du texte visible (axe `label-content-name-mismatch`).
-6. Supprimer les 2 événements d'agenda de test du 17/12.
+5. Supprimer les 2 événements d'agenda de test du 17/12.
 
 *Ce journal ne contient que ce qui est vérifiable dans Make et dans git. Les tests faits hors Make (mail reçu, rendu du site) n'y figurent que s'ils sont notés par le propriétaire.*

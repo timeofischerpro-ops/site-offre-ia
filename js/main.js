@@ -149,6 +149,15 @@
     }
   }
 
+  // Listes qui défilent sur le côté (téléphone) : accessibles aussi au clavier, seulement quand elles défilent.
+  function rendreDefilables() {
+    Array.prototype.forEach.call(document.querySelectorAll('.steps, .guards'), function (n) {
+      if (n.scrollWidth > n.clientWidth + 1) n.setAttribute('tabindex', '0'); else n.removeAttribute('tabindex');
+    });
+  }
+  rendreDefilables();
+  window.addEventListener('resize', rendreDefilables);
+
   function requestFrame() {
     if (!ticking) {
       ticking = true;
@@ -326,9 +335,13 @@
 
   async function loadSlots() {
     if (!visioSelect || !CONFIG.visioSlotsUrl) return;
+    // Agenda trop lent (12 s) : on l'abandonne, pour ne pas bloquer la demande.
+    var arret = window.AbortController ? new AbortController() : null;
+    var minuteur = arret && window.setTimeout(function () { arret.abort(); }, 12000);
     try {
-      var reponse = await fetch(CONFIG.visioSlotsUrl);
+      var reponse = await fetch(CONFIG.visioSlotsUrl, arret ? { signal: arret.signal } : undefined);
       var donnees = await reponse.json();
+      window.clearTimeout(minuteur);
       if (!donnees.ok || !donnees.creneaux || !donnees.creneaux.length) throw new Error('aucun créneau');
       visioSelect.innerHTML = '';
       var placeholder = document.createElement('option');

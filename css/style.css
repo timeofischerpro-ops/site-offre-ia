@@ -1769,6 +1769,8 @@ svg {
 }
 
 .footer-simple a {
+  margin: -4px 0;
+  padding: 4px 0;
   color: var(--ink-soft);
   text-decoration: none;
 }

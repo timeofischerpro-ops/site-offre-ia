@@ -9,6 +9,11 @@
   // Seul le point du matin passe chaque jour ouvré. Les autres automatisations réagissent à des événements (mail, devis, facture) : pas de passage ne veut pas dire panne.
   var A_SURVEILLER = ['Point du matin'];
   var $ = function (id) { return document.getElementById(id); };
+  // Bibliothèque de connexion pas arrivée (réseau coupé) : le dire, au lieu d'une page vide.
+  if (!window.supabase) {
+    $('attente').textContent = 'Impossible d\'ouvrir la vue admin : la connexion internet semble coupée. Vérifiez-la, puis rechargez la page.';
+    return;
+  }
   var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   var fmtEur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
   var fmtDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -50,6 +55,14 @@
     return { alerte: false, raison: 'Tout tourne normalement' };
   }
 
+  // Dire la vraie raison d'un refus : une coupure réseau n'est pas un mauvais mot de passe.
+  function refusConnexion(err) {
+    var code = err && err.status;
+    if (code === 429) return 'Trop d\'essais en peu de temps. Attendez quelques minutes, puis réessayez.';
+    if (err && (!code || code >= 500)) return 'Connexion impossible pour le moment. Vérifiez votre connexion internet, puis réessayez.';
+    return 'Email ou mot de passe incorrect.';
+  }
+
   $('login-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var f = e.target, btn = f.querySelector('button');
@@ -57,7 +70,7 @@
     btn.disabled = true;
     db.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value }).then(function (r) {
       btn.disabled = false;
-      if (r.error || !r.data || !r.data.user) { $('login-msg').textContent = 'Email ou mot de passe incorrect.'; return; }
+      if (r.error || !r.data || !r.data.user) { $('login-msg').textContent = refusConnexion(r.error); return; }
       f.password.value = '';
       enter(r.data.user);
     });
@@ -87,6 +100,7 @@
   });
 
   function showReset() {
+    $('attente').hidden = true;
     $('login').hidden = true;
     $('reset').hidden = false;
   }
@@ -124,6 +138,7 @@
 
   function enter(user) {
     monCompte = user.id;
+    $('attente').hidden = true;
     $('login').hidden = true;
     $('reset').hidden = true;
     $('shell').hidden = false;
@@ -1394,6 +1409,6 @@
   db.auth.getSession().then(function (r) {
     if (recuperation && r.data && r.data.session) showReset();
     else if (r.data && r.data.session) enter(r.data.session.user);
-    else $('login').hidden = false;
+    else { $('attente').hidden = true; $('login').hidden = false; }
   });
 })();

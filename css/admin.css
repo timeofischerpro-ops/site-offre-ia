@@ -95,6 +95,7 @@ h1, h2, h3 { font-family: var(--font-d); letter-spacing: -.01em; margin: 0; }
 .pill-sm { height: 32px; padding: 0 14px; font-size: 13px; }
 
 /* Connexion */
+.attente { min-height: 100vh; margin: 0 auto; padding: 24px; max-width: 420px; display: grid; place-content: center; text-align: center; color: var(--white); }
 .adm-login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
 .login-card { width: min(420px, 100%); border-radius: var(--radius-xl); padding: 32px; color: var(--white); }
 .login-card h1 { font-size: 28px; margin: 18px 0 6px; }
