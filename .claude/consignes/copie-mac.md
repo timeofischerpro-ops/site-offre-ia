@@ -73,6 +73,7 @@ Le propriétaire garde une copie du site sur son Mac : `/Users/timeofischer/Desk
 | `supabase/limites-usage.sql` | `Base de données (supabase)/Fonctions SQL - limites d'usage.sql` |
 | `supabase/onglets-espace-client.sql` | `Base de données (supabase)/Fonctions SQL - onglets ouverts (vue admin).sql` |
 | `supabase/interrupteurs-automatisations.sql` | `Base de données (supabase)/Fonctions SQL - interrupteurs des automatisations (vue admin).sql` |
+| `supabase/totaux-en-euros.sql` | `Base de données (supabase)/Fonctions SQL - totaux en euros.sql` |
 | `supabase/functions/automatisations/index.ts` | `Base de données (supabase)/Fonctions serveur (Edge)/Interrupteurs des automatisations/index.ts` |
 | `supabase/droits-minimaux.sql` | `Base de données (supabase)/Droits des tables et fonctions.sql` |
 | `supabase/chatbot.sql` | `Base de données (supabase)/Fonctions SQL - chatbot.sql` |

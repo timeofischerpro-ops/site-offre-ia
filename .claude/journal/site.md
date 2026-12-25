@@ -2,6 +2,7 @@
 
 Entrées détaillées du 15 au 25/12/2026, textes d'origine. Index : `.claude/journal-tests.md`.
 
+- **25/12/2026, 14 h 30 (Paris)** : demandes du propriétaire. Espace client : quatre totaux du mois en euros (devis envoyés, signés, facturé, encaissé), même calcul que les rapports ; mêmes montants dans la fiche du client de la vue admin. Graphique « Emails triés par semaine » corrigé : avec une seule semaine enregistrée, la barre bleue remplissait tout le cadre, sans chiffre ni date. Il montre toujours les 8 dernières semaines, avec le nombre et la date du lundi. Essais en Chromium (1280 et 375 px, faux Supabase) : une seule semaine, 8 semaines, aucune donnée, montants indisponibles ; aucune erreur dans la console. Pas essayé sur un vrai téléphone.
 - **25/12/2026, 13 h (Paris)** : vérification et optimisation du site à la demande du propriétaire (style et prix inchangés). Essais en Chromium à 360, 768 et 1440 px, faux Supabase, aucune vraie demande envoyée ; pas essayé sur un vrai téléphone.
   - Corrigé, espace client : l'exemple fictif (« Entreprise Exemple », chiffres) s'affichait le temps du chargement, et restait si le réseau coupait. Il est retiré de la page, remplacé par « Ouverture de votre espace… ». Si la lecture des données échoue, la page le dit au lieu d'afficher « 0 » ou « aucun devis ».
   - Corrigé, espace client et admin : une coupure réseau à la connexion affichait « mot de passe incorrect » ; la vue admin restait vide si la bibliothèque de connexion n'arrivait pas.

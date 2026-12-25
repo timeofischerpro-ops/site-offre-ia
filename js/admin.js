@@ -1156,6 +1156,7 @@
       var ul;
 
       autosConnues = d[0];
+      loadMontants(id, mois, now);
 
       ul = $('d-emails'); ul.textContent = '';
       if (!d[1].length) empty(ul, 'Aucune donnée pour le moment.');
@@ -1245,6 +1246,33 @@
       });
 
       $('detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  // Mêmes totaux que dans l'espace client et les rapports (fonction SQL totaux_euros).
+  function loadMontants(id, mois, now) {
+    var ul = $('d-montants');
+    ul.textContent = '';
+    var fin = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    db.rpc('totaux_euros', { p_client: id, p_debut: mois, p_fin: fin }).then(function (r) {
+      if (clientOuvert !== id) return;
+      ul.textContent = '';
+      var t = r.data;
+      if (r.error || !t) return empty(ul, 'Montants indisponibles pour le moment.');
+      [
+        ['Devis envoyés', t.devis_envoyes, t.devis_envoyes_nb],
+        ['Devis signés', t.devis_signes, t.devis_signes_nb],
+        ['Total facturé', t.facture, t.facture_nb],
+        ['Encaissé', t.encaisse, t.encaisse_nb],
+        ['Devis en attente de réponse, aujourd\'hui', t.devis_attente, t.devis_attente_nb],
+        ['Reste à encaisser, aujourd\'hui', t.a_encaisser, t.a_encaisser_nb],
+        ['dont en retard', t.retard, t.retard_nb]
+      ].forEach(function (x) {
+        var li = el('li');
+        li.appendChild(el('span', null, x[0] + ' (' + x[2] + ')'));
+        li.appendChild(el('b', null, fmtEur.format(Number(x[1]))));
+        ul.appendChild(li);
+      });
     });
   }
 

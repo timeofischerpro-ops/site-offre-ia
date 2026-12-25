@@ -136,8 +136,8 @@ html:has(body.ec) { background: #0b2f40; }
 .ec .panel .btn:not(.btn-primary):hover { background: rgba(255, 255, 255, .85); }
 
 /* Graphiques et badges */
-.ec .bars span { background: linear-gradient(180deg, rgba(95, 208, 242, .8), rgba(95, 208, 242, .4)); border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px 10px 6px 6px; }
-.ec .bars span:last-child { background: linear-gradient(180deg, #2fb8e8, #1593c6); box-shadow: 0 8px 22px -8px rgba(21, 147, 198, .9); }
+.ec .bar i { background: linear-gradient(180deg, rgba(95, 208, 242, .8), rgba(95, 208, 242, .4)); border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px 10px 6px 6px; }
+.ec .bar:last-child i { background: linear-gradient(180deg, #2fb8e8, #1593c6); box-shadow: 0 8px 22px -8px rgba(21, 147, 198, .9); }
 .ec .hbar { background: rgba(14, 27, 38, .08); }
 .ec .hbar i { background: linear-gradient(90deg, #1593c6, #5fd0f2); }
 .ec .progress { background: rgba(14, 27, 38, .08); }
@@ -270,3 +270,7 @@ html:has(body.ec) { background: #0b2f40; }
   /* Pas la place pour les deux liens : « Se déconnecter » reste, le nom de la marque ramène au site */
   .ec .header-inner:has(#logout:not([hidden])) .back-link:not(#logout) { display: none; }
 }
+
+/* Montants du mois : titre et note posés sur le fond sombre, hors carte */
+.ec .kpis-titre { color: #fff; }
+.ec .kpis-note { color: rgba(255, 255, 255, .8); }

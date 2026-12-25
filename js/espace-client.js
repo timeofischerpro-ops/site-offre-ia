@@ -220,6 +220,7 @@
       applyOnboarding(r[0].data);
       renderDonnees(r[0].data);
       renderKpis(d, prefix, mois);
+      chargerMontants(id, mois);
       renderBars(d[1]);
       renderAutos(d[2]);
       renderDocs(d[3]);
@@ -465,6 +466,35 @@
     $('k-emails-d').textContent = d[1].length ? 'Sur les dernières semaines' : 'Pas encore de données';
     $('k-factures-d').textContent = factures ? 'Saisies par les automatisations' : 'Pas encore de factures ce mois';
     $('k-relances-d').textContent = relances ? 'Relances de devis' : 'Aucune relance ce mois';
+  }
+
+  function dateIso(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  // Totaux calculés par la base sur tous les devis et factures (les listes de la page sont limitées aux plus récents).
+  function chargerMontants(id, mois) {
+    db.rpc('totaux_euros', { p_client: id, p_debut: mois, p_fin: dateIso(new Date()) }).then(function (r) {
+      var t = r.data;
+      var ids = ['devis', 'signes', 'facture', 'encaisse'];
+      if (r.error || !t) {
+        ids.forEach(function (k) { $('m-' + k).textContent = '—'; $('m-' + k + '-d').textContent = 'Montant indisponible pour le moment'; });
+        return;
+      }
+      var eur = function (n) { return fmtEur.format(Number(n)); };
+      var nb = function (n, un, plusieurs) { return n + ' ' + (n > 1 ? plusieurs : un); };
+      $('m-devis').textContent = eur(t.devis_envoyes);
+      $('m-devis-d').textContent = nb(t.devis_envoyes_nb, 'devis envoyé', 'devis envoyés')
+        + (t.devis_attente_nb ? '. En attente de réponse : ' + eur(t.devis_attente) : '');
+      $('m-signes').textContent = eur(t.devis_signes);
+      $('m-signes-d').textContent = nb(t.devis_signes_nb, 'devis signé', 'devis signés');
+      $('m-facture').textContent = eur(t.facture);
+      $('m-facture-d').textContent = nb(t.facture_nb, 'facture émise', 'factures émises');
+      $('m-encaisse').textContent = eur(t.encaisse);
+      $('m-encaisse-d').textContent = t.a_encaisser_nb
+        ? 'Reste à encaisser : ' + eur(t.a_encaisser) + (t.retard_nb ? ', dont ' + eur(t.retard) + ' en retard' : '')
+        : nb(t.encaisse_nb, 'facture payée', 'factures payées');
+    });
   }
 
   function renderDevis(rows) {
@@ -1554,22 +1584,42 @@
     $('avatar').textContent = name.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase();
   }
 
+  // Les 8 dernières semaines, toujours toutes affichées : une semaine sans tri vaut 0.
   function renderBars(rows) {
     var box = $('l-bars');
     box.textContent = '';
     if (!rows.length) {
-      $('l-bars-note').textContent = 'Pas encore d\'emails triés cette période.';
+      box.hidden = true;
+      $('l-bars-note').textContent = 'Pas encore d\'emails triés.';
       return;
     }
-    rows = rows.slice().reverse();
-    var max = Math.max.apply(null, rows.map(function (r) { return r.nombre; })) || 1;
-    rows.forEach(function (r) {
-      var s = document.createElement('span');
-      s.setAttribute('role', 'presentation');
-      s.title = 'Semaine du ' + fmtDay.format(new Date(r.semaine_debut)) + ' : ' + r.nombre + ' emails';
-      s.style.height = Math.max(4, Math.round((r.nombre / max) * 100)) + '%';
-      box.appendChild(s);
+    box.hidden = false;
+    var parSemaine = {};
+    rows.forEach(function (r) { parSemaine[r.semaine_debut] = r.nombre; });
+    var lundi = new Date();
+    lundi.setHours(12, 0, 0, 0);
+    lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7);
+    var semaines = [];
+    for (var i = 7; i >= 0; i--) {
+      var j = new Date(lundi);
+      j.setDate(j.getDate() - 7 * i);
+      semaines.push({ jour: j, nombre: parSemaine[dateIso(j)] || 0 });
+    }
+    var max = Math.max.apply(null, semaines.map(function (s) { return s.nombre; })) || 1;
+    semaines.forEach(function (s) {
+      var col = el('div', 'bar' + (s.nombre ? '' : ' is-vide'));
+      var zone = el('div', 'bar-zone');
+      var barre = el('i');
+      barre.style.height = 'calc((100% - 22px) * ' + (s.nombre / max).toFixed(3) + ')'; // 22px : place du nombre
+      zone.appendChild(el('b', null, String(s.nombre)));
+      zone.appendChild(barre);
+      col.appendChild(zone);
+      col.appendChild(el('span', null, String(s.jour.getDate()).padStart(2, '0') + '/' + String(s.jour.getMonth() + 1).padStart(2, '0')));
+      col.title = 'Semaine du ' + fmtDay.format(s.jour) + ' : ' + s.nombre + (s.nombre > 1 ? ' emails triés' : ' email trié');
+      box.appendChild(col);
     });
+    box.setAttribute('aria-label', semaines.map(function (s) { return 'semaine du ' + fmtDay.format(s.jour) + ' : ' + s.nombre; }).join(', '));
+    $('l-bars-note').textContent = 'Chaque barre est une semaine, datée de son lundi. La dernière est la semaine en cours.';
   }
 
   function renderAutos(rows) {

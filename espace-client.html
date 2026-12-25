@@ -16,14 +16,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preload" href="fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261225a">
-  <link rel="stylesheet" href="css/dashboard.css?v=20261225a">
-  <link rel="stylesheet" href="css/espace-client.css?v=20261225a">
-  <link rel="stylesheet" href="css/fiche-paie.css?v=20261225a">
-  <link rel="stylesheet" href="css/appli.css?v=20261225a">
-  <link rel="stylesheet" href="css/bureau-3d.css?v=20261225a">
-  <link rel="stylesheet" href="css/chatbot.css?v=20261225a">
-  <link rel="stylesheet" href="css/liquid-glass.css?v=20261225a">
+  <link rel="stylesheet" href="css/style.css?v=20261225b">
+  <link rel="stylesheet" href="css/dashboard.css?v=20261225b">
+  <link rel="stylesheet" href="css/espace-client.css?v=20261225b">
+  <link rel="stylesheet" href="css/fiche-paie.css?v=20261225b">
+  <link rel="stylesheet" href="css/appli.css?v=20261225b">
+  <link rel="stylesheet" href="css/bureau-3d.css?v=20261225b">
+  <link rel="stylesheet" href="css/chatbot.css?v=20261225b">
+  <link rel="stylesheet" href="css/liquid-glass.css?v=20261225b">
 </head>
 <body class="ec is-live">
 
@@ -427,6 +427,34 @@
         </article>
       </section>
 
+      <!-- Montants TTC du mois (fonction SQL totaux_euros, la même que pour les rapports envoyés par mail) -->
+      <section aria-labelledby="t-montants">
+        <h2 class="kpis-titre" id="t-montants">Vos montants ce mois</h2>
+        <div class="kpis kpis--euros">
+          <article class="kpi">
+            <span class="kpi-label">Total des devis envoyés</span>
+            <strong class="kpi-value" id="m-devis">—</strong>
+            <span class="kpi-delta" id="m-devis-d"></span>
+          </article>
+          <article class="kpi">
+            <span class="kpi-label">Total des devis signés</span>
+            <strong class="kpi-value" id="m-signes">—</strong>
+            <span class="kpi-delta" id="m-signes-d"></span>
+          </article>
+          <article class="kpi">
+            <span class="kpi-label">Total facturé</span>
+            <strong class="kpi-value" id="m-facture">—</strong>
+            <span class="kpi-delta" id="m-facture-d"></span>
+          </article>
+          <article class="kpi">
+            <span class="kpi-label">Total encaissé</span>
+            <strong class="kpi-value" id="m-encaisse">—</strong>
+            <span class="kpi-delta" id="m-encaisse-d"></span>
+          </article>
+        </div>
+        <p class="fine kpis-note">Montants TTC. Les brouillons ne sont pas comptés.</p>
+      </section>
+
       <!-- Vue 3D du bureau (js/bureau-3d.js) : affichée seulement avec les vraies données du client connecté -->
       <section class="panel bureau" id="bureau" aria-labelledby="t-bureau" hidden>
         <div class="panel-head">
@@ -455,7 +483,7 @@
           <div class="panel-head">
             <h2 id="t-chart">Emails triés par semaine</h2>
           </div>
-          <div class="bars" id="l-bars"></div>
+          <div class="bars" id="l-bars" role="img"></div>
           <p class="fine" id="l-bars-note"></p>
         </section>
 
@@ -626,12 +654,12 @@
     </div>
   </footer>
 
-  <script src="js/dashboard.js?v=20261225a" defer></script>
+  <script src="js/dashboard.js?v=20261225b" defer></script>
   <script src="js/vendor/supabase.js" defer></script>
-  <script src="js/fiche-paie.js?v=20261225a" defer></script>
-  <script src="js/espace-client.js?v=20261225a" defer></script>
-  <script src="js/chatbot.js?v=20261225a" data-espace="client" defer></script>
-  <script src="js/appli.js?v=20261225a" defer></script>
-  <script type="module" src="js/bureau-3d.js?v=20261225a"></script>
+  <script src="js/fiche-paie.js?v=20261225b" defer></script>
+  <script src="js/espace-client.js?v=20261225b" defer></script>
+  <script src="js/chatbot.js?v=20261225b" data-espace="client" defer></script>
+  <script src="js/appli.js?v=20261225b" defer></script>
+  <script type="module" src="js/bureau-3d.js?v=20261225b"></script>
 </body>
 </html>
