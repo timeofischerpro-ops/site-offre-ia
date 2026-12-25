@@ -145,19 +145,36 @@ language plpgsql
 security definer
 set search_path to ''
 as $function$
-declare v_form text; v_url text;
+declare v_form text; v_url text; v_avant public.automatisations_make%rowtype;
 begin
   select formulaire into v_form from public.catalogue_automatisations where code = p_code;
+  select * into v_avant from public.automatisations_make where client_id = p_client and code = p_code for update;
   if v_form = 'devis' then
     select webhook_url into v_url from public.formulaires_devis where client_id = p_client;
   elsif v_form is not null then
     select webhook_url into v_url from public.formulaires where client_id = p_client and type = v_form;
   end if;
+
+  if v_avant.scenario_id <> p_scenario then
+    -- Copie remplacée dans Make : l'ancienne adresse ne répond plus, l'onglet se ferme jusqu'au prochain clic sur l'interrupteur.
+    -- Une adresse déjà changée à la main est gardée.
+    if v_url = v_avant.webhook_url then
+      if v_form = 'devis' then
+        delete from public.formulaires_devis where client_id = p_client;
+      else
+        delete from public.formulaires where client_id = p_client and type = v_form;
+      end if;
+      v_url := null;
+    end if;
+    update public.automatisations_make
+      set scenario_id = p_scenario, webhook_url = coalesce(v_url, p_webhook), allumee = v_url is not null, change_le = now()
+      where client_id = p_client and code = p_code;
+    return;
+  end if;
+
   insert into public.automatisations_make as m (client_id, code, scenario_id, webhook_url, allumee)
   values (p_client, p_code, p_scenario, coalesce(v_url, p_webhook), v_url is not null)
-  on conflict (client_id, code) do update
-    set scenario_id = excluded.scenario_id,
-        webhook_url = case when m.scenario_id = excluded.scenario_id then coalesce(excluded.webhook_url, m.webhook_url) else coalesce(p_webhook, v_url) end;
+  on conflict (client_id, code) do update set webhook_url = coalesce(excluded.webhook_url, m.webhook_url);
 end $function$;
 
 -- Enregistre l'état voulu, ouvre ou ferme l'onglet de l'espace client et met le tableau de bord à jour.
