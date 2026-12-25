@@ -68,6 +68,7 @@ supabase/liens-acces.sql               Liens d'invitation et de mot de passe oub
 supabase/suppressions-admin.sql        Suppression d'un client ou d'un prospect depuis la vue admin
 supabase/interrupteurs-automatisations.sql  Vue admin : un interrupteur par automatisation, relié à Make
 supabase/totaux-en-euros.sql          Totaux en euros du tableau de bord et des trois rapports
+supabase/passage-apres-archivage.sql  Heures gagnées et emails triés : repartent de zéro après un archivage
 supabase/chatbot.sql                   Limites, contexte et historique des chatbots
 supabase/functions/                    Fonctions Edge : creneaux-visio, reserver-visio, inviter-client, lien-acces, chatbot, automatisations
 ```
