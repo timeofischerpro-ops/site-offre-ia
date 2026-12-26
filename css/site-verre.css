@@ -306,7 +306,7 @@ html:has(body.sv) { scroll-padding-top: 98px; }
 
 /* À propos, questions */
 .sv .about-id p span { color: var(--sv-white-2); }
-.sv .about-portrait { background: linear-gradient(145deg, #1f9ccb, #0d6f93); box-shadow: 0 0 0 4px rgba(255, 255, 255, .16); }
+.sv .about-portrait { width: 112px; height: 112px; background: linear-gradient(145deg, #1f9ccb, #0d6f93); box-shadow: 0 0 0 4px rgba(255, 255, 255, .16); }
 .sv .faq { padding: 6px 26px; }
 .sv .faq details:last-child { border-bottom: 0; }
 
