@@ -2,6 +2,7 @@
 
 Entrées détaillées du 15 au 25/12/2026, textes d'origine. Index : `.claude/journal-tests.md`.
 
+- **26/12/2026, 11 h 40 (Paris)** (demande du propriétaire : améliorer le référencement, mais tout garder sur une seule page) : titre et description Google, « à distance, toute la France » dans « À propos », quatre questions fréquentes en plus (relance de devis, emails, impayés, déplacement), données pour Google et plan du site à jour. Ne pas créer de pages par besoin. Reste : déclarer le site dans Google Search Console (par le propriétaire) ; `robots.txt` et le plan du site ne sont pas trouvés seuls, car l'adresse est un sous-dossier de github.io. Nom de domaine prévu plus tard. Vérifié en Chromium à 1440 et 390 px, pas sur un vrai téléphone.
 - **26/12/2026, 11 h 35 (Paris)** (demandes du propriétaire) :
   - « Entreprises » remplace « artisans et TPE » partout sur le site public (titre, description Google, à propos, bas de page, liste des activités du formulaire, image de partage), dans le chatbot et l'en-tête du devis prospect (migration `devis_prospect_cible_entreprises`). La vidéo garde Marc, chauffagiste, comme exemple.
   - Nouvelle section « Vos données, dans le respect du RGPD » avant les garde-fous, et une ligne en haut de l'accueil. Seulement des garanties vraies : contrat article 28, espace client dans l'UE, pas de revente ni d'entraînement de Claude (conditions commerciales d'Anthropic), export et suppression en 7 jours. Ne jamais écrire « licence RGPD » ni « certifié RGPD » : cela n'existe pas ou n'est pas en place.
