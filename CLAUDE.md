@@ -22,8 +22,8 @@ Une nouvelle règle propre à un sujet va dans son fichier, pas ici. Remplacer l
 
 ## Activité (résumé)
 
-- **Métier** : automatisation IA sur mesure pour artisans et TPE, en micro-entreprise. Le propriétaire installe et documente, le client garde ses outils habituels.
-- **Cible** : artisans et petites entreprises. Un métier d'entrée reste à choisir (non décidé à ce jour).
+- **Métier** : automatisation IA sur mesure pour les entreprises, en micro-entreprise. Le propriétaire installe et documente, le client garde ses outils habituels.
+- **Cible** : toutes les entreprises. Sur le site public, dire « entreprises », jamais « artisans et TPE » (demande du propriétaire du 26/12). Un métier d'entrée pour la prospection reste à choisir (non décidé à ce jour).
 - **Offres** (3 blocs depuis le 24/12, textes du site à reprendre tels quels) : « Devis et relances », « Emails et suivi » (emails, demandes, rendez-vous et dossiers clients réunis), « Facturation en brouillon » (fiches de paie comprises) ; ou une seule automatisation, au choix parmi toutes ; et l'offre sur mesure. Le point du matin et le rapport hebdomadaire sont inclus dans l'abonnement.
 - **Parcours** : diagnostic offert (appel et rapport écrit) → devis clair avant tout démarrage (abonnement, installation comprise) → virement du premier mois → invitation à l'espace client → questionnaire → mise en service (formation d'une heure incluse à l'installation) → suivi (point du matin, rapport hebdomadaire, bilan mensuel chiffré).
 - **Principe commercial** : aucun montant public hors la fourchette (« Règles de contenu ») ; les montants viennent des devis (table privée `tarifs`, jamais dans ce dépôt public). Installation comprise, premier mois payé à la commande, **sans engagement**, **aucune garantie de résultat ni remboursement**, 30 jours de corrections. Une adresse mail comprise. Barème complet : `.claude/consignes/interrupteurs-et-tarifs.md`.

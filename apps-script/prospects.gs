@@ -118,9 +118,9 @@ function jourOuvreSuivant(date) {
 
 function construireLigne(d, maintenant) {
   var brut = nettoyer(d.cible, 160);
-  var cible = /^Artisan du bâtiment/.test(brut) ? 'Artisan bâtiment'
-    : /^Artisan de services/.test(brut) ? 'Artisan services'
-    : /^TPE de services/.test(brut) ? 'TPE de services' : 'Autre';
+  var cible = /^(Artisan du bâtiment|Bâtiment et travaux)/.test(brut) ? 'Artisan bâtiment'
+    : /^(Artisan de services|Services de proximité)/.test(brut) ? 'Artisan services'
+    : /^(TPE de services|Services aux entreprises)/.test(brut) ? 'TPE de services' : 'Autre';
   var notes = [
     d.priorite ? 'Priorité : ' + nettoyer(d.priorite, 80) : '',
     d.volume_devis ? 'Devis par semaine : ' + nettoyer(d.volume_devis, 40) : '',
