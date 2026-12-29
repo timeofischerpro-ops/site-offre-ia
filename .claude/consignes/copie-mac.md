@@ -11,7 +11,7 @@ Le propriétaire garde une copie du site sur son Mac : `/Users/timeofischer/Desk
 
 | Fichier du dépôt | Nom dans le dossier Mac (`2 Site internet/`) |
 |---|---|
-| `index.html`, `admin.html`, `espace-client.html`, `conditions-generales.html`, `confidentialite.html`, `documents-legaux.html`, `mentions-legales.html`, `robots.txt`, `sitemap.xml`, `site.webmanifest` | même nom |
+| `index.html`, `admin.html`, `espace-client.html`, `conditions-generales.html`, `confidentialite.html`, `documents-legaux.html`, `mentions-legales.html`, `robots.txt`, `sitemap.xml`, `site.webmanifest`, `favicon.ico` | même nom |
 | `404.html` | `Page introuvable (404).html` |
 | `espace-client.webmanifest`, `admin.webmanifest`, `sw-appli.js`, `hors-ligne.html` | même nom (applis installables, voir `js/appli.js`) |
 | `css/appli.css` | `Mise en forme (css)/Mise en forme du bandeau d'installation.css` |

@@ -404,3 +404,5 @@ html:not(.js) .sv li:focus-within .menu-verre { display: block; }
 .sv .video-offre__cadre video { aspect-ratio: 1; object-fit: cover; }
 .sv .video-offre__cadre.est-lancee video { aspect-ratio: 9 / 16; object-fit: contain; }
 @media (max-width: 899px) { .sv .video-offre__cadre { width: 220px; } }
+/* Question fermée à l'intérieur d'un groupe ouvert : garder le « + » */
+.sv .faq details[open] details:not([open]) > summary::after { transform: rotate(90deg); }
