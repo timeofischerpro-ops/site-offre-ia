@@ -590,3 +590,9 @@
   });
 
 })();
+
+/* Vidéo de l'offre : carrée au repos, elle reprend sa hauteur entière au lancement */
+(function () {
+  var video = document.querySelector('.video-offre__cadre video');
+  if (video) video.addEventListener('play', function () { video.parentNode.classList.add('est-lancee'); });
+})();

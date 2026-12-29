@@ -244,15 +244,69 @@ html:not(.js) .sv li:focus-within .menu-verre { display: block; }
 .sv .chatbot-tete h2 { font-size: 1.125rem; letter-spacing: 0; }
 .sv .chatbot-ouvrir { border: 0; background: #3a251a; box-shadow: var(--reflet), 0 12px 28px rgba(10, 5, 3, .5); }
 
+/* ---------- Version allégée (29/12/2026) : l'essentiel visible, le reste replié ---------- */
+.service-court { display: none; margin: 0; color: var(--ink-soft); }
+.sv .compris { max-width: 86ch; margin: 34px 0 8px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--ink-soft); }
+.sv details.service--custom { margin-top: 22px; padding-top: 0; }
+.sv .service--custom summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 18px 0; font-size: 1.2rem; font-weight: 600; color: #fff; cursor: pointer; list-style: none; }
+.sv .service--custom summary::-webkit-details-marker { display: none; }
+.sv .service--custom summary span { font-size: 1rem; font-weight: 400; color: var(--ink-soft); }
+.sv .service--custom summary::after { content: ""; width: 8px; height: 8px; margin-left: auto; border: solid #ffd6ad; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.sv .service--custom[open] summary::after { transform: rotate(225deg); }
+.sv .gain-days, .sv .gain-detail { display: none; }
+.sv .gain-euros { margin-bottom: 20px; }
+.sv .gain-hyp .gain-field--taux { margin: 18px 0; }
+.sv .price-item ul { margin: 0 0 18px; padding-left: 1.1em; color: var(--ink-soft); }
+.sv .price-item li + li { margin-top: 8px; }
+.sv .steps .step { padding-bottom: 28px; }
+.confiance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 60px; }
+.sv .confiance-grid h2 { margin-bottom: 22px; font-size: clamp(1.7rem, 2.6vw, 2.2rem); text-wrap: balance; min-height: 2.2em; }
+.confiance-grid .donnees-note { grid-column: 1 / -1; }
+.sv .not-list li + li { margin-top: 4px; }
+.sv .faq-plus > summary { color: #ffd6ad; }
+
+/* ---------- Blocs clairs, exemple de relance, présentation ---------- */
+.sv .clair { --ink: #22140e; --ink-soft: #4d3b30; --muted: #6a574b; --line: rgba(74, 46, 28, .2); color: var(--ink); }
+.sv .clair > .container { background: linear-gradient(135deg, rgba(255, 253, 250, .97), rgba(243, 230, 216, .93)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), 0 18px 44px rgba(10, 5, 3, .34); }
+.sv .clair h2, .sv .clair h3, .sv .clair strong { color: var(--ink); }
+.sv .clair .section-head p, .sv .clair .section-lead, .sv .clair .step p { color: var(--ink-soft); }
+.sv .clair .steps::before { background: rgba(74, 46, 28, .25); }
+.sv .clair .steps::after { background: #b8662a; }
+.sv .clair .step-num, .js .sv .clair .step:not(.is-active) .step-num { background: #6b4f3f; color: #fff; }
+.js .sv .clair .step.is-active .step-num { background: #a4561f; color: #fff; }
+.exemple-grid { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 56px; }
+.sv .exemple-grid h2 { margin-bottom: 16px; }
+.mail-ex { margin: 0; padding: 26px 30px 24px; border-radius: 22px; background: #fff; box-shadow: 0 16px 38px rgba(74, 46, 28, .2); color: #22140e; }
+.mail-ex p { margin: 0 0 12px; font-size: 1.02rem; line-height: 1.5; }
+.mail-ex p:last-child { margin-bottom: 0; }
+.mail-ex figcaption { margin-bottom: 16px; font-size: .92rem; color: #6a574b; }
+.mail-ex .mail-tete { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; font-size: .95rem; color: #6a574b; }
+.mail-tete span { padding: 3px 11px; border-radius: 12px; background: #fbe3cb; color: #7a3d11; font-weight: 600; }
+.mail-ex .mail-objet { padding-bottom: 14px; border-bottom: 1px solid #eadfd3; font-size: 1.2rem; font-weight: 700; }
+.apropos-grid { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 60px; }
+.sv .apropos-grid .about-id { flex-direction: column; align-items: center; margin: 0; text-align: center; }
+.sv .apropos-grid .about-portrait { width: 170px; height: 170px; }
+.sv .apropos-grid h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
+.sv .apropos-grid .section-lead { margin-bottom: 0; }
+.sv #confiance .confiance-grid { margin-top: 26px; }
+.sv #confiance h2 { min-height: 0; }
+.sv .tel { display: none; }
+
 @media (max-width: 1240px) { .sv.en-haut .chatbot:not(.est-ouvert) { visibility: hidden; } }
 @media (max-width: 1080px) {
   .sv .tarifs-grid, .sv .method-grid, .sv .faq-grid, .sv .devis-grid, .sv .about-grid { gap: 36px; }
   .sv .site-header .main-nav .onglet { padding: 0 13px; }
 }
 @media (max-width: 960px) {
-  .sv .site-header .main-nav .onglet { min-width: 46px; padding: 0 11px; }
-  .sv .site-header .onglet span, .header-appel span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .sv .site-header .header-appel { justify-content: center; width: 58px; padding: 0; }
+  .sv .ordi { display: none; }
+  .sv .site-header .main-nav .menu-verre a.tel { display: block; }
+  .sv .site-header .tel:not(a) { display: inline; }
+  .sv .site-header .verre { height: 64px; border-radius: 32px; }
+  .sv .site-header .brand.verre { width: 64px; }
+  .sv .site-header .main-nav .onglet, .sv .site-header .header-appel { flex-direction: column; gap: 4px; font-size: .75rem; font-weight: 600; line-height: 1; }
+  .sv .site-header .main-nav .onglet { width: 62px; min-height: 54px; padding: 0; border-radius: 27px; }
+  .sv .site-header .header-appel { justify-content: center; width: 64px; padding: 0; }
+  .sv .menu-verre { top: 76px; }
   .sv .menu-verre.menu-verre.menu-verre { left: 50%; width: min(350px, calc(100vw - 24px)); transform: translateX(-50%); }
   .sv .bricks { grid-template-columns: minmax(0, 1fr); gap: 34px; }
 }
@@ -277,7 +331,38 @@ html:not(.js) .sv li:focus-within .menu-verre { display: block; }
   .sv .steps, .sv .guards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; padding: 0; overflow: visible; }
   .sv .steps::before, .sv .steps::after { display: block; left: 21px; }
   .sv .steps .step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; padding: 0 0 30px; border: 0; background: none; }
+  .sv .steps .step { gap: 14px; padding-bottom: 20px; }
   .sv .steps .step:last-child { padding-bottom: 0; }
+  .sv .step p { font-size: 1rem; }
+  /* Téléphone : une phrase par bloc, les listes sont dans « Voir le détail » */
+  .sv .service-points { display: none; }
+  .service-court { display: block; grid-column: 2; }
+  .sv .bricks { gap: 0; margin: 8px 0 0; }
+  .sv .bricks .service { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 2px 16px; padding: 18px 0 8px; border-top: 1px solid var(--line); }
+  .sv .bricks .service:first-child { border-top: 0; }
+  .sv .bricks .service-icon { grid-row: span 2; width: 46px; height: 46px; margin: 2px 0 0; border-radius: 15px; }
+  .sv .bricks .service-icon svg { width: 23px; height: 23px; }
+  .sv .bricks .service-title { margin: 0; font-size: 1.25rem; }
+  .sv .bricks .service-detail { grid-column: 2; }
+  .sv .bricks .service-detail[open] { grid-column: 1 / -1; }
+  .sv .compris { margin-top: 14px; padding-top: 18px; font-size: 1rem; }
+  .sv .quote-doc { display: none; }
+  .sv .faq summary { padding-top: 15px; padding-bottom: 15px; font-size: 1.06rem; line-height: 1.35; }
+  .sv .section-head { margin-bottom: 18px; }
+  .sv .faq-grid, .sv .devis-grid, .sv .method-grid, .sv .tarifs-grid, .sv .about-grid, .sv .gain-grid, .sv .video-offre__grid { gap: 22px; }
+  .video-offre__cadre { width: 210px; }
+  .confiance-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .exemple-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .mail-ex { padding: 18px 18px 18px; border-radius: 20px; }
+  .mail-ex p { font-size: 1rem; }
+  .apropos-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .sv .apropos-grid .about-id { flex-direction: row; text-align: left; }
+  .sv .apropos-grid .about-portrait { width: 92px; height: 92px; }
+  .sv .confiance-grid h2 { min-height: 0; margin-bottom: 14px; }
+  .confiance-grid .donnees-note { margin: 0; }
+  .sv .about-portrait { width: 76px; height: 76px; }
+  .sv .site-footer .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .sv .site-footer .footer-brand { grid-column: 1 / -1; }
   .sv .guards li { display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 16px; padding: 20px 0; border-top: 1px solid var(--line); }
   .sv .guards li > p { grid-column: 2; margin: 0; font-size: 1rem; }
   .sv .guards h3 { margin-bottom: 6px; font-size: 1.18rem; }
@@ -293,10 +378,11 @@ html:not(.js) .sv li:focus-within .menu-verre { display: block; }
   .sv .site-header--solid .brand, .sv .back-link { height: 50px; padding: 0 16px; font-size: .95rem; }
   .sv .site-header--solid .wordmark { font-size: 1.3rem; }
 }
-@media (max-width: 385px) {
+@media (max-width: 430px) {
   .sv .site-header .header-inner { gap: 6px; padding: 0 6px; }
-  .sv .site-header .main-nav .onglet { min-width: 42px; padding: 0 9px; }
-  .sv .site-header .brand, .sv .site-header .header-appel { width: 52px; }
+  .sv .site-header .main-nav .onglet { width: 52px; font-size: .7rem; }
+  .sv .site-header .brand.verre, .sv .site-header .header-appel { width: 56px; height: 56px; border-radius: 28px; }
+  .sv .site-header .header-appel { font-size: .7rem; }
 }
 /* Sans flou possible, ou transparence réduite demandée : verre presque opaque */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -305,3 +391,16 @@ html:not(.js) .sv li:focus-within .menu-verre { display: block; }
 @media (prefers-reduced-transparency: reduce) {
   .verre, .sv .menu-verre, .sv .section > .container, .sv .legal-card, .sv .error-page .container, .sv .site-footer, .sv .site-header .verre::before { background-color: #26170f; }
 }
+
+@media (max-width: 345px) {
+  .sv .site-header .header-inner { gap: 4px; }
+  .sv .site-header .main-nav .onglet { width: 45px; font-size: .62rem; }
+  .sv .site-header .brand.verre, .sv .site-header .header-appel { width: 48px; }
+  .sv .site-header .header-appel { font-size: .62rem; }
+}
+
+/* Vidéo : carrée au repos, en entier dès qu'on la lance */
+.sv .video-offre__cadre { width: 280px; }
+.sv .video-offre__cadre video { aspect-ratio: 1; object-fit: cover; }
+.sv .video-offre__cadre.est-lancee video { aspect-ratio: 9 / 16; object-fit: contain; }
+@media (max-width: 899px) { .sv .video-offre__cadre { width: 220px; } }
