@@ -87,7 +87,7 @@
     }
     $('login-msg').textContent = 'Envoi en cours…';
     db.auth.resetPasswordForEmail(email, {
-      redirectTo: 'https://timeofischerpro-ops.github.io/site-offre-ia/admin.html'
+      redirectTo: 'https://fischer-automate.fr/admin.html'
     }).then(function (r) {
       if (r.error && (r.error.status === 429 || /rate limit|security purposes/i.test(r.error.message || ''))) {
         $('login-msg').textContent = 'Trop de demandes en peu de temps. Réessayez dans une heure, ou utilisez le dernier mail déjà reçu.';

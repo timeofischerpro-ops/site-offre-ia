@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://timeofischerpro-ops.github.io/site-offre-ia/sitemap.xml
+Sitemap: https://fischer-automate.fr/sitemap.xml

@@ -45,7 +45,7 @@ begin
     values (p_user, p_motif, encode(extensions.digest(v_jeton, 'sha256'), 'hex'),
             now() + case p_motif when 'invitation' then interval '7 days' else interval '1 hour' end);
 
-  v_lien := 'https://timeofischerpro-ops.github.io/site-offre-ia/espace-client.html#acces=' || v_jeton;
+  v_lien := 'https://fischer-automate.fr/espace-client.html#acces=' || v_jeton;
   if p_motif = 'invitation' then
     v_objet := 'Votre espace client est prêt';
     v_html := '<p>Votre espace client est ouvert. Choisissez votre mot de passe, puis remplissez le questionnaire de démarrage : il prend une dizaine de minutes.</p>'

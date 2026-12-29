@@ -208,7 +208,7 @@ begin
   if v_admin is not null then
     perform public.envoyer_mail(v_admin, 'Envoi automatique à valider : ' || left(c.nom_entreprise, 80),
       '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px"><p>Le client <b>' || public.esc_html(c.nom_entreprise) || '</b> a signé l''accord et demande l''envoi automatique.<br>'
-      || 'Rien ne part seul tant que vous n''avez pas accepté : <a href="https://timeofischerpro-ops.github.io/site-offre-ia/admin.html#t-envois">ouvrir la vue admin</a>.</p>' || v_html || '</div>');
+      || 'Rien ne part seul tant que vous n''avez pas accepté : <a href="https://fischer-automate.fr/admin.html#t-envois">ouvrir la vue admin</a>.</p>' || v_html || '</div>');
   end if;
   return json_build_object('ok', true);
 end $$;

@@ -337,7 +337,7 @@ begin
   -- Bandeaux : img/devis-bandeau.jpg et img/mail-bandeau.jpg, hébergés sur le site (ne pas le renommer ni le supprimer).
   doc := '<html><head><style>@page{size:595pt 842pt;margin:40pt 42pt}</style></head><body><div style="font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#33261f">'
     || case when test then '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr><td bgcolor="#fdf0e1" style="background-color:#fdf0e1;padding:8px 14px;color:#a14b06;font-size:9pt;text-align:center"><p style="margin:0;line-height:1.15"><strong>EXEMPLE DE TEST</strong> – document fictif, sans valeur commerciale</p></td></tr></table>' else '' end
-    || '<p style="margin:0"><img src="https://timeofischerpro-ops.github.io/site-offre-ia/img/devis-bandeau.jpg" width="624" height="80" alt="fischer. automate, automatisation IA pour les entreprises"></p><table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:10px"><tr><td style="padding:2px 4px;vertical-align:top"><p style="margin:0;line-height:1.15"><span style="font-size:20pt;font-weight:bold;color:#33261f">Devis</span></p></td><td style="padding:2px 4px;vertical-align:top;text-align:right"><p style="margin:0;line-height:1.15"><strong>N° '
+    || '<p style="margin:0"><img src="https://fischer-automate.fr/img/devis-bandeau.jpg" width="624" height="80" alt="fischer. automate, automatisation IA pour les entreprises"></p><table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:10px"><tr><td style="padding:2px 4px;vertical-align:top"><p style="margin:0;line-height:1.15"><span style="font-size:20pt;font-weight:bold;color:#33261f">Devis</span></p></td><td style="padding:2px 4px;vertical-align:top;text-align:right"><p style="margin:0;line-height:1.15"><strong>N° '
     || public.esc_html(num)
     || '</strong><br><span style="font-size:9pt;color:#6b5d54">'
     || to_char(now() at time zone 'Europe/Paris', 'DD/MM/YYYY')
@@ -372,7 +372,7 @@ begin
 
   html := '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#33261f;max-width:600px">'
     || case when test then '<p style="background:#fff4d6;padding:8px 12px;border-radius:8px"><strong>Test interne</strong> : devis fictif, sans valeur commerciale.</p>' else '' end
-    || '<img src="https://timeofischerpro-ops.github.io/site-offre-ia/img/mail-bandeau.jpg" width="600" alt="fischer. automate" style="width:100%;max-width:600px;height:auto;display:block;border-radius:14px"><div style="padding:8px 6px"><p>Bonjour '
+    || '<img src="https://fischer-automate.fr/img/mail-bandeau.jpg" width="600" alt="fischer. automate" style="width:100%;max-width:600px;height:auto;display:block;border-radius:14px"><div style="padding:8px 6px"><p>Bonjour '
     || public.esc_html(p.nom)
     || ',</p><p>Merci pour notre échange. Vous trouverez en pièces jointes le devis n° '
     || public.esc_html(num)
