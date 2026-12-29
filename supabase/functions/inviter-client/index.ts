@@ -7,7 +7,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const CORS = {
-  'Access-Control-Allow-Origin': 'https://timeofischerpro-ops.github.io',
+  'Access-Control-Allow-Origin': 'https://fischer-automate.fr',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
@@ -15,7 +15,17 @@ const CORS = {
 const json = (corps: unknown, statut = 200) =>
   new Response(JSON.stringify(corps), { status: statut, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
-Deno.serve(async (req: Request) => {
+// Adresses du site autorisées : le domaine, et l'ancienne adresse GitHub (redirigée vers lui).
+const ORIGINES = ['https://fischer-automate.fr', 'https://www.fischer-automate.fr', 'https://timeofischerpro-ops.github.io'];
+const avecOrigine = (traiter: (req: Request) => Promise<Response>) => async (req: Request) => {
+  const reponse = await traiter(req);
+  const origine = req.headers.get('Origin') ?? '';
+  if (ORIGINES.includes(origine)) reponse.headers.set('Access-Control-Allow-Origin', origine);
+  reponse.headers.set('Vary', 'Origin');
+  return reponse;
+};
+
+Deno.serve(avecOrigine(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return json({ ok: false, erreur: 'Méthode non autorisée.' }, 405);
 
@@ -79,4 +89,4 @@ Deno.serve(async (req: Request) => {
   await svc.rpc('journaliser', { p_categorie: 'Invitation', p_client: id, p_detail: 'Invitation envoyée à ' + email });
 
   return json({ ok: true, id, email });
-});
+}));
