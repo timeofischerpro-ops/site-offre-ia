@@ -1,6 +1,6 @@
 # Consignes pour Claude — site-offre-ia
 
-Site HTML/CSS/JS sans framework, publié par GitHub Pages. L'espace client et la vue admin lisent Supabase ; les automatisations tournent dans Make.
+Site HTML/CSS/JS sans framework, publié par GitHub Pages sur https://fischer-automate.fr (domaine chez OVH ; ne jamais retirer le fichier `CNAME`). L'espace client et la vue admin lisent Supabase ; les automatisations tournent dans Make.
 
 Ce fichier garde les règles valables partout. Le détail de chaque sujet est dans `.claude/consignes/` : **avant de modifier un sujet du tableau, lire son fichier.**
 

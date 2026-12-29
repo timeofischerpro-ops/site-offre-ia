@@ -44,6 +44,7 @@ Le propriétaire garde une copie du site sur son Mac : `/Users/timeofischer/Desk
 | `js/dashboard.js` | `Scripts du site (js)/Tableau de bord (dashboard).js` |
 | `js/admin.js` | `Scripts du site (js)/Tableau de bord admin (admin).js` |
 | `js/vendor/supabase.js`, `js/vendor/LICENSE-supabase.txt` | `Scripts du site (js)/Bibliothèque externe/Bibliothèque Supabase.js` et `Licence de la bibliothèque Supabase.txt` |
+| `supabase/adresse-du-site.sql` | `Base de données (supabase)/Fonctions SQL - adresse du site.sql` |
 | `supabase/schema.sql` | `Base de données (supabase)/Structure des tables.sql` |
 | `supabase/automatisations-make.sql` | `Base de données (supabase)/Fonctions SQL - automatisations Make.sql` |
 | `supabase/devis-prospects.sql` | `Base de données (supabase)/Fonctions SQL - devis prospects.sql` |
@@ -85,6 +86,6 @@ Le propriétaire garde une copie du site sur son Mac : `/Users/timeofischer/Desk
 | `.claude/journal-tests.md` | `3 Rapports d'avancement/Journal des tests.md` (à côté du dossier « 2 Site internet ») |
 | `.claude/journal/*.md` | `3 Rapports d'avancement/Journal des tests/` (même nom) |
 
-**Non copiés** : `CLAUDE.md`, `README.md`, `apps-script/`, `.claude/skills/`, `.claude/consignes/`, `_logos-prototypes/`, `outils/`.
+**Non copiés** : `CNAME`, `CLAUDE.md`, `README.md`, `apps-script/`, `.claude/skills/`, `.claude/consignes/`, `_logos-prototypes/`, `outils/`.
 
 **Jamais dans la copie** : clés d'accès, mots de passe, adresses de webhook (même règle que le `LISEZMOI.md` du dossier Mac).
