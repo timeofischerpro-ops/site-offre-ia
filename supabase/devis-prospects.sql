@@ -319,69 +319,64 @@ begin
   test := coalesce((p.donnees->>'test')::boolean, false);
 
   for l in select * from jsonb_array_elements(d->'lignes') loop
-    lignes := lignes || '<tr><td style="padding:5px 8px;border-bottom:1px solid #d9e2ec">Installation – ' || public.esc_html(l->>'libelle')
-      || '</td><td style="padding:5px 8px;border-bottom:1px solid #d9e2ec;text-align:right;white-space:nowrap">' || public.montant_fr((l->>'montant')::numeric) || '</td></tr>';
+    lignes := lignes || '<tr><td style="padding:8px 14px;border-bottom:1px solid #e4dad0">'
+    || public.esc_html(l->>'libelle')
+    || '</td><td style="padding:8px 14px;border-bottom:1px solid #e4dad0;text-align:right;white-space:nowrap">'
+    || public.montant_fr((l->>'montant')::numeric)
+    || '</td></tr>';
   end loop;
-  if (d->>'remise')::numeric > 0 then
-    lignes := lignes || '<tr><td style="padding:5px 8px;border-bottom:1px solid #d9e2ec">Remise ' || (d->>'remise_pourcent') || ' % sur les 4 blocs</td><td style="padding:5px 8px;border-bottom:1px solid #d9e2ec;text-align:right">− '
-      || public.montant_fr((d->>'remise')::numeric) || '</td></tr>';
-  end if;
-
   if p.engagement then
-    m := '<p>Formule choisie : engagement de ' || (d->>'engagement_mois') || ' mois, dont ' || (d->>'mois_offerts')
+    m := '<p style="margin:6px 0">Formule choisie : engagement de ' || (d->>'engagement_mois') || ' mois, dont ' || (d->>'mois_offerts')
       || ' offert. Total sur la durée : ' || public.montant_fr((d->>'total_engagement')::numeric) || '.</p>';
   else
-    m := '<p>Abonnement <strong>sans engagement</strong> : arrêt possible à tout moment, à la fin du mois en cours.<br>'
+    m := '<p style="margin:6px 0">Abonnement <strong>sans engagement</strong> : arrêt possible à tout moment, à la fin du mois en cours.<br>'
       || 'Option : engagement de ' || (d->'option_engagement'->>'mois') || ' mois avec '
       || (d->'option_engagement'->>'mois_offerts') || ' mois offert.</p>';
   end if;
 
-  doc := '<div style="font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#0b1220">'
+  -- Bandeau : img/mail-bandeau.jpg, hébergé sur le site (ne pas le renommer ni le supprimer).
+  doc := '<div style="font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#33261f">'
     || case when test then '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr><td bgcolor="#fdf0e1" style="background-color:#fdf0e1;padding:8px 14px;color:#a14b06;font-size:9pt;text-align:center"><strong>EXEMPLE DE TEST</strong> – document fictif, sans valeur commerciale</td></tr></table>' else '' end
-    || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr>'
-    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;padding:10px 16px;color:#0b1220"><span style="font-size:16pt;font-weight:bold;color:#0b1220">fischer</span><span style="font-size:16pt;font-weight:bold;color:#0a7d57">.</span><span style="font-size:16pt;color:#0b1220"> automate</span><br><span style="font-size:9pt;color:#5d6779">Automatisation IA pour les entreprises</span></td>'
-    || '<td bgcolor="#f4f6f9" style="background-color:#f4f6f9;padding:10px 16px;text-align:right;color:#0b1220"><span style="font-size:18pt;font-weight:bold;color:#0a7d57">DEVIS</span><br><span style="font-size:10pt;color:#0b1220">N° ' || public.esc_html(num) || '</span><br><span style="font-size:9pt;color:#5d6779">' || to_char(now() at time zone 'Europe/Paris', 'DD/MM/YYYY') || ' · valable 30 jours</span></td>'
-    || '</tr></table>'
-    || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr><td bgcolor="#10b981" style="background-color:#10b981;font-size:3pt;line-height:3pt;height:5px">&nbsp;</td></tr></table>'
-    || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:6px"><tr>'
-    || '<td style="width:50%;padding:6px 4px;vertical-align:top"><span style="font-size:8pt;font-weight:bold;color:#0a7d57;letter-spacing:1px">ÉMIS PAR</span><br><strong>fischer. automate</strong><br>Timéo Fischer<br><span style="color:#5d6779">Automatisation IA sur mesure</span></td>'
-    || '<td style="width:50%;padding:6px 4px;vertical-align:top"><span style="font-size:8pt;font-weight:bold;color:#0a7d57;letter-spacing:1px">DESTINATAIRE</span><br><strong>' || public.esc_html(coalesce(nullif(trim(p.entreprise), ''), p.nom)) || '</strong><br>À l''attention de ' || public.esc_html(p.nom)
-    || coalesce('<br><span style="color:#5d6779">' || public.esc_html(nullif(trim(p.donnees->>'ville'), '')) || '</span>', '') || '</td>'
-    || '</tr></table>'
-    || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:10px"><tr>'
-    || '<td bgcolor="#e3f5ec" style="background-color:#e3f5ec;padding:9px 12px;color:#066446;font-weight:bold;font-size:9pt">DÉSIGNATION</td>'
-    || '<td bgcolor="#e3f5ec" style="background-color:#e3f5ec;padding:9px 12px;color:#066446;font-weight:bold;font-size:9pt;text-align:right">MONTANT</td></tr>'
-    || lignes || '</table>'
-    || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:8px"><tr>'
-    || '<td bgcolor="#0a7d57" style="background-color:#0a7d57;padding:10px 14px;color:#ffffff;font-size:12pt"><strong>Installation à régler (une fois)</strong></td>'
-    || '<td bgcolor="#0a7d57" style="background-color:#0a7d57;padding:10px 14px;color:#ffffff;font-size:14pt;text-align:right;white-space:nowrap"><strong>' || public.montant_fr((d->>'installation_nette')::numeric) || '</strong></td></tr>'
-    || '<tr><td bgcolor="#e3f5ec" style="background-color:#e3f5ec;padding:9px 14px;color:#066446"><strong>Abonnement mensuel</strong><br><span style="font-size:9pt">Suivi, maintenance, point du matin et rapport hebdomadaire inclus'
-    || case when d ? 'boites' then '<br>' || jsonb_array_length(d->'briques') || case when jsonb_array_length(d->'briques') > 1 then ' blocs, ' else ' bloc, ' end
-         || case when (d->>'boites_en_plus')::int > 0 then (d->>'boites') || ' boîtes mail branchées' else 'jusqu''à ' || (d->>'boites_incluses') || ' boîtes mail branchées' end
-       else '' end
-    || '</span></td>'
-    || '<td bgcolor="#e3f5ec" style="background-color:#e3f5ec;padding:9px 14px;color:#066446;font-size:12pt;text-align:right;white-space:nowrap"><strong>' || public.montant_fr((d->>'maintenance_mensuelle')::numeric) || ' / mois</strong></td></tr></table>'
+    || '<p style="margin:0"><img src="https://timeofischerpro-ops.github.io/site-offre-ia/img/mail-bandeau.jpg" width="640" height="114" alt="fischer. automate, automatisation IA pour les entreprises"></p><table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:10px"><tr><td style="padding:4px;vertical-align:top"><span style="font-size:20pt;font-weight:bold;color:#33261f">Devis</span></td><td style="padding:4px;vertical-align:top;text-align:right"><strong>N° '
+    || public.esc_html(num)
+    || '</strong><br><span style="font-size:9pt;color:#6b5d54">'
+    || to_char(now() at time zone 'Europe/Paris', 'DD/MM/YYYY')
+    || ', valable 30 jours</span></td></tr></table><table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:6px"><tr><td style="width:50%;padding:6px 4px;vertical-align:top"><span style="font-size:10pt;font-weight:bold;color:#8a5530">Émis par</span><br><strong>fischer. automate</strong><br>Timéo Fischer<br><span style="color:#6b5d54">Automatisation IA sur mesure</span></td><td style="width:50%;padding:6px 4px;vertical-align:top"><span style="font-size:10pt;font-weight:bold;color:#8a5530">Destinataire</span><br><strong>'
+    || public.esc_html(coalesce(nullif(trim(p.entreprise), ''), p.nom))
+    || '</strong><br>À l''attention de '
+    || public.esc_html(p.nom)
+    || coalesce('<br><span style="color:#6b5d54">' || public.esc_html(nullif(trim(p.donnees->>'ville'), '')) || '</span>', '')
+    || '</td></tr></table><table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:10px"><tr><td bgcolor="#f6f0e9" style="background-color:#f6f0e9;padding:9px 14px;color:#33261f"><strong>Désignation</strong></td><td bgcolor="#f6f0e9" style="background-color:#f6f0e9;padding:9px 14px;color:#33261f;text-align:right;white-space:nowrap"><strong>Par mois</strong></td></tr>'
+    || lignes
+    || '</table><table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:8px"><tr><td bgcolor="#33261f" style="background-color:#33261f;padding:10px 14px;color:#ffffff"><span style="font-size:12pt"><strong>Abonnement mensuel</strong></span><br><span style="font-size:9pt">Installation, suivi, maintenance, point du matin et rapport hebdomadaire compris<br>'
+    || coalesce(public.esc_html(d->>'volume_texte') || '<br>', '')
+    || case when (d->>'boites')::int = 1 then 'Une boîte mail branchée'
+            when (d->>'boites_en_plus')::int > 0 then (d->>'boites') || ' boîtes mail branchées'
+            else 'Jusqu''à ' || (d->>'boites_incluses') || ' boîtes mail branchées' end
+    || '</span></td><td bgcolor="#33261f" style="background-color:#33261f;padding:10px 14px;color:#ffffff;text-align:right;white-space:nowrap"><span style="font-size:14pt"><strong>'
+    || public.montant_fr((d->>'maintenance_mensuelle')::numeric)
+    || '</strong></span> / mois</td></tr>'
+    || case when (d->>'installation_nette')::numeric > 0 then '<tr><td bgcolor="#f6f0e9" style="background-color:#f6f0e9;padding:9px 14px;color:#33261f">Branchement des boîtes mail en plus (une fois)</td><td bgcolor="#f6f0e9" style="background-color:#f6f0e9;padding:9px 14px;color:#33261f;text-align:right;white-space:nowrap">' || public.montant_fr((d->>'installation_nette')::numeric) || '</td></tr>' else '' end
+    || '<tr><td bgcolor="#f6f0e9" style="background-color:#f6f0e9;padding:9px 14px;color:#33261f"><strong>À régler à la commande</strong><br><span style="font-size:9pt">Premier mois d''abonnement'
+    || case when (d->>'installation_nette')::numeric > 0 then ' et branchement des boîtes en plus' else '' end
+    || '</span></td><td bgcolor="#f6f0e9" style="background-color:#f6f0e9;padding:9px 14px;color:#33261f;text-align:right;white-space:nowrap"><strong>'
+    || public.montant_fr((d->'paiement'->>'a_la_commande')::numeric)
+    || '</strong></td></tr></table><p style="margin:4px 0;font-size:9pt;color:#6b5d54">TVA non applicable, art. 293 B du CGI</p>'
     || m
-    || '<p style="margin:6px 0 2px"><span style="font-size:8pt;font-weight:bold;color:#0a7d57;letter-spacing:1px">PAIEMENT</span><br>Installation réglée par virement : ' || public.montant_fr((d->'paiement'->>'a_la_commande')::numeric)
-    || ' à la commande, ' || public.montant_fr((d->'paiement'->>'a_la_mise_en_service')::numeric) || ' à la mise en service. L''abonnement commence à la mise en service.</p>'
-    || '<p style="margin:6px 0 2px"><span style="font-size:8pt;font-weight:bold;color:#0a7d57;letter-spacing:1px">COMPRIS</span><br>'
-    || '• Installation sur vos propres outils, testée sur vos vraies données<br>• Formation d''une heure<br>• Brouillons d''abord : rien ne part sans votre validation<br>• Alerte en cas de panne et 30 jours de corrections</p>'
-    || '<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:6px"><tr>'
-    || '<td style="border:1px solid #cbd2dc;padding:12px 14px;width:100%"><span style="font-size:8pt;font-weight:bold;color:#0a7d57;letter-spacing:1px">BON POUR ACCORD</span><br><span style="font-size:9pt;color:#5d6779">Date, nom et signature, précédés de « Bon pour accord ». Conditions générales de prestation jointes.</span><br><br></td>'
-    || '</tr></table>'
-    || '<p style="font-size:8pt;color:#8490a5;text-align:center;margin-top:8px">fischer. automate · Devis n° ' || public.esc_html(num) || '</p></div>';
+    || '<p style="margin:6px 0 2px"><span style="font-size:10pt;font-weight:bold;color:#8a5530">Paiement</span><br>Par virement : le premier mois à la commande, puis chaque mois. Le premier mois court à partir de la mise en service ; le paiement suivant est dû un mois après cette date.</p><p style="margin:6px 0 2px"><span style="font-size:10pt;font-weight:bold;color:#8a5530">Compris</span><br>• Installation comprise, sur vos propres outils, testée sur vos vraies données<br>• Formation d''une heure<br>• Brouillons d''abord : rien ne part sans votre validation<br>• Alerte en cas de panne et 30 jours de corrections</p><table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:6px"><tr><td style="border:1px solid #c9b8a8;padding:12px 14px;width:100%"><span style="font-size:10pt;font-weight:bold;color:#8a5530">Bon pour accord</span><br><span style="font-size:9pt;color:#6b5d54">Date, nom et signature, précédés de « Lu et approuvé, bon pour accord ». Conditions générales de prestation jointes.</span><br><br><br></td></tr></table><p style="font-size:8pt;color:#6b5d54;text-align:center;margin-top:8px">fischer. automate, devis n° '
+    || public.esc_html(num)
+    || '</p></div>';
 
   objet := case when test then '[TEST] ' else '' end || 'Votre devis fischer. automate – ' || coalesce(nullif(trim(p.entreprise), ''), p.nom)
     || ' (n° ' || num || ')';
 
-  html := '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1f2933;max-width:600px">'
+  html := '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#33261f;max-width:600px">'
     || case when test then '<p style="background:#fff4d6;padding:8px 12px;border-radius:8px"><strong>Test interne</strong> : devis fictif, sans valeur commerciale.</p>' else '' end
-    || '<p>Bonjour ' || public.esc_html(p.nom) || ',</p>'
-    || '<p>Merci pour notre échange. Vous trouverez en pièces jointes le devis n° ' || public.esc_html(num)
-    || ' et les conditions générales de prestation, au format PDF.</p>'
-    || '<p><strong>Pour accepter</strong>, répondez « Bon pour accord » à ce mail. Je vous envoie alors les coordonnées pour le virement, puis l''invitation à votre espace client.</p>'
-    || '<p>Une question ? Répondez simplement à ce mail.</p>'
-    || '<p>Bien cordialement,<br>Timéo Fischer<br>fischer. automate</p></div>';
+    || '<img src="https://timeofischerpro-ops.github.io/site-offre-ia/img/mail-bandeau.jpg" width="600" alt="fischer. automate" style="width:100%;max-width:600px;height:auto;display:block;border-radius:14px"><div style="padding:8px 6px"><p>Bonjour '
+    || public.esc_html(p.nom)
+    || ',</p><p>Merci pour notre échange. Vous trouverez en pièces jointes le devis n° '
+    || public.esc_html(num)
+    || ' et les conditions générales de prestation, au format PDF.</p><p style="background:#f6f0e9;padding:14px 16px;border-radius:12px"><strong>Pour accepter</strong>, renvoyez-moi le devis daté et signé, avec la mention « Lu et approuvé, bon pour accord ». Je vous envoie alors les coordonnées pour le virement, puis l''invitation à votre espace client.</p><p>Une question ? Répondez simplement à ce mail.</p><p>Bien cordialement,<br>Timéo Fischer<br><strong>fischer. automate</strong></p></div></div>';
 
   return json_build_object('ok', true, 'to', p.email, 'objet', objet, 'html', html, 'html_devis', doc,
     'nom_pdf_devis', 'Devis ' || num || '.pdf', 'nom_pdf_cgv', 'conditions-generales-de-prestation.pdf');
