@@ -156,3 +156,10 @@ body.adm { --ink-3: #4f6675; }
   box-shadow: inset 0 -2px 3px rgba(90, 80, 70, .2), 0 10px 22px -12px rgba(0, 0, 0, .75);
 }
 .adm .stage-head .pill-light { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .3); color: #fff; }
+
+/* Écrans de connexion : sable au lieu du bleu, comme le reste de la palette */
+.ec .login-card .link-btn,
+.adm .login-card .link-btn { color: #f0d3b4; }
+.ec .login-card input:focus,
+.adm .login-card input:focus { border-color: #f0d3b4; }
+.ec .site-header .wordmark-dot { color: #1fb573; }

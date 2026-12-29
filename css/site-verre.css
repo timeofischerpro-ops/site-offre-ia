@@ -292,7 +292,7 @@ html:not(.js) .sv li:focus-within .menu-verre { display: block; }
 .sv #confiance h2 { min-height: 0; }
 .sv .tel { display: none; }
 
-@media (max-width: 1240px) { .sv.en-haut .chatbot:not(.est-ouvert) { visibility: hidden; } }
+@media (max-width: 1240px) { .sv.en-haut .chatbot:not(.est-ouvert), .sv.au-formulaire .chatbot:not(.est-ouvert) { visibility: hidden; } }
 @media (max-width: 1080px) {
   .sv .tarifs-grid, .sv .method-grid, .sv .faq-grid, .sv .devis-grid, .sv .about-grid { gap: 36px; }
   .sv .site-header .main-nav .onglet { padding: 0 13px; }

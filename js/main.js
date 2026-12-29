@@ -52,6 +52,11 @@
   function onScrollCta() {
     /* Téléphone : le bouton du chatbot attend la fin de l'accueil pour ne rien recouvrir (css/site-verre.css). */
     if (heroZone) document.body.classList.toggle('en-haut', heroZone.getBoundingClientRect().bottom > window.innerHeight * 0.75);
+    /* Et il s'efface tant que le formulaire est à l'écran, pour ne pas recouvrir les champs. */
+    if (devisZone) {
+      var zone = devisZone.getBoundingClientRect();
+      document.body.classList.toggle('au-formulaire', zone.top < window.innerHeight && zone.bottom > window.innerHeight * 0.85);
+    }
     if (!mobileCta || !heroZone || !devisZone) return;
     var show = heroZone.getBoundingClientRect().bottom < 0 &&
       devisZone.getBoundingClientRect().top > window.innerHeight * 0.85 &&
