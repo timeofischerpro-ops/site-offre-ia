@@ -17,21 +17,17 @@ body.ec {
   --marker-tint: rgba(255, 244, 205, .85);
   --ec-card: rgba(236, 246, 250, .62);
   --ec-card-line: rgba(255, 255, 255, .55);
-  --ec-glass: rgba(10, 40, 56, .42);
-  --ec-glass-line: rgba(160, 220, 235, .18);
+  --ec-glass: rgba(255, 255, 255, .07);
+  --ec-glass-line: rgba(255, 255, 255, .16);
   --ec-white: #f4fbfd;
   --ec-white-2: rgba(232, 246, 250, .72);
   --ec-pill: #0c151d;
   min-height: 100vh;
   color: var(--ink);
-  background:
-    radial-gradient(1200px 700px at 12% 0%, #1f6f86 0%, transparent 60%),
-    radial-gradient(900px 700px at 100% 30%, #1a8aa3 0%, transparent 55%),
-    radial-gradient(900px 600px at 40% 110%, #0f4f68 0%, transparent 60%),
-    linear-gradient(160deg, #0a2a3b 0%, #0d3c52 45%, #0b2f40 100%);
+  background: linear-gradient(170deg, #2b2927 0%, #1f1d1c 45%, #171615 100%); /* fond sobre, uni, demandé le 29/12/2026 */
   background-attachment: fixed;
 }
-html:has(body.ec) { background: #0b2f40; }
+html:has(body.ec) { background: #1f1d1c; }
 
 /* En-tête : barre de verre sombre flottante */
 .ec .site-header {
@@ -152,7 +148,7 @@ html:has(body.ec) { background: #0b2f40; }
 .ec .roi-results > div { background: rgba(255, 255, 255, .55); border: 1px solid rgba(255, 255, 255, .8); }
 
 /* Onglets et création de devis */
-.ec .onglets { display: flex; flex-wrap: wrap; gap: 6px; width: fit-content; max-width: 100%; margin: 0 0 26px; padding: 5px; border-radius: 28px; border: 1px solid var(--ec-glass-line); background: rgba(8, 32, 46, .4); }
+.ec .onglets { display: flex; flex-wrap: wrap; gap: 6px; width: fit-content; max-width: 100%; margin: 0 0 26px; padding: 5px; border-radius: 28px; border: 1px solid var(--ec-glass-line); background: rgba(0, 0, 0, .28); }
 .ec .onglets button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: var(--ec-white); font: inherit; font-weight: 600; cursor: pointer; }
 .ec .onglets button:hover { background: rgba(255, 255, 255, .1); }
 .ec .onglets button[aria-selected=true] { background: #f4fbfd; color: var(--ink); }

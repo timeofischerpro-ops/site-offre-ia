@@ -20,8 +20,8 @@
   --ink-3: #6b8291;
   --white: #f4fbfd;
   --white-2: rgba(232, 246, 250, .72);
-  --glass-dark: rgba(10, 40, 56, .42);
-  --glass-dark-line: rgba(160, 220, 235, .18);
+  --glass-dark: rgba(255, 255, 255, .07);
+  --glass-dark-line: rgba(255, 255, 255, .16);
   --card: rgba(236, 246, 250, .62);
   --card-strong: rgba(244, 250, 252, .78);
   --card-line: rgba(255, 255, 255, .55);
@@ -40,7 +40,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 96px; background: #0b2f40; }
+html { scroll-behavior: smooth; scroll-padding-top: 96px; background: #1f1d1c; }
 body.adm {
   margin: 0;
   min-height: 100vh;
@@ -48,11 +48,7 @@ body.adm {
   font-size: 15px;
   line-height: 1.5;
   color: var(--ink);
-  background:
-    radial-gradient(1200px 700px at 12% 0%, #1f6f86 0%, transparent 60%),
-    radial-gradient(900px 700px at 100% 30%, #1a8aa3 0%, transparent 55%),
-    radial-gradient(900px 600px at 40% 110%, #0f4f68 0%, transparent 60%),
-    linear-gradient(160deg, #0a2a3b 0%, #0d3c52 45%, #0b2f40 100%);
+  background: linear-gradient(170deg, #2b2927 0%, #1f1d1c 45%, #171615 100%); /* fond sobre, uni, demandé le 29/12/2026 */
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }

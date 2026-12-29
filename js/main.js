@@ -93,6 +93,33 @@
     });
   }
 
+  /* Onglets de verre : un seul panneau ouvert à la fois, fermé au choix, au clic dehors ou par Échap */
+  var onglets = Array.prototype.slice.call(document.querySelectorAll('.onglet[aria-controls]'));
+  function ouvrirOnglet(choisi) {
+    onglets.forEach(function (b) {
+      var ouvert = b === choisi;
+      b.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+      document.getElementById(b.getAttribute('aria-controls')).classList.toggle('est-ouvert', ouvert);
+    });
+  }
+  onglets.forEach(function (b) {
+    b.addEventListener('click', function () {
+      ouvrirOnglet(b.getAttribute('aria-expanded') === 'true' ? null : b);
+    });
+  });
+  if (onglets.length) {
+    document.addEventListener('click', function (event) {
+      if (event.target.closest('.menu-verre a') || !event.target.closest('.main-nav')) ouvrirOnglet(null);
+    });
+    document.addEventListener('keydown', function (event) {
+      var ouvert = event.key === 'Escape' && document.querySelector('.onglet[aria-expanded="true"]');
+      if (ouvert) { ouvrirOnglet(null); ouvert.focus(); }
+    });
+    nav.addEventListener('focusout', function (event) {
+      if (event.relatedTarget && !nav.contains(event.relatedTarget)) ouvrirOnglet(null);
+    });
+  }
+
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.main-nav a[href^="#"]'));
   if (navLinks.length && 'IntersectionObserver' in window) {
     var byId = {};
