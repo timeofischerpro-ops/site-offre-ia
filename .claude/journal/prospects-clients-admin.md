@@ -1,5 +1,7 @@
 # Journal – Prospects, invitations, suppressions, vue admin
 
+- **29/12/2026, 20 h 40 (Paris)** : devis du propriétaire et mail au prospect au nouveau style (accord du propriétaire sur l'exemple). `devis_prospect_mail` modifiée en base, `supabase/devis-prospects.sql` réaligné dessus (il était en retard). Bandeaux `img/devis-bandeau.jpg` et `img/mail-bandeau.jpg`, hébergés sur le site : ne pas les renommer. Trois essais réels par 9282648 vers la boîte du propriétaire, prospect fictif effacé ensuite : PDF d'une page avec trois blocs et une boîte en plus. Le PDF de Drive est au format Lettre américain, marges fixes (`@page` ignoré) : toute ligne ajoutée peut faire passer à deux pages. Devis et factures des clients non modifiés.
+
 Entrées détaillées du 15 au 25/12/2026, textes d'origine. Index : `.claude/journal-tests.md`.
 
 | Date (UTC) | Événement |
