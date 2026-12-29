@@ -5,7 +5,7 @@
    (autre domaine) et tous les autres fichiers passent par le réseau, sans être touchés. */
 'use strict';
 
-var VERSION = 'appli-v1';
+var VERSION = 'appli-v2';
 var HORS_LIGNE = 'hors-ligne.html';
 
 self.addEventListener('install', function (event) {

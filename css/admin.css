@@ -109,11 +109,7 @@ h1, h2, h3 { font-family: var(--font-d); letter-spacing: -.01em; margin: 0; }
 .brand-row { display: flex; align-items: center; gap: 12px; margin: 0; text-decoration: none; color: var(--white); }
 .brand-row strong { display: block; font-family: var(--font-d); font-size: 15px; }
 .brand-row small { display: block; color: var(--white-2); font-size: 12px; }
-.logo-mark {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .06));
-  border: 1px solid rgba(255, 255, 255, .25); font: 700 17px var(--font-d); color: #fff;
-}
+.logo-mark { display: block; flex: none; width: 40px; height: 40px; }
 
 /* Mise en page */
 .shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 18px; padding: 18px; min-height: 100vh; }

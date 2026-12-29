@@ -58,7 +58,9 @@ body.sv {
 .sv .site-header .verre { position: relative; display: flex; align-items: center; height: 58px; margin: 0; padding: 0; border-radius: 29px; pointer-events: auto; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* Le flou est porté par ::before : sinon le panneau ouvert, enfant de la barre, ne pourrait pas flouter la page. */
 .sv .site-header .verre::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(135deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .06) 40%, rgba(255, 255, 255, .15)), rgba(46, 30, 21, .88); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
-.sv .site-header .brand { justify-content: center; width: 58px; flex: none; color: #fff; }
+.sv .site-header .brand { justify-content: center; width: 58px; flex: none; color: #33261f; }
+.sv .site-header .brand.verre .wm-f { color: #33261f; }
+.sv .site-header:not(.site-header--solid) .brand.verre::before { background: linear-gradient(#fffdfa, #e6dace); } /* logo « Verre clair » choisi le 29/12/2026 */
 .sv .site-header .brand .wm-f { width: auto; height: 32px; margin: 0; }
 .sv .site-header .main-nav { inset: auto; width: auto; visibility: visible; opacity: 1; transform: none; transition: none; }
 .sv .site-header .main-nav ul { display: flex; flex-direction: row; align-items: center; gap: 2px; margin: 0; padding: 5px; list-style: none; }
