@@ -12,3 +12,8 @@
 - **Notification « questionnaire reçu »** : Supabase appelle un webhook Make via `pg_net` (adresse et destinataire dans la table privée `reglages_internes`, jamais dans le dépôt). Le scénario « Notification – questionnaire client reçu » est un scénario du propriétaire, il reste actif (0 opération sans questionnaire, 2 par questionnaire). Ce n'est pas un des 17 modèles.
 - **Règles de la page questionnaire** : aucun prix ni montant dans les textes, aucune donnée fictive, jamais de secret dans `espace-client.js` (seule la clé publique « anon » y figure).
   - *Envoi du devis prospect* (9282648) : chaque étape a sa gestion d'erreur → `echec_devis_prospect` rend le devis « à valider » et prévient le propriétaire aussitôt. Si seul l'enregistrement après l'envoi échoue, il est retenté une fois après 20 secondes. `surveiller_devis_prospects` (15 minutes) reste en secours.
+
+## Identité sur le devis (30/12/2026)
+
+- `valider_devis_prospect` refuse un vrai devis tant que `reglages_internes` n'a pas `emetteur_adresse` et `emetteur_siret` (un prospect `donnees.test` passe). `emetteur_telephone` est facultatif. Ces valeurs ne s'écrivent jamais dans ce dépôt.
+- **À l'arrivée du SIRET**, sur demande du propriétaire : remplir ces trois clés ; dans `mentions-legales.html` et `documents-legaux.html`, remplir adresse, SIRET et RNE et remettre « Statut : entrepreneur individuel (EI), régime de la micro-entreprise » ; remplir l'identité dans les CGV et leur PDF ; passer la mention de TVA à « art. L. 233-3 du CIBS (ancien art. 293 B du CGI) ».

@@ -71,6 +71,7 @@ Le propriétaire garde une copie du site sur son Mac : `/Users/timeofischer/Desk
 | `supabase/devis-refuse-et-alertes-fiables.sql` | `Base de données (supabase)/Fonctions SQL - devis refusé et alertes fiables.sql` |
 | `supabase/messageries.sql` | `Base de données (supabase)/Fonctions SQL - autres messageries (Outlook, Orange).sql` |
 | `supabase/tarifs-par-bloc.sql` | `Base de données (supabase)/Fonctions SQL - tarifs par bloc.sql` |
+| `supabase/devis-identite.sql` | `Base de données (supabase)/Fonctions SQL - identité et mentions du devis.sql` |
 | `supabase/liens-acces.sql` | `Base de données (supabase)/Fonctions SQL - liens d'accès à l'espace client.sql` |
 | `supabase/functions/lien-acces/index.ts` | `Base de données (supabase)/Fonctions serveur (Edge)/Lien d'accès/index.ts` |
 | `supabase/limites-usage.sql` | `Base de données (supabase)/Fonctions SQL - limites d'usage.sql` |
