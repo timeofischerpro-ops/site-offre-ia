@@ -123,6 +123,7 @@ html:not(.js) .sv li:focus-within .menu-verre { display: block; }
 
 /* Vidéo */
 .sv .video-offre__note { color: var(--muted); }
+.sv .video-offre__longue { margin: 18px 0 0; text-align: center; font-size: .95rem; }
 .sv .video-offre__cadre video { border-radius: 30px; box-shadow: 0 0 0 7px rgba(255, 255, 255, .15), inset 0 0 0 1px #fff, 0 24px 50px rgba(10, 5, 3, .5); }
 
 /* Calculateur */
