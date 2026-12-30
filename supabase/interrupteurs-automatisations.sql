@@ -48,7 +48,7 @@ insert into public.catalogue_automatisations (code, bloc, ordre, libelle, detail
   ('veille', 'Devis et relances', 50, 'Veille des marchés publics', 'Le lundi, les nouveaux appels d''offres de ses départements.', '{Veille des marchés publics}', null,
     '{"Devis – veille des marchés publics (BOAMP)"}'),
 
-  ('tri', 'Emails et suivi', 10, 'Trier les mails', 'Tri, accusé de réception, brouillon de réponse, candidatures.', '{Emails et demandes,Réponse aux candidatures}', null,
+  ('tri', 'Emails et suivi', 10, 'Trier les mails', 'Tri des mails. Réponse, accusé de réception et réponse aux candidatures en brouillon.', '{Emails et demandes,Réponse aux candidatures}', null,
     '{"Emails et demandes – tri, accusé de réception et brouillon de réponse"}'),
   ('appels', 'Emails et suivi', 20, 'Répondre aux appels manqués', 'SMS à l''appelant et demande triée (Android).', '{Standard – appels manqués}', null,
     '{"Standard – appel manqué, SMS, demande triée et alerte"}'),

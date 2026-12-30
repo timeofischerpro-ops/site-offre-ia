@@ -596,7 +596,9 @@
     ['impaye', 'Relances de factures impayées', 'Les 2 premiers rappels. Notez bien vos factures payées, sinon votre client reçoit un rappel pour rien.'],
     ['dossier', 'Mail de bienvenue', 'Dès que vous ouvrez un dossier.'],
     ['pieces', 'Relance des pièces manquantes', 'Tous les 5 jours, tant qu\'il manque une pièce.'],
-    ['avis', 'Demande d\'avis Google', 'Le lendemain, si vous l\'avez cochée en terminant le dossier.']
+    ['avis', 'Demande d\'avis Google', 'Le lendemain, si vous l\'avez cochée en terminant le dossier.'],
+    ['accuse', 'Accusé de réception d\'une demande', 'Dès qu\'une demande de devis ou une urgence arrive.'],
+    ['candidature', 'Réponse d\'attente aux candidatures', 'Dès qu\'une candidature arrive, une fois tous les 30 jours au plus par candidat.']
   ];
   var FORM_ENVOI = {
     devis: ['ce devis part chez votre client dès qu\'il est prêt', 'Préparer et envoyer le devis'],

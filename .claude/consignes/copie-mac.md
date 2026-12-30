@@ -61,6 +61,7 @@ Le propriétaire garde une copie du site sur son Mac : `/Users/timeofischer/Desk
 | `supabase/formulaires-espace-client.sql` | `Base de données (supabase)/Fonctions SQL - formulaires de l'espace client.sql` |
 | `supabase/suivi-espace-client.sql` | `Base de données (supabase)/Fonctions SQL - boutons de suivi de l'espace client.sql` |
 | `supabase/envoi-automatique.sql` | `Base de données (supabase)/Fonctions SQL - envoi automatique.sql` |
+| `supabase/brouillons-par-defaut.sql` | `Base de données (supabase)/Fonctions SQL - tout en brouillon par défaut.sql` |
 | `supabase/suppressions-admin.sql` | `Base de données (supabase)/Fonctions SQL - suppressions depuis la vue admin.sql` |
 | `supabase/fiches-de-paie.sql` | `Base de données (supabase)/Fonctions SQL - fiches de paie.sql` |
 | `supabase/correctifs-verification-23-12.sql` | `Base de données (supabase)/Fonctions SQL - correctifs du 23 décembre.sql` |

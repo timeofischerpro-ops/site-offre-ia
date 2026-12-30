@@ -60,6 +60,7 @@ supabase/formulaires-espace-client.sql Onglets facture, devis signé, rendez-vou
 supabase/suivi-espace-client.sql       Boutons : facture payée, pièce reçue, dossier terminé
 supabase/fiches-de-paie.sql            Onglet « Fiche de paie » : salariés et fiches, lisibles du client seul
 supabase/envoi-automatique.sql         Envoi automatique au choix du client, après accord signé et validation
+supabase/brouillons-par-defaut.sql     Tout en brouillon par défaut, accusé de réception et candidatures compris
 supabase/devis-hors-systeme.sql        Suivi des devis faits avec un autre logiciel
 supabase/signalement-devis-illisible.sql  Mail à l'artisan quand un devis est illisible
 supabase/arret-relances-reponse.sql    Arrêt des relances quand le client répond
@@ -78,7 +79,7 @@ Les adresses de webhook et l'adresse d'administration sont dans la table privée
 
 ## Automatisations (Make)
 
-Modèles « [Modèle] … », tous inactifs tant qu'il n'y a pas de vrai client : tri des mails, devis et relances, factures, dossiers clients, rendez-vous, point du matin, rapport hebdomadaire, bilan mensuel chiffré (le 1er du mois), standard téléphonique, veille des marchés publics (BOAMP, le lundi), rappels d'entretien et de contrats, alerte sur les clients qui paient souvent en retard (le lundi, à l'artisan seul) et brouillon de réponse aux avis Google. Le point du matin inclut la trésorerie à 30 jours et les candidatures reçues (accusé de réception automatique, jamais d'entretien fixé sans le client).
+Modèles « [Modèle] … », tous inactifs tant qu'il n'y a pas de vrai client : tri des mails, devis et relances, factures, dossiers clients, rendez-vous, point du matin, rapport hebdomadaire, bilan mensuel chiffré (le 1er du mois), standard téléphonique, veille des marchés publics (BOAMP, le lundi), rappels d'entretien et de contrats, alerte sur les clients qui paient souvent en retard (le lundi, à l'artisan seul) et brouillon de réponse aux avis Google. Le point du matin inclut la trésorerie à 30 jours et les candidatures reçues (accusé de réception en brouillon, jamais d'entretien fixé sans le client).
 
 Standard téléphonique (inclus dans le bloc « Emails et suivi », téléphone Android uniquement) : après un appel manqué, l'appli MacroDroid envoie depuis le numéro de l'artisan le SMS « Désolé, je ne suis pas disponible. Quelle est votre demande ? ». L'appelant répond par SMS, Claude classe la demande (urgent, devis, à rappeler) et l'artisan reçoit une alerte par mail. Le formulaire Google `apps-script/standard-telephonique.gs` est facultatif.
 
