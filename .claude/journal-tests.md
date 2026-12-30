@@ -22,6 +22,8 @@ Après chaque test, changement d'état de scénario, incident ou décision : ajo
 
 **Relevé du 25/12/2026, vers 16 h 35 UTC** : 4 scénarios actifs : 9282648, 9257627, 9254839, 9254541. Les six copies « test programme » des onglets de l'espace client (9358160, 9358957, 9358958, 9358959, 9358961, 9358962) sont éteintes, pas supprimées : leur client n'existe plus en base. Tout le reste est éteint, y compris les deux scénarios de prospection, en pause à la demande du propriétaire jusqu'au 04/01/2027.
 
+**Relevé du 30/12/2026, vers 17 h 57 UTC** : les mêmes 4 scénarios actifs. Les trois modèles de tri (9242291, 9373883, 9373790) ont été modifiés ce jour (accusé et candidatures en brouillon) et sont éteints, jamais lancés depuis.
+
 ## Anomalies ouvertes
 
 1. **Webhooks Make sans authentification.** Quiconque connaît l'adresse d'un webhook peut déclencher le scénario. Le scénario générique « Notification – client mis en service » relaie n'importe quel mail depuis la boîte Gmail du propriétaire. À protéger (clé d'API Make sur les webhooks) avant le premier client.
